@@ -182,7 +182,7 @@ public final class NorthwesternMedRunSummary {
     simulation.getEventManager().addListener(
       listener(FishingTripStartEvent.class, event -> {
         trips++;
-        final Vessel vessel = event.getTrip().getVessel();
+        final Vessel vessel = event.getVessel();
         tripOrigins.put(vessel, vessel.getCoordinate());
         fishingEventsThisTrip.put(vessel, 0);
       })
@@ -234,7 +234,7 @@ public final class NorthwesternMedRunSummary {
     simulation.getEventManager().addListener(
       listener(FishingTripEndEvent.class, event -> {
         endedTrips++;
-        final Vessel vessel = event.getTrip().getVessel();
+        final Vessel vessel = event.getVessel();
         final GearSummary gearSummary = gearSummaries.computeIfAbsent(
           vessel.getAttributes().get("main_fishing_gear").toString(),
           code -> new GearSummary()
@@ -243,18 +243,13 @@ public final class NorthwesternMedRunSummary {
         gearSummary.vessels.add(vessel);
         gearSummary.trips++;
         gearSummary.fishingEvents += tripFishingEvents;
-        gearSummary.hours +=
-          event.getTrip().getTotalTimeAtSea().toSeconds() / 3600.0;
+        gearSummary.hours += event.getTotalTimeAtSea().toSeconds() / 3600.0;
         gearSummary.tripsByFishingEvents.merge(
           tripFishingEvents,
           1,
           Integer::sum
         );
-        for (final Money money : event
-          .getTrip()
-          .getAccount()
-          .getBalances()
-          .values()) {
+        for (final Money money : event.getBalances().values()) {
           tripProfit += money.getAmount().doubleValue();
         }
       })

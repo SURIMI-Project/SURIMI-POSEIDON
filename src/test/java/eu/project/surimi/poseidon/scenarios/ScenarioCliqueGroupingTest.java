@@ -31,6 +31,7 @@ import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
 import eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario;
 import eu.project.surimi.poseidon.scenarios.stylisedtrawl.StylisedTrawlFisheryScenario;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -44,7 +45,6 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.social.CliqueDynamicsFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -95,10 +95,9 @@ class ScenarioCliqueGroupingTest {
       .network(_ -> network)
       .build()
       .get(scope);
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getVessel()).thenReturn(vessel);
-
-    dynamics.receive(new FishingTripStartEvent(trip));
+    dynamics.receive(
+      new FishingTripStartEvent(vessel, mock(Port.class), LocalDateTime.MIN)
+    );
 
     assertThat(network.getRecipients(vessel)).containsExactly(samePortAndGear);
     assertThat(network.getRecipients(samePortAndGear)).containsExactly(vessel);
