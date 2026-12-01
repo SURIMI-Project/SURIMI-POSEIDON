@@ -42,7 +42,7 @@ import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.timeIsBefore;
 import static uk.ac.ox.poseidon.core.providers.Factories.shiftedInt;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxInt;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minInt;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.randomPoisson;
@@ -419,7 +419,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     // back to port.
     final var fishAndReturnDurationFunction = combinedDuration(
       travelTimeToCell,
-      always(setDuration),
+      constant(setDuration),
       travelTimeHomeFromCell
     );
 

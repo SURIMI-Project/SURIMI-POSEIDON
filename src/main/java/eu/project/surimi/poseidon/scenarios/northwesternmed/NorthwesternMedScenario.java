@@ -51,7 +51,7 @@ import static uk.ac.ox.poseidon.core.predicates.logical.Factories.anyOf;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.timeIsBefore;
 import static uk.ac.ox.poseidon.core.providers.Factories.shiftedInt;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxInt;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minInt;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.randomPoisson;
@@ -568,12 +568,12 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // cells.
     final var purseSeinerFishAndReturnDurationFunction = combinedDuration(
       travelTimeToCell,
-      always(purseSeineSetDuration),
+      constant(purseSeineSetDuration),
       travelTimeHomeFromCell
     );
     final var bottomTrawlerFishAndReturnDurationFunction = combinedDuration(
       travelTimeToCell,
-      always(bottomTrawlerSetDuration),
+      constant(bottomTrawlerSetDuration),
       travelTimeHomeFromCell
     );
 
@@ -765,7 +765,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         multiStringKeyFromFunctions(
           speciesProperty("code"),
           speciesProperty("lifeStage"),
-          always(PURSE_SEINE_GEAR_CODE)
+          constant(PURSE_SEINE_GEAR_CODE)
         ),
         discardRatiosTable,
         discardRatiosKeyFromRow,
@@ -779,7 +779,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         multiStringKeyFromFunctions(
           speciesProperty("code"),
           speciesProperty("lifeStage"),
-          always(BOTTOM_TRAWLER_GEAR_CODE)
+          constant(BOTTOM_TRAWLER_GEAR_CODE)
         ),
         discardRatiosTable,
         discardRatiosKeyFromRow,
