@@ -28,8 +28,8 @@ import java.util.List;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.areas.CellAreaCalculator;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -175,7 +175,7 @@ public final class Factories {
 
   /**
    * @param ecopathCatches the Ecopath catches of the model
-   * @return a {@link MappingFactory} for a yes/no mapping of groups that is
+   * @return a {@link ReporterFactory} for a yes/no mapping of groups that is
    *         true iff some fleet lands or discards some of the group
    * @see CaughtInEcopath
    */
@@ -208,7 +208,7 @@ public final class Factories {
    */
   public static <S extends Scope> FilteredEcopathGroupsFactory<S> filteredEcopathGroups(
     final Factory<? super S, ? extends List<EcopathGroup>> ecopathGroups,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super EcopathGroup,

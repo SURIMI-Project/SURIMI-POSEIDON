@@ -30,9 +30,9 @@ import com.google.common.collect.ImmutableSet;
 import java.time.Month;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * the grids are read only then.
  */
 public class MpaClosurePredicate
-  implements BiFunction<Object, ExtendedFishingAction, Boolean>
+  implements Reporter<Object, ExtendedFishingAction, Boolean>
 {
 
   private final @NonNull ModelGrid modelGrid;

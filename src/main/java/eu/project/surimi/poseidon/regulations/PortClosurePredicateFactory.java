@@ -26,15 +26,15 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedMap;
 import java.time.Year;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -52,9 +52,9 @@ import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 public class PortClosurePredicateFactory<S extends Scope>
   extends RelativeScopeFactory<
     S,
-    BiFunction<Object, ExtendedFishingAction, Boolean>
+    Reporter<Object, ExtendedFishingAction, Boolean>
   >
-  implements MappingFactory<S, Object, ExtendedFishingAction, Boolean>
+  implements ReporterFactory<S, Object, ExtendedFishingAction, Boolean>
 {
 
   private final Factory<
@@ -70,7 +70,7 @@ public class PortClosurePredicateFactory<S extends Scope>
   private final ValueFactory<? super S, ? super HasAttributes, String> gearCode;
 
   @Override
-  protected BiFunction<Object, ExtendedFishingAction, Boolean> newInstance(
+  protected Reporter<Object, ExtendedFishingAction, Boolean> newInstance(
     final S scope
   ) {
     return new PortClosurePredicate(

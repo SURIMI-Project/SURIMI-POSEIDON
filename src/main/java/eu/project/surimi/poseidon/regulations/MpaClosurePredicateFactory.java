@@ -25,15 +25,15 @@ package eu.project.surimi.poseidon.regulations;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import java.time.Month;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -54,9 +54,9 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 public class MpaClosurePredicateFactory<S extends Scope>
   extends RelativeScopeFactory<
     S,
-    BiFunction<Object, ExtendedFishingAction, Boolean>
+    Reporter<Object, ExtendedFishingAction, Boolean>
   >
-  implements MappingFactory<S, Object, ExtendedFishingAction, Boolean>
+  implements ReporterFactory<S, Object, ExtendedFishingAction, Boolean>
 {
 
   private final Factory<? super S, ? extends ModelGrid> modelGrid;
@@ -80,7 +80,7 @@ public class MpaClosurePredicateFactory<S extends Scope>
   > countryCode;
 
   @Override
-  protected BiFunction<Object, ExtendedFishingAction, Boolean> newInstance(
+  protected Reporter<Object, ExtendedFishingAction, Boolean> newInstance(
     final S scope
   ) {
     return new MpaClosurePredicate(

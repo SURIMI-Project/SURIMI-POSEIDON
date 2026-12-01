@@ -22,9 +22,9 @@
 
 package eu.project.surimi.poseidon.ewe;
 
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping of Ecopath groups, whatever the context, that is true iff
@@ -34,7 +34,7 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public class CaughtInEcopath
-  implements BiFunction<Object, EcopathGroup, Boolean>
+  implements Reporter<Object, EcopathGroup, Boolean>
 {
 
   @NonNull

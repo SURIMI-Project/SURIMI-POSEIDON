@@ -33,10 +33,10 @@ import com.google.common.collect.Iterables;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.Year;
 import java.util.Map;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.Value;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
@@ -62,7 +62,7 @@ import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
  * built.
  */
 public class PortClosurePredicate
-  implements BiFunction<Object, ExtendedFishingAction, Boolean>
+  implements Reporter<Object, ExtendedFishingAction, Boolean>
 {
 
   private static final PortGearClosures NO_CLOSURES = PortGearClosures.of(

@@ -32,7 +32,7 @@ import uk.ac.ox.poseidon.core.functions.ObjectPropertyFactory;
  * {@link EcopathGroup}, built via {@link Factories#ecopathGroupProperty}. With
  * the predicates of {@code uk.ac.ox.poseidon.core.predicates}, it selects
  * groups by name or ID, for
- * {@link Factories#filteredEcopathGroups(uk.ac.ox.poseidon.core.Factory, uk.ac.ox.poseidon.core.MappingFactory)}.
+ * {@link Factories#filteredEcopathGroups(uk.ac.ox.poseidon.core.Factory, uk.ac.ox.poseidon.core.ReporterFactory)}.
  *
  * @param <R> the type of the property; not checked
  */
