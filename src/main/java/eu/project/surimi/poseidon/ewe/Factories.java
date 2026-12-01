@@ -175,7 +175,7 @@ public final class Factories {
 
   /**
    * @param ecopathCatches the Ecopath catches of the model
-   * @return a {@link ReporterFactory} for a yes/no mapping of groups that is
+   * @return a {@link ReporterFactory} for a yes/no reporter of groups that is
    *         true iff some fleet lands or discards some of the group
    * @see CaughtInEcopath
    */
@@ -201,7 +201,7 @@ public final class Factories {
 
   /**
    * @param ecopathGroups the functional groups of an Ecopath model
-   * @param predicate     the yes/no mapping a group must pass to be kept
+   * @param predicate     the yes/no reporter a group must pass to be kept
    * @return a {@link RelativeScopeFactory} for the groups that pass the
    *         predicate, in their original order
    * @see FilteredEcopathGroupsFactory

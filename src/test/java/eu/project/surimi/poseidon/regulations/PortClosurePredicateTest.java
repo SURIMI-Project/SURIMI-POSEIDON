@@ -39,7 +39,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.threeten.extra.Interval;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
-import uk.ac.ox.poseidon.fishing.vessels.values.attributes.StringAttribute;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttribute;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class PortClosurePredicateTest {

@@ -30,7 +30,7 @@ import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import java.util.List;
 import uk.ac.ox.poseidon.core.Scenario;

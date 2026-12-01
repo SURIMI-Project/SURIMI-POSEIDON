@@ -93,10 +93,10 @@ import static uk.ac.ox.poseidon.fishing.vessels.accounts.Factories.fixedCostColl
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteTank;
-import static uk.ac.ox.poseidon.fishing.vessels.values.Factories.*;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.doubleAttribute;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;

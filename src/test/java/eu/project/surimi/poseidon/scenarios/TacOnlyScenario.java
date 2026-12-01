@@ -27,8 +27,8 @@ import static eu.project.surimi.poseidon.server.fleet.Factories.fleetSegmentMapp
 import static java.util.Map.entry;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.doubleAttribute;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import java.time.LocalDateTime;
 import java.util.function.Supplier;

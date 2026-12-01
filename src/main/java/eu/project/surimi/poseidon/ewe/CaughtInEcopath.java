@@ -27,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping of Ecopath groups, whatever the context, that is true iff
+ * A yes/no reporter of Ecopath groups, whatever the context, that is true iff
  * some fleet lands or discards some of the group in the Ecopath model (see
  * {@link EcopathCatches#isCaught(EcopathGroup)}). Built via
  * {@link Factories#caughtInEcopath(uk.ac.ox.poseidon.core.Factory)}.

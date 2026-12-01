@@ -26,7 +26,7 @@ import static eu.project.surimi.poseidon.calibration.Factories.landingsAccumulat
 import static java.util.stream.Collectors.toMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.withinPercentage;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import eu.project.surimi.poseidon.calibration.LandingsAccumulator;
 import eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario;

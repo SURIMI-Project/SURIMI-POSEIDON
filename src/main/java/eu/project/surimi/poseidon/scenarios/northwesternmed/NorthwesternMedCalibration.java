@@ -27,7 +27,7 @@ import static eu.project.surimi.poseidon.calibration.Factories.landingsAccumulat
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario.INPUT_PATH;
 import static java.util.stream.Collectors.summarizingInt;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.Parameter;
