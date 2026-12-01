@@ -23,7 +23,7 @@
 package eu.project.surimi.poseidon.ewe;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
@@ -66,7 +66,7 @@ public class FilteredEcopathGroupsFactory<S extends Scope> extends RelativeScope
     final List<EcopathGroup> allGroups = groups.get(scope);
     final ImmutableList<EcopathGroup> filteredGroups = allGroups
       .stream()
-      .filter(toPredicate(predicate.get(scope)))
+      .filter(toFunction(predicate.get(scope))::apply)
       .collect(ImmutableList.toImmutableList());
     checkArgument(
       !filteredGroups.isEmpty(),
