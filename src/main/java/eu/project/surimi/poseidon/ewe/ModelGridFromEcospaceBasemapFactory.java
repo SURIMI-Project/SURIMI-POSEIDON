@@ -29,13 +29,13 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link RelativeScopeFactory} for the {@link ModelGrid} of an
+ * A {@link DerivedLevelFactory} for the {@link ModelGrid} of an
  * {@link EcospaceBasemap}: a grid of the base map's columns and rows over its
  * envelope, whose active cells are those the base map doesn't exclude
  * ({@link EcospaceBasemap#isExcluded}). EwE's row 0 is the northern edge, as is a
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ModelGridFromEcospaceBasemapFactory<S extends Scope> extends RelativeScopeFactory<
+public class ModelGridFromEcospaceBasemapFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ModelGrid
 > {

@@ -28,13 +28,13 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link CaughtInEcopath}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link CaughtInEcopath}, built
  * via {@link Factories#caughtInEcopath(Factory)}.
  */
 @Getter
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CaughtInEcopathFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Object, EcopathGroup, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<Object, EcopathGroup, Boolean>>
   implements ReporterFactory<S, Object, EcopathGroup, Boolean>
 {
 

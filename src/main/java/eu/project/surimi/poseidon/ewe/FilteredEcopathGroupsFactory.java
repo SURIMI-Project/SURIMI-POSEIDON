@@ -33,12 +33,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for the Ecopath groups that pass a predicate,
+ * A {@link DerivedLevelFactory} for the Ecopath groups that pass a predicate,
  * in their original order, such as the groups to make POSEIDON species of.
  * Built via {@link Factories#filteredEcopathGroups(Factory, ReporterFactory)}.
  * It fails if no group passes.
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FilteredEcopathGroupsFactory<S extends Scope> extends RelativeScopeFactory<
+public class FilteredEcopathGroupsFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ImmutableList<EcopathGroup>
 > {

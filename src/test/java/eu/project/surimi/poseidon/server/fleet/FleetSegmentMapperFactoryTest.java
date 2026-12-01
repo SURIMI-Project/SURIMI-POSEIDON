@@ -33,7 +33,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.s
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
+import uk.ac.ox.poseidon.core.HasAttributes;
 
 class FleetSegmentMapperFactoryTest {
 

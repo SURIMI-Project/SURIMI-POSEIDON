@@ -28,7 +28,7 @@ import java.util.List;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.areas.CellAreaCalculator;
@@ -48,7 +48,7 @@ public final class Factories {
 
   /**
    * @param path the EwE database file
-   * @return a {@link RelativeScopeFactory} for the {@link EweDatabase} stored
+   * @return a {@link DerivedLevelFactory} for the {@link EweDatabase} stored
    *         at {@code path}
    * @see EweDatabase#open(Path)
    */
@@ -61,7 +61,7 @@ public final class Factories {
   /**
    * @param eweDatabase the EwE database to read from
    * @param tableName   the EwE table name
-   * @return a {@link RelativeScopeFactory} for the table, read once and then
+   * @return a {@link DerivedLevelFactory} for the table, read once and then
    *         cached
    * @see EweDatabase#table(String)
    */
@@ -74,7 +74,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the database's
+   * @return a {@link DerivedLevelFactory} for the database's
    *         {@code EcopathGroup} table, read once and then cached; share it to
    *         read the table once for several extractions
    * @see EcopathGroups#TABLE_NAME
@@ -87,7 +87,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the database's
+   * @return a {@link DerivedLevelFactory} for the database's
    *         {@code EcopathCatch} table, read once and then cached; share it to
    *         read the table once for several extractions
    * @see EcopathCatches#TABLE_NAME
@@ -100,7 +100,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the database's
+   * @return a {@link DerivedLevelFactory} for the database's
    *         {@code EcospaceScenario} table, read once and then cached; share it
    *         to read the table once for several extractions
    * @see EcospaceBasemap#TABLE_NAME
@@ -113,7 +113,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the database's
+   * @return a {@link DerivedLevelFactory} for the database's
    *         {@code EcospaceScenarioFleet} table, read once and then cached;
    *         share it to read the table once for several extractions
    * @see EcospacePortCells#TABLE_NAME
@@ -127,7 +127,7 @@ public final class Factories {
   /**
    * @param table any table with the columns of EwE's {@code EcopathGroup}
    *              table
-   * @return a {@link RelativeScopeFactory} for the model's functional groups,
+   * @return a {@link DerivedLevelFactory} for the model's functional groups,
    *         in the order of the table's rows
    * @see EcopathGroups#fromTable(Table)
    */
@@ -139,7 +139,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the model's functional groups,
+   * @return a {@link DerivedLevelFactory} for the model's functional groups,
    *         read from the database's {@code EcopathGroup} table
    * @see EcopathGroups#fromTable(Table)
    */
@@ -152,7 +152,7 @@ public final class Factories {
   /**
    * @param table any table with the columns of EwE's {@code EcopathCatch}
    *              table
-   * @return a {@link RelativeScopeFactory} for the model's Ecopath catches
+   * @return a {@link DerivedLevelFactory} for the model's Ecopath catches
    * @see EcopathCatches#fromTable(Table)
    */
   public static <S extends Scope> EcopathCatchesFromTableFactory<S> ecopathCatchesFromTable(
@@ -163,7 +163,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the model's Ecopath catches,
+   * @return a {@link DerivedLevelFactory} for the model's Ecopath catches,
    *         read from the database's {@code EcopathCatch} table
    * @see EcopathCatches#fromTable(Table)
    */
@@ -188,7 +188,7 @@ public final class Factories {
   /**
    * @param propertyPath the dotted path of properties to follow from the
    *                     group, e.g. {@code "id"} or {@code "name"}
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
    *         {@link uk.ac.ox.poseidon.core.functions.ObjectProperty} of an
    *         Ecopath group
    * @see EcopathGroupPropertyFactory
@@ -202,7 +202,7 @@ public final class Factories {
   /**
    * @param ecopathGroups the functional groups of an Ecopath model
    * @param predicate     the yes/no reporter a group must pass to be kept
-   * @return a {@link RelativeScopeFactory} for the groups that pass the
+   * @return a {@link DerivedLevelFactory} for the groups that pass the
    *         predicate, in their original order
    * @see FilteredEcopathGroupsFactory
    */
@@ -220,7 +220,7 @@ public final class Factories {
 
   /**
    * @param ecopathGroups the functional groups of an Ecopath model
-   * @return a {@link RelativeScopeFactory} for an
+   * @return a {@link DerivedLevelFactory} for an
    *         {@link EcopathSpeciesMapping} that maps each group to a species of
    *         its own
    * @see EcopathSpeciesMapping#fromGroups(List)
@@ -233,7 +233,7 @@ public final class Factories {
 
   /**
    * @param ecopathSpeciesMapping a mapping of Ecopath groups to species
-   * @return a {@link RelativeScopeFactory} for the mapping's species, in the
+   * @return a {@link DerivedLevelFactory} for the mapping's species, in the
    *         mapping's order
    * @see SpeciesFromEcopathSpeciesMappingFactory
    */
@@ -250,7 +250,7 @@ public final class Factories {
    * @param table                any table with the columns of EwE's
    *                             {@code EcospaceScenario} table
    * @param ecospaceScenarioName the name of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the scenario's
+   * @return a {@link DerivedLevelFactory} for the scenario's
    *         {@link EcospaceBasemap}
    * @see EcospaceBasemap#fromTable(Table, String)
    */
@@ -264,7 +264,7 @@ public final class Factories {
   /**
    * @param eweDatabase          the EwE database to read from
    * @param ecospaceScenarioName the name of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the scenario's
+   * @return a {@link DerivedLevelFactory} for the scenario's
    *         {@link EcospaceBasemap}, read from the database's
    *         {@code EcospaceScenario} table
    * @see EcospaceBasemap#fromTable(Table, String)
@@ -283,7 +283,7 @@ public final class Factories {
    * @param table           any table with the columns of EwE's
    *                        {@code EcospaceScenarioFleet} table
    * @param ecospaceBasemap the base map of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the cells that are a port of at
+   * @return a {@link DerivedLevelFactory} for the cells that are a port of at
    *         least one of the scenario's fleets
    * @see EcospacePortCells#fromTable(Table, EcospaceBasemap)
    */
@@ -297,7 +297,7 @@ public final class Factories {
   /**
    * @param eweDatabase     the EwE database to read from
    * @param ecospaceBasemap the base map of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the cells that are a port of at
+   * @return a {@link DerivedLevelFactory} for the cells that are a port of at
    *         least one of the scenario's fleets, read from the database's
    *         {@code EcospaceScenarioFleet} table
    * @see EcospacePortCells#fromTable(Table, EcospaceBasemap)
@@ -314,7 +314,7 @@ public final class Factories {
 
   /**
    * @param ecospaceBasemap the Ecospace base map
-   * @return a {@link RelativeScopeFactory} for a {@link ModelGrid} with the
+   * @return a {@link DerivedLevelFactory} for a {@link ModelGrid} with the
    *         base map's dimensions and envelope, whose active cells are those
    *         the base map doesn't exclude
    * @see ModelGridFromEcospaceBasemapFactory
@@ -329,7 +329,7 @@ public final class Factories {
    * @param ecospaceBasemap the Ecospace base map
    * @param modelGrid       a model grid with the base map's dimensions and
    *                        envelope
-   * @return a {@link RelativeScopeFactory} for the {@link BathymetricGrid} of
+   * @return a {@link DerivedLevelFactory} for the {@link BathymetricGrid} of
    *         the base map's depths
    * @see BathymetricGridFromEcospaceBasemapFactory
    */
@@ -345,7 +345,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the database's
+   * @return a {@link DerivedLevelFactory} for the database's
    *         {@code EcospaceScenarioGroup} table, read once and then cached;
    *         share it to read the table once for several extractions
    * @see EcospaceGroups#TABLE_NAME
@@ -358,7 +358,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the database's
+   * @return a {@link DerivedLevelFactory} for the database's
    *         {@code EcospaceScenarioHabitat} table, read once and then cached;
    *         share it to read the table once for several extractions
    * @see EcospaceHabitats#HABITAT_TABLE_NAME
@@ -371,7 +371,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the database's
+   * @return a {@link DerivedLevelFactory} for the database's
    *         {@code EcospaceScenarioGroupHabitat} table, read once and then
    *         cached; share it to read the table once for several extractions
    * @see EcospaceHabitats#GROUP_HABITAT_TABLE_NAME
@@ -386,7 +386,7 @@ public final class Factories {
    * @param table           any table with the columns of EwE's
    *                        {@code EcospaceScenarioGroup} table
    * @param ecospaceBasemap the base map of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the scenario's groups, by the
+   * @return a {@link DerivedLevelFactory} for the scenario's groups, by the
    *         ID of their Ecopath group
    * @see EcospaceGroups#fromTable(Table, EcospaceBasemap)
    */
@@ -400,7 +400,7 @@ public final class Factories {
   /**
    * @param eweDatabase     the EwE database to read from
    * @param ecospaceBasemap the base map of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the scenario's groups, by the
+   * @return a {@link DerivedLevelFactory} for the scenario's groups, by the
    *         ID of their Ecopath group, read from the database's
    *         {@code EcospaceScenarioGroup} table
    * @see EcospaceGroups#fromTable(Table, EcospaceBasemap)
@@ -421,7 +421,7 @@ public final class Factories {
    * @param groupHabitatTable any table with the columns of EwE's
    *                          {@code EcospaceScenarioGroupHabitat} table
    * @param ecospaceBasemap   the base map of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the scenario's habitats and the
+   * @return a {@link DerivedLevelFactory} for the scenario's habitats and the
    *         groups' preferences
    * @see EcospaceHabitats#fromTables(Table, Table, EcospaceBasemap)
    */
@@ -440,7 +440,7 @@ public final class Factories {
   /**
    * @param eweDatabase     the EwE database to read from
    * @param ecospaceBasemap the base map of the Ecospace scenario
-   * @return a {@link RelativeScopeFactory} for the scenario's habitats and the
+   * @return a {@link DerivedLevelFactory} for the scenario's habitats and the
    *         groups' preferences, read from the database's
    *         {@code EcospaceScenarioHabitat} and
    *         {@code EcospaceScenarioGroupHabitat} tables
@@ -460,7 +460,7 @@ public final class Factories {
   /**
    * @param table any table with the columns of EwE's {@code EcopathGroup}
    *              table
-   * @return a {@link RelativeScopeFactory} for the biomass entered for the
+   * @return a {@link DerivedLevelFactory} for the biomass entered for the
    *         model's groups
    * @see EcopathBiomasses#fromTable(Table)
    */
@@ -472,7 +472,7 @@ public final class Factories {
 
   /**
    * @param eweDatabase the EwE database to read from
-   * @return a {@link RelativeScopeFactory} for the biomass entered for the
+   * @return a {@link DerivedLevelFactory} for the biomass entered for the
    *         model's groups, read from the database's {@code EcopathGroup}
    *         table
    * @see EcopathBiomasses#fromTable(Table)
@@ -493,7 +493,7 @@ public final class Factories {
    * @param ecopathSpeciesMapping how the groups' biomass is shared between
    *                              species
    * @param species               the species to give a starting biomass to
-   * @return a {@link RelativeScopeFactory} for one allocator of starting
+   * @return a {@link DerivedLevelFactory} for one allocator of starting
    *         biomass per species, in the order of {@code species}
    * @see BiomassAllocatorsFromEcospaceFactory
    * @see EcospaceStartingBiomass
@@ -531,7 +531,7 @@ public final class Factories {
    * @param ecopathSpeciesMapping how the groups' biomass is shared between
    *                              species
    * @param species               the species to give a starting biomass to
-   * @return a {@link RelativeScopeFactory} for one allocator of starting
+   * @return a {@link DerivedLevelFactory} for one allocator of starting
    *         biomass per species, in the order of {@code species}, reading the
    *         groups, habitats, biomasses and cell areas from the database
    * @see BiomassAllocatorsFromEcospaceFactory

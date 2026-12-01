@@ -36,7 +36,7 @@ import tech.tablesaw.api.*;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.fishing.market.Sale;
-import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
+import uk.ac.ox.poseidon.core.HasAttributes;
 
 /**
  * Accumulates landed biomass from {@link Sale} events into a running total per

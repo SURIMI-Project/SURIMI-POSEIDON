@@ -30,7 +30,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link RelativeScopeFactory} for the {@link BathymetricGrid} of an
+ * A {@link DerivedLevelFactory} for the {@link BathymetricGrid} of an
  * {@link EcospaceBasemap}, over a model grid that must have the base map's
  * dimensions and envelope (such as the one from
  * {@link Factories#modelGridFromEcospaceBasemap(Factory)}). EwE cell
@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class BathymetricGridFromEcospaceBasemapFactory<S extends Scope> extends RelativeScopeFactory<
+public class BathymetricGridFromEcospaceBasemapFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   BathymetricGrid
 > {

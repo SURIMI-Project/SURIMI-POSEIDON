@@ -30,11 +30,11 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for the species of an
+ * A {@link DerivedLevelFactory} for the species of an
  * {@link EcopathSpeciesMapping}, in the mapping's order, built via
  * {@link Factories Factories.speciesFromEcopathSpeciesMapping(...)}.
  */
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SpeciesFromEcopathSpeciesMappingFactory<S extends Scope> extends RelativeScopeFactory<
+public class SpeciesFromEcopathSpeciesMappingFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<Species>
 > {

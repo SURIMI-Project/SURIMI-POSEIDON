@@ -38,14 +38,14 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 import uk.ac.ox.poseidon.geography.areas.CellAreaCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A {@link RelativeScopeFactory} for the starting biomass of species in an
+ * A {@link DerivedLevelFactory} for the starting biomass of species in an
  * Ecospace scenario, as one {@link Allocator} per species, in the order of the
  * species given, for
  * {@link uk.ac.ox.poseidon.biology.biomass.Factories#biomassGrids}. A species
@@ -61,7 +61,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class BiomassAllocatorsFromEcospaceFactory<S extends Scope> extends RelativeScopeFactory<
+public class BiomassAllocatorsFromEcospaceFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<Allocator>
 > {

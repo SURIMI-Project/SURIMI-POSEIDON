@@ -32,15 +32,15 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
-import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
+import uk.ac.ox.poseidon.core.HasAttributes;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link PortClosurePredicate},
+ * A {@link DerivedLevelFactory} counterpart of {@link PortClosurePredicate},
  * built via {@link Factories#portClosurePredicate(Factory, ReporterFactory)}.
  */
 @Getter
@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PortClosurePredicateFactory<S extends Scope>
-  extends RelativeScopeFactory<
+  extends DerivedLevelFactory<
     S,
     Reporter<Object, ExtendedFishingAction, Boolean>
   >

@@ -29,11 +29,11 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of
+ * A {@link DerivedLevelFactory} counterpart of
  * {@link EcopathBiomasses#fromTable(Table)}, built via
  * {@link Factories Factories.ecopathBiomassesFromTable(...)/Factories.ecopathBiomasses(...)}.
  */
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class EcopathBiomassesFromTableFactory<S extends Scope> extends RelativeScopeFactory<
+public class EcopathBiomassesFromTableFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   EcopathBiomasses
 > {

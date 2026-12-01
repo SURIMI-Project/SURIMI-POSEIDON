@@ -30,7 +30,7 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory;
-import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
+import uk.ac.ox.poseidon.core.HasAttributes;
 
 /**
  * Factory for {@link LandingsAccumulator}.

@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.core.Factory;
 /**
  * Every child factory of a factory must be reachable through a bean property,
  * possibly inside a map or a collection: the YAML writer,
- * {@code RelativeScopeFactory}'s scope inference and anything else that walks
+ * {@code DerivedLevelFactory}'s scope inference and anything else that walks
  * the factory graph find children that way, and a hidden child breaks all of
  * them. This test checks every {@link AbstractFactory} subclass in
  * SURIMI-POSEIDON; POSEIDON has the same test for its own.
