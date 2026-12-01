@@ -29,11 +29,11 @@ import com.google.common.collect.ComparisonChain;
 import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.Value;
 import tech.tablesaw.api.*;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
@@ -51,13 +51,17 @@ public final class LandingsAccumulator
 {
 
   private final Map<LandingsAccumulator.Key, Double> landings = new TreeMap<>();
-  private final Function<? super HasAttributes, String> gearCode;
+  private final Reporter<? super HasAttributes, ? super Void, String> gearCode;
 
   /**
    * @param gearCode the gear code, read from the attributes a sale recorded
    */
   public LandingsAccumulator(
-    @NonNull final Function<? super HasAttributes, String> gearCode
+    @NonNull final Reporter<
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > gearCode
   ) {
     super(Sale.class);
     this.gearCode = gearCode;
@@ -69,7 +73,7 @@ public final class LandingsAccumulator
   @Override
   public void receive(final Sale sale) {
     final int year = sale.getDateTime().getYear();
-    final String saleGearCode = gearCode.apply(sale);
+    final String saleGearCode = gearCode.apply(sale, null);
     sale
       .getItems()
       .stream()

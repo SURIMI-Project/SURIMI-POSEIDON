@@ -30,7 +30,6 @@ import com.google.common.collect.ImmutableSet;
 import java.time.Month;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -67,8 +66,16 @@ public class MpaClosurePredicate
     String,
     ImmutableSet<GearCountry>
   > mpaFleetRestrictions;
-  private final @NonNull Function<? super HasAttributes, String> gearCode;
-  private final @NonNull Function<? super HasAttributes, String> countryCode;
+  private final @NonNull Reporter<
+    ? super HasAttributes,
+    ? super Void,
+    String
+  > gearCode;
+  private final @NonNull Reporter<
+    ? super HasAttributes,
+    ? super Void,
+    String
+  > countryCode;
 
   /**
    * @param modelGrid            the grid the MPA masks are defined over
@@ -89,8 +96,16 @@ public class MpaClosurePredicate
       String,
       ImmutableSet<GearCountry>
     > mpaFleetRestrictions,
-    @NonNull final Function<? super HasAttributes, String> gearCode,
-    @NonNull final Function<? super HasAttributes, String> countryCode
+    @NonNull final Reporter<
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > gearCode,
+    @NonNull final Reporter<
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > countryCode
   ) {
     this.modelGrid = modelGrid;
     this.mpaIdsByCell = modelGrid
@@ -126,8 +141,8 @@ public class MpaClosurePredicate
     final ExtendedFishingAction action
   ) {
     final var gearCountry = new GearCountry(
-      gearCode.apply(action),
-      countryCode.apply(action)
+      gearCode.apply(action, null),
+      countryCode.apply(action, null)
     );
     final var month = action.getStartDateTime().getMonth();
     return mpaIds.stream().anyMatch(mpaId -> {

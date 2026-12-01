@@ -28,8 +28,8 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
@@ -45,15 +45,22 @@ public class FleetSegmentMapperFactory<S extends Scope> extends RelativeScopeFac
   FleetSegmentMapper
 > {
 
-  private final ValueFactory<? super S, ? super HasAttributes, String> gearCode;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super S,
     ? super HasAttributes,
+    ? super Void,
+    String
+  > gearCode;
+  private final ReporterFactory<
+    ? super S,
+    ? super HasAttributes,
+    ? super Void,
     String
   > countryCode;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super S,
     ? super HasAttributes,
+    ? super Void,
     String
   > vesselLengthClass;
   private final String scale;

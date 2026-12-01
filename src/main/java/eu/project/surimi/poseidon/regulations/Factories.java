@@ -30,9 +30,9 @@ import java.time.Month;
 import java.time.Year;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 import uk.ac.ox.poseidon.geography.grids.DoubleGridWrapper;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -115,8 +115,18 @@ public final class Factories {
       ? super S,
       ImmutableMap<String, ImmutableSet<GearCountry>>
     > mpaFleetRestrictions,
-    final ValueFactory<? super S, ? super HasAttributes, String> gearCode,
-    final ValueFactory<? super S, ? super HasAttributes, String> countryCode
+    final ReporterFactory<
+      ? super S,
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > gearCode,
+    final ReporterFactory<
+      ? super S,
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > countryCode
   ) {
     return new MpaClosurePredicateFactory<>(
       modelGrid,
@@ -168,7 +178,12 @@ public final class Factories {
         >
       >
     > portClosures,
-    final ValueFactory<? super S, ? super HasAttributes, String> gearCode
+    final ReporterFactory<
+      ? super S,
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > gearCode
   ) {
     return new PortClosurePredicateFactory<>(portClosures, gearCode);
   }

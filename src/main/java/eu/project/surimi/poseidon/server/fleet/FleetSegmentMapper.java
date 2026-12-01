@@ -23,9 +23,9 @@
 package eu.project.surimi.poseidon.server.fleet;
 
 import eu.project.surimi.poseidon.server.Server;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
@@ -43,24 +43,36 @@ import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
  */
 @RequiredArgsConstructor
 public final class FleetSegmentMapper
-  implements Function<HasAttributes, FleetSegment>
+  implements Reporter<HasAttributes, Object, FleetSegment>
 {
 
-  private final @NonNull Function<? super HasAttributes, String> gearCode;
-  private final @NonNull Function<? super HasAttributes, String> countryCode;
-  private final @NonNull Function<
+  private final @NonNull Reporter<
     ? super HasAttributes,
+    ? super Void,
+    String
+  > gearCode;
+  private final @NonNull Reporter<
+    ? super HasAttributes,
+    ? super Void,
+    String
+  > countryCode;
+  private final @NonNull Reporter<
+    ? super HasAttributes,
+    ? super Void,
     String
   > vesselLengthClass;
   private final String scale;
 
   @Override
-  public FleetSegment apply(@NonNull final HasAttributes subject) {
+  public FleetSegment apply(
+    @NonNull final HasAttributes subject,
+    final Object argument
+  ) {
     return new FleetSegment(
-      gearCode.apply(subject),
-      vesselLengthClass.apply(subject),
+      gearCode.apply(subject, null),
+      vesselLengthClass.apply(subject, null),
       scale,
-      countryCode.apply(subject),
+      countryCode.apply(subject, null),
       Server.MODEL_NAME
     );
   }

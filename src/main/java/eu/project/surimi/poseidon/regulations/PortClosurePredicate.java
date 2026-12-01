@@ -33,7 +33,6 @@ import com.google.common.collect.Iterables;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.Year;
 import java.util.Map;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.Value;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -73,7 +72,11 @@ public class PortClosurePredicate
     String,
     ImmutableMap<String, PortGearClosures>
   > closures;
-  private final @NonNull Function<? super HasAttributes, String> gearCode;
+  private final @NonNull Reporter<
+    ? super HasAttributes,
+    ? super Void,
+    String
+  > gearCode;
 
   /**
    * @param portClosures each home port's closure windows, by gear code, then
@@ -89,7 +92,11 @@ public class PortClosurePredicate
         ImmutableSortedMap<Year, ImmutableSet<PortClosureWindow>>
       >
     > portClosures,
-    @NonNull final Function<? super HasAttributes, String> gearCode
+    @NonNull final Reporter<
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > gearCode
   ) {
     this.closures = portClosures
       .entrySet()
@@ -122,7 +129,7 @@ public class PortClosurePredicate
   ) {
     return closures
       .getOrDefault(action.getHomePort().getCode(), ImmutableMap.of())
-      .getOrDefault(gearCode.apply(action), NO_CLOSURES)
+      .getOrDefault(gearCode.apply(action, null), NO_CLOSURES)
       .covers(action);
   }
 

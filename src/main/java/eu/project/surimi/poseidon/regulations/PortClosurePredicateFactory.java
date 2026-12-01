@@ -36,13 +36,12 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link PortClosurePredicate},
- * built via {@link Factories#portClosurePredicate(Factory, ValueFactory)}.
+ * built via {@link Factories#portClosurePredicate(Factory, ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -67,7 +66,12 @@ public class PortClosurePredicateFactory<S extends Scope>
       >
     >
   > portClosures;
-  private final ValueFactory<? super S, ? super HasAttributes, String> gearCode;
+  private final ReporterFactory<
+    ? super S,
+    ? super HasAttributes,
+    ? super Void,
+    String
+  > gearCode;
 
   @Override
   protected Reporter<Object, ExtendedFishingAction, Boolean> newInstance(

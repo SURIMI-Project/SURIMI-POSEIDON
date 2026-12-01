@@ -91,7 +91,7 @@ class TotalAllowableCatchQuotasFactoryTest {
 
     tac.setQuota(
       interval,
-      FLEET_SEGMENT_MAPPER.apply(() -> VESSEL),
+      FLEET_SEGMENT_MAPPER.apply(() -> VESSEL, null),
       cod,
       100.0
     );

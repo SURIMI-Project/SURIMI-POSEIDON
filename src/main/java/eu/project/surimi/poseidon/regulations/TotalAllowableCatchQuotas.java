@@ -165,7 +165,10 @@ public class TotalAllowableCatchQuotas
   @Override
   public boolean isPermitted(final TemporalFishingAction action) {
     checkNotNull(action);
-    final FleetSegment vesselFleetSegment = fleetSegmentMapper.apply(action);
+    final FleetSegment vesselFleetSegment = fleetSegmentMapper.apply(
+      action,
+      null
+    );
     return getEffectiveClosureIntervals(vesselFleetSegment).noneMatch(
       closureInterval -> closureInterval.overlaps(action.getInterval())
     );
@@ -183,7 +186,8 @@ public class TotalAllowableCatchQuotas
       .getEvents()
       .collect(
         groupingBy(
-          fishingEvent -> fleetSegmentMapper.apply(fishingEvent.getAction()),
+          fishingEvent ->
+            fleetSegmentMapper.apply(fishingEvent.getAction(), null),
           LinkedHashMap::new,
           reducing(
             Bucket.empty(),

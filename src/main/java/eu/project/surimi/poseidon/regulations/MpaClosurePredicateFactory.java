@@ -35,7 +35,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 import uk.ac.ox.poseidon.geography.grids.DoubleGridWrapper;
@@ -72,10 +71,16 @@ public class MpaClosurePredicateFactory<S extends Scope>
     ? super S,
     ImmutableMap<String, ImmutableSet<GearCountry>>
   > mpaFleetRestrictions;
-  private final ValueFactory<? super S, ? super HasAttributes, String> gearCode;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super S,
     ? super HasAttributes,
+    ? super Void,
+    String
+  > gearCode;
+  private final ReporterFactory<
+    ? super S,
+    ? super HasAttributes,
+    ? super Void,
     String
   > countryCode;
 

@@ -27,8 +27,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
@@ -44,9 +44,10 @@ public class LandingsAccumulatorFactory
   extends SimulationEventListenerFactory<LandingsAccumulator>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super SimulationScope,
     ? super HasAttributes,
+    ? super Void,
     String
   > gearCode;
 

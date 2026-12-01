@@ -22,8 +22,8 @@
 
 package eu.project.surimi.poseidon.server.fleet;
 
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
@@ -43,11 +43,22 @@ public final class Factories {
    * @return a {@link FleetSegmentMapperFactory}
    */
   public static <S extends Scope> FleetSegmentMapperFactory<S> fleetSegmentMapper(
-    final ValueFactory<? super S, ? super HasAttributes, String> gearCode,
-    final ValueFactory<? super S, ? super HasAttributes, String> countryCode,
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super HasAttributes,
+      ? super Void,
+      String
+    > gearCode,
+    final ReporterFactory<
+      ? super S,
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > countryCode,
+    final ReporterFactory<
+      ? super S,
+      ? super HasAttributes,
+      ? super Void,
       String
     > vesselLengthClass,
     final String scale

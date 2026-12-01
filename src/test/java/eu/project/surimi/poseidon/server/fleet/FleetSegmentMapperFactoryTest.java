@@ -56,7 +56,7 @@ class FleetSegmentMapperFactoryTest {
         6.5
       );
 
-    assertThat(factory.get(GLOBAL_SCOPE).apply(vessel)).isEqualTo(
+    assertThat(factory.get(GLOBAL_SCOPE).apply(vessel, null)).isEqualTo(
       new FleetSegment("OTB", "VL0612", "Industrial", "ESP", "POSEIDON")
     );
   }
@@ -73,7 +73,7 @@ class FleetSegmentMapperFactoryTest {
     final HasAttributes vessel = () ->
       Map.of("gear", "PS", "flag_state", "FRA", "lbp", 13.0);
 
-    assertThat(factory.get(GLOBAL_SCOPE).apply(vessel)).isEqualTo(
+    assertThat(factory.get(GLOBAL_SCOPE).apply(vessel, null)).isEqualTo(
       new FleetSegment("PS", "VL1218", "Artisanal", "FRA", "POSEIDON")
     );
   }

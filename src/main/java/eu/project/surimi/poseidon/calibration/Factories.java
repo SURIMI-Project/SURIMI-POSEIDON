@@ -22,8 +22,8 @@
 
 package eu.project.surimi.poseidon.calibration;
 
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
@@ -40,9 +40,10 @@ public final class Factories {
    * @return a {@link LandingsAccumulatorFactory}.
    */
   public static LandingsAccumulatorFactory landingsAccumulator(
-    final ValueFactory<
+    final ReporterFactory<
       ? super SimulationScope,
       ? super HasAttributes,
+      ? super Void,
       String
     > gearCode
   ) {
