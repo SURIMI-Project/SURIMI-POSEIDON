@@ -35,9 +35,9 @@ import java.time.Year;
 import java.util.Map;
 import lombok.NonNull;
 import lombok.Value;
+import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
-import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
 
 /**

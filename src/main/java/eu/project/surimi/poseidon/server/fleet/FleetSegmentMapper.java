@@ -25,8 +25,8 @@ package eu.project.surimi.poseidon.server.fleet;
 import eu.project.surimi.poseidon.server.Server;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.HasAttributes;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * Maps a vessel's attributes to a {@link FleetSegment}: the vessel's current

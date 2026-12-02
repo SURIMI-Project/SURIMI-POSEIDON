@@ -22,9 +22,9 @@
 
 package eu.project.surimi.poseidon.calibration;
 
+import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.HasAttributes;
 
 /**
  * Static entry points for building this package's calibration-support

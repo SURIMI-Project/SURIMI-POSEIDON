@@ -22,9 +22,9 @@
 
 package eu.project.surimi.poseidon.server.fleet;
 
+import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.HasAttributes;
 
 /**
  * Static entry points for building this package's factories, mirroring the YAML
