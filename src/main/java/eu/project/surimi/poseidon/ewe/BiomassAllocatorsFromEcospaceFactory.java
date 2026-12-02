@@ -23,6 +23,7 @@
 package eu.project.surimi.poseidon.ewe;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -85,14 +86,17 @@ public class BiomassAllocatorsFromEcospaceFactory<S extends Scope> extends Deriv
 
   @Override
   protected List<Allocator> newInstance(final S scope) {
-    final EcopathSpeciesMapping mapping = ecopathSpeciesMapping.get(scope);
+    final EcopathSpeciesMapping mapping = resolve(
+      ecopathSpeciesMapping,
+      scope
+    ).get();
     final ImmutableMap<Integer, double[][]> kilograms =
       EcospaceStartingBiomass.kilogramsPerCell(
-        ecospaceBasemap.get(scope),
-        ecospaceGroups.get(scope),
-        ecospaceHabitats.get(scope),
-        ecopathBiomasses.get(scope),
-        cellAreaCalculator.get(scope),
+        resolve(ecospaceBasemap, scope).get(),
+        resolve(ecospaceGroups, scope).get(),
+        resolve(ecospaceHabitats, scope).get(),
+        resolve(ecopathBiomasses, scope).get(),
+        resolve(cellAreaCalculator, scope).get(),
         mapping
           .getShares()
           .rowKeySet()
@@ -100,8 +104,8 @@ public class BiomassAllocatorsFromEcospaceFactory<S extends Scope> extends Deriv
           .map(EcopathGroup::getId)
           .toList()
       );
-    return species
-      .get(scope)
+    return resolve(species, scope)
+      .get()
       .stream()
       .map(oneSpecies -> allocator(oneSpecies, mapping, kilograms))
       .collect(ImmutableList.toImmutableList());

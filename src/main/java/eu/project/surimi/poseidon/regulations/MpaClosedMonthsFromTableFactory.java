@@ -27,6 +27,7 @@ import static java.lang.Boolean.TRUE;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toCollection;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -70,8 +71,8 @@ public class MpaClosedMonthsFromTableFactory<S extends Scope> extends DerivedLev
   protected ImmutableMap<String, ImmutableSet<Month>> newInstance(
     final S scope
   ) {
-    return table
-      .get(scope)
+    return resolve(table, scope)
+      .get()
       .stream()
       .filter(row -> TRUE.equals(row.getBoolean(closedColumnName)))
       .collect(

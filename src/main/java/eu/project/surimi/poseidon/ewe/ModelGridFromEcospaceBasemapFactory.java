@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.stream.IntStream;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -57,7 +59,7 @@ public class ModelGridFromEcospaceBasemapFactory<S extends Scope> extends Derive
 
   @Override
   protected ModelGrid newInstance(final S scope) {
-    final EcospaceBasemap basemap = ecospaceBasemap.get(scope);
+    final EcospaceBasemap basemap = resolve(ecospaceBasemap, scope).get();
     return ModelGrid.create(
       basemap.getCols(),
       basemap.getRows(),

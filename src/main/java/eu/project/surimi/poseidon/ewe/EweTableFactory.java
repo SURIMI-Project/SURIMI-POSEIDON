@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,6 +54,6 @@ public class EweTableFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected Table newInstance(final S scope) {
-    return eweDatabase.get(scope).table(tableName);
+    return resolve(eweDatabase, scope).get().table(tableName);
   }
 }

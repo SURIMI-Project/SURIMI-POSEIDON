@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.regulations;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import java.time.Month;
@@ -89,12 +91,12 @@ public class MpaClosurePredicateFactory<S extends Scope>
     final S scope
   ) {
     return new MpaClosurePredicate(
-      modelGrid.get(scope),
-      mpaGrids.get(scope),
-      mpaClosedMonths.get(scope),
-      mpaFleetRestrictions.get(scope),
-      gearCode.get(scope),
-      countryCode.get(scope)
+      resolve(modelGrid, scope).get(),
+      resolve(mpaGrids, scope).get(),
+      resolve(mpaClosedMonths, scope).get(),
+      resolve(mpaFleetRestrictions, scope).get(),
+      resolve(gearCode, scope).get(),
+      resolve(countryCode, scope).get()
     );
   }
 }

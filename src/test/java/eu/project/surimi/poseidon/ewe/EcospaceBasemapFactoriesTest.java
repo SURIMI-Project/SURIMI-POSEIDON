@@ -26,6 +26,7 @@ import static eu.project.surimi.poseidon.ewe.Factories.bathymetricGridFromEcospa
 import static eu.project.surimi.poseidon.ewe.Factories.modelGridFromEcospaceBasemap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
@@ -49,7 +50,7 @@ class EcospaceBasemapFactoriesTest {
       new boolean[][] { { false, true, false }, { false, false, true } }
     );
     final ModelGridFromEcospaceBasemapFactory<Scope> excludingGrid =
-      modelGridFromEcospaceBasemap(_ -> excluding);
+      modelGridFromEcospaceBasemap(globally(excluding));
     final ModelGrid grid = excludingGrid.get(GLOBAL_SCOPE);
     assertThat(grid.getActiveCells()).containsExactlyInAnyOrder(
       new Cell(0, 0),
@@ -58,7 +59,7 @@ class EcospaceBasemapFactoriesTest {
       new Cell(1, 1)
     );
     final BathymetricGrid bathymetry = bathymetricGridFromEcospaceBasemap(
-      _ -> excluding,
+      globally(excluding),
       excludingGrid
     ).get(GLOBAL_SCOPE);
     assertThat(bathymetry.getActiveWaterCells()).containsExactlyInAnyOrder(

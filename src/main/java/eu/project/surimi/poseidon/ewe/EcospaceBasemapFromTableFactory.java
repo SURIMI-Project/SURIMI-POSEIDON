@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,6 +54,9 @@ public class EcospaceBasemapFromTableFactory<S extends Scope> extends DerivedLev
 
   @Override
   protected EcospaceBasemap newInstance(final S scope) {
-    return EcospaceBasemap.fromTable(table.get(scope), ecospaceScenarioName);
+    return EcospaceBasemap.fromTable(
+      resolve(table, scope).get(),
+      ecospaceScenarioName
+    );
   }
 }

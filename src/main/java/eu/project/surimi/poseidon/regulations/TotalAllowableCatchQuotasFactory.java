@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.regulations;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -63,7 +65,7 @@ public class TotalAllowableCatchQuotasFactory
     scope.addListener(fishingEventAccumulator);
     return new TotalAllowableCatchQuotas(
       fishingEventAccumulator,
-      fleetSegmentMapper.get(scope)
+      resolve(fleetSegmentMapper, scope).get()
     );
   }
 }

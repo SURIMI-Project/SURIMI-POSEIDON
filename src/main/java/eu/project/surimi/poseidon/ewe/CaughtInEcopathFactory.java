@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -51,6 +53,6 @@ public class CaughtInEcopathFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, EcopathGroup, Boolean> newInstance(final S scope) {
-    return new CaughtInEcopath(ecopathCatches.get(scope));
+    return new CaughtInEcopath(resolve(ecopathCatches, scope).get());
   }
 }

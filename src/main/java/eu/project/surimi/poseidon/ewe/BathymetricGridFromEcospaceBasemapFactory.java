@@ -23,6 +23,7 @@
 package eu.project.surimi.poseidon.ewe;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -78,8 +79,8 @@ public class BathymetricGridFromEcospaceBasemapFactory<S extends Scope> extends 
 
   @Override
   protected BathymetricGrid newInstance(final S scope) {
-    final EcospaceBasemap basemap = ecospaceBasemap.get(scope);
-    final ModelGrid grid = modelGrid.get(scope);
+    final EcospaceBasemap basemap = resolve(ecospaceBasemap, scope).get();
+    final ModelGrid grid = resolve(modelGrid, scope).get();
     checkArgument(
       grid.getGridWidth() == basemap.getCols() &&
         grid.getGridHeight() == basemap.getRows(),

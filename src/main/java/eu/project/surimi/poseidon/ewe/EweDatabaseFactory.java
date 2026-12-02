@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.nio.file.Path;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -50,6 +52,6 @@ public class EweDatabaseFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected EweDatabase newInstance(final S scope) {
-    return EweDatabase.open(path.get(scope));
+    return EweDatabase.open(resolve(path, scope).get());
   }
 }
