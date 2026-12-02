@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -55,6 +57,6 @@ public class SpeciesFromEcopathSpeciesMappingFactory<S extends Scope> extends De
 
   @Override
   protected List<Species> newInstance(final S scope) {
-    return ecopathSpeciesMapping.get(scope).getSpecies().asList();
+    return resolve(ecopathSpeciesMapping, scope).get().getSpecies().asList();
   }
 }

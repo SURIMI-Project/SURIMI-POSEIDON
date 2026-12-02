@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.server.fleet;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -68,9 +70,9 @@ public class FleetSegmentMapperFactory<S extends Scope> extends DerivedLevelFact
   @Override
   protected FleetSegmentMapper newInstance(final S scope) {
     return new FleetSegmentMapper(
-      gearCode.get(scope),
-      countryCode.get(scope),
-      vesselLengthClass.get(scope),
+      resolve(gearCode, scope).get(),
+      resolve(countryCode, scope).get(),
+      resolve(vesselLengthClass, scope).get(),
       scale
     );
   }

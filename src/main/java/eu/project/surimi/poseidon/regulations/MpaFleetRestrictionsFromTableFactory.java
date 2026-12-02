@@ -26,6 +26,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -66,8 +67,8 @@ public class MpaFleetRestrictionsFromTableFactory<S extends Scope> extends Deriv
   protected ImmutableMap<String, ImmutableSet<GearCountry>> newInstance(
     final S scope
   ) {
-    return table
-      .get(scope)
+    return resolve(table, scope)
+      .get()
       .stream()
       .collect(
         groupingBy(

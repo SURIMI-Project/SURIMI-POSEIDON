@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.regulations;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedMap;
@@ -78,8 +80,8 @@ public class PortClosurePredicateFactory<S extends Scope>
     final S scope
   ) {
     return new PortClosurePredicate(
-      portClosures.get(scope),
-      gearCode.get(scope)
+      resolve(portClosures, scope).get(),
+      resolve(gearCode, scope).get()
     );
   }
 }

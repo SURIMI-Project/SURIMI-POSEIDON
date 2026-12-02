@@ -31,6 +31,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
@@ -122,6 +123,6 @@ class TotalAllowableCatchQuotasFactoryTest {
   }
 
   private static TotalAllowableCatchQuotasFactory totalAllowableCatchQuotasFactory() {
-    return totalAllowableCatchQuotas(_ -> FLEET_SEGMENT_MAPPER);
+    return totalAllowableCatchQuotas(globally(FLEET_SEGMENT_MAPPER));
   }
 }

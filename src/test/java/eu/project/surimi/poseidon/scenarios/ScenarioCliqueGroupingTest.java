@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.scenarios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 
 import com.google.common.collect.ImmutableSet;
@@ -87,12 +88,12 @@ class ScenarioCliqueGroupingTest {
     when(simulation.getEventManager()).thenReturn(new SimpleEventManager());
     simulation.random = new MersenneTwisterFast(1);
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
-    final var network = socialNetwork(_ -> fleet).get(scope);
+    final var network = socialNetwork(globally(fleet)).get(scope);
     final var dynamics = scenario
       .get()
       .component("cliqueDynamics", CliqueDynamicsFactory.class)
       .toBuilder()
-      .network(_ -> network)
+      .network(globally(network))
       .build()
       .get(scope);
     dynamics.receive(

@@ -166,6 +166,7 @@ dependencies {
     testImplementation(libs.jqwik)
     testImplementation(libs.assertj)
     testImplementation(libs.mockito)
+    testImplementation(testFixtures("POSEIDON:core"))
     mockitoAgent(libs.mockito) { isTransitive = false }
 }
 

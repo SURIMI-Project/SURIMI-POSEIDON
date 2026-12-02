@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.calibration;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -53,6 +55,6 @@ public class LandingsAccumulatorFactory
 
   @Override
   protected LandingsAccumulator newListener(final SimulationScope<Void> scope) {
-    return new LandingsAccumulator(gearCode.get(scope));
+    return new LandingsAccumulator(resolve(gearCode, scope).get());
   }
 }

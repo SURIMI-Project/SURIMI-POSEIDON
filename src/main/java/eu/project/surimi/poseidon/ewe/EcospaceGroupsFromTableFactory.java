@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableMap;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -54,8 +56,8 @@ public class EcospaceGroupsFromTableFactory<S extends Scope> extends DerivedLeve
   @Override
   protected ImmutableMap<Integer, EcospaceGroup> newInstance(final S scope) {
     return EcospaceGroups.fromTable(
-      table.get(scope),
-      ecospaceBasemap.get(scope)
+      resolve(table, scope).get(),
+      resolve(ecospaceBasemap, scope).get()
     );
   }
 }

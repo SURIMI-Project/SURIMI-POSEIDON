@@ -23,6 +23,7 @@
 package eu.project.surimi.poseidon.ewe;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
@@ -66,7 +67,7 @@ public class FilteredEcopathGroupsFactory
   protected ImmutableList<EcopathGroup> newInstance(
     final SimulationScope<Void> scope
   ) {
-    final List<EcopathGroup> allGroups = groups.get(scope);
+    final List<EcopathGroup> allGroups = resolve(groups, scope).get();
     final ImmutableList<EcopathGroup> filteredGroups = allGroups
       .stream()
       .filter(contextualised(scope, predicate)::apply)

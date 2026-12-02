@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -52,6 +54,6 @@ public class EcopathGroupsFromTableFactory<S extends Scope> extends DerivedLevel
 
   @Override
   protected ImmutableList<EcopathGroup> newInstance(final S scope) {
-    return EcopathGroups.fromTable(table.get(scope));
+    return EcopathGroups.fromTable(resolve(table, scope).get());
   }
 }

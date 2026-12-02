@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableSet;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -55,8 +57,8 @@ public class EcospacePortCellsFromTableFactory<S extends Scope> extends DerivedL
   @Override
   protected ImmutableSet<Cell> newInstance(final S scope) {
     return EcospacePortCells.fromTable(
-      table.get(scope),
-      ecospaceBasemap.get(scope)
+      resolve(table, scope).get(),
+      resolve(ecospaceBasemap, scope).get()
     );
   }
 }
