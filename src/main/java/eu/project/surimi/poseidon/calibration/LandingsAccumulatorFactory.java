@@ -45,14 +45,14 @@ public class LandingsAccumulatorFactory
 {
 
   private final ReporterFactory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? super HasAttributes,
     ? super Void,
     String
   > gearCode;
 
   @Override
-  protected LandingsAccumulator newListener(final SimulationScope scope) {
+  protected LandingsAccumulator newListener(final SimulationScope<Void> scope) {
     return new LandingsAccumulator(gearCode.get(scope));
   }
 }

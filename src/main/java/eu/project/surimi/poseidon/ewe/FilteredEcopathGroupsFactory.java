@@ -23,7 +23,6 @@
 package eu.project.surimi.poseidon.ewe;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
@@ -32,13 +31,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} for the Ecopath groups that pass a predicate,
+ * A {@link SimulationLevelFactory} for the Ecopath groups that pass a predicate,
  * in their original order, such as the groups to make POSEIDON species of.
  * Built via {@link Factories#filteredEcopathGroups(Factory, ReporterFactory)}.
  * It fails if no group passes.
@@ -48,25 +47,29 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FilteredEcopathGroupsFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  ImmutableList<EcopathGroup>
-> {
+public class FilteredEcopathGroupsFactory
+  extends SimulationLevelFactory<ImmutableList<EcopathGroup>>
+{
 
-  private final Factory<? super S, ? extends List<EcopathGroup>> groups;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends List<EcopathGroup>
+  > groups;
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super EcopathGroup,
     Boolean
   > predicate;
 
   @Override
-  protected ImmutableList<EcopathGroup> newInstance(final S scope) {
+  protected ImmutableList<EcopathGroup> newInstance(
+    final SimulationScope<Void> scope
+  ) {
     final List<EcopathGroup> allGroups = groups.get(scope);
     final ImmutableList<EcopathGroup> filteredGroups = allGroups
       .stream()
-      .filter(toFunction(predicate.get(scope))::apply)
+      .filter(contextualised(scope, predicate)::apply)
       .collect(ImmutableList.toImmutableList());
     checkArgument(
       !filteredGroups.isEmpty(),

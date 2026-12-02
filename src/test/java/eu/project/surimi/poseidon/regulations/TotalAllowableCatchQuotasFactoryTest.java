@@ -81,7 +81,7 @@ class TotalAllowableCatchQuotasFactoryTest {
       .build()
       .startNewSimulation(0);
     final TotalAllowableCatchQuotas tac =
-      totalAllowableCatchQuotasFactory().get(new SimulationScope(simulation));
+      totalAllowableCatchQuotasFactory().get(SimulationScope.of(simulation));
     final Species cod = new Species("COD", null, null);
     final LocalDateTime start = LocalDateTime.of(2026, 1, 1, 0, 0);
     final Interval interval = Interval.of(

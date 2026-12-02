@@ -52,7 +52,7 @@ public final class Factories {
    */
   public static TotalAllowableCatchQuotasFactory totalAllowableCatchQuotas(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? extends FleetSegmentMapper
     > fleetSegmentMapper
   ) {

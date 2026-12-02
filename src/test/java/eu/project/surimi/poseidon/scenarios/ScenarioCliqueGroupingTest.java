@@ -86,7 +86,7 @@ class ScenarioCliqueGroupingTest {
     when(simulation.getProductStore()).thenReturn(new ProductStore());
     when(simulation.getEventManager()).thenReturn(new SimpleEventManager());
     simulation.random = new MersenneTwisterFast(1);
-    final SimulationScope scope = new SimulationScope(simulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
     final var network = socialNetwork(_ -> fleet).get(scope);
     final var dynamics = scenario
       .get()

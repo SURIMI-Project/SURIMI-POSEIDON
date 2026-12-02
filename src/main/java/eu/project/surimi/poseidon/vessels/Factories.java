@@ -46,9 +46,9 @@ public final class Factories {
    * @see uk.ac.ox.poseidon.fishing.vessels.Factories#vesselRegister
    */
   public static VesselRegisterFactory euFleetRegister(
-    final Factory<? super SimulationScope, ? extends Table> data,
+    final Factory<? super SimulationScope<Void>, ? extends Table> data,
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<Void>,
       ? extends VesselSpecification
     > vesselSpecification,
     final List<String> attributeColumns
