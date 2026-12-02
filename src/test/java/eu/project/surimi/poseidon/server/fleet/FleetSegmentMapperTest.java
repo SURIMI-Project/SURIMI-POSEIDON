@@ -27,6 +27,7 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
@@ -37,16 +38,19 @@ import uk.ac.ox.poseidon.core.HasAttributes;
 
 class FleetSegmentMapperTest {
 
-  private final FleetSegmentMapper mapper = fleetSegmentMapper(
-    stringAttribute("main_fishing_gear"),
-    stringAttribute("country_of_registration"),
-    intervalLabel(
-      doubleAttribute("loa"),
-      entry("VL1218", 12.0),
-      entry("VL1824", 18.0)
+  private final FleetSegmentMapper mapper = resolve(
+    fleetSegmentMapper(
+      stringAttribute("main_fishing_gear"),
+      stringAttribute("country_of_registration"),
+      intervalLabel(
+        doubleAttribute("loa"),
+        entry("VL1218", 12.0),
+        entry("VL1824", 18.0)
+      ),
+      "Industrial"
     ),
-    "Industrial"
-  ).get(GLOBAL_SCOPE);
+    GLOBAL_SCOPE
+  ).get();
 
   @Test
   void mapsGearCountryLengthScaleAndModel() {

@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.ewe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.google.common.collect.ImmutableMap;
@@ -53,7 +54,7 @@ class EcospaceGroupsTest {
     final String rows
   ) {
     return EcospaceGroups.fromTable(
-      tableFromCsvString(HEADER + rows).get(GLOBAL_SCOPE),
+      resolve(tableFromCsvString(HEADER + rows), GLOBAL_SCOPE).get(),
       BASEMAP
     );
   }

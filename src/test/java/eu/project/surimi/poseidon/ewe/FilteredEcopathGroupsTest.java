@@ -29,6 +29,7 @@ import static eu.project.surimi.poseidon.ewe.Factories.ecopathGroupsFromTable;
 import static eu.project.surimi.poseidon.ewe.Factories.filteredEcopathGroups;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.in;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.anyOf;
@@ -72,14 +73,18 @@ class FilteredEcopathGroupsTest {
 
   @Test
   void keepsTheGroupsCaughtInEcopathInTheirOrder() {
-    assertThat(filteredEcopathGroups(GROUPS, CAUGHT).get(simulationScope))
+    assertThat(
+      resolve(filteredEcopathGroups(GROUPS, CAUGHT), simulationScope).get()
+    )
       .extracting(EcopathGroup::getName)
       .containsExactly("Shrimp", "Cod");
   }
 
   @Test
   void takesAnyPredicate() {
-    assertThat(filteredEcopathGroups(GROUPS, not(CAUGHT)).get(simulationScope))
+    assertThat(
+      resolve(filteredEcopathGroups(GROUPS, not(CAUGHT)), simulationScope).get()
+    )
       .extracting(EcopathGroup::getName)
       .containsExactly("Detritus", "Whales");
   }
@@ -87,10 +92,13 @@ class FilteredEcopathGroupsTest {
   @Test
   void selectsGroupsByName() {
     assertThat(
-      filteredEcopathGroups(
-        GROUPS,
-        condition(ecopathGroupProperty("name"), in(listOf("Cod", "Whales")))
-      ).get(simulationScope)
+      resolve(
+        filteredEcopathGroups(
+          GROUPS,
+          condition(ecopathGroupProperty("name"), in(listOf("Cod", "Whales")))
+        ),
+        simulationScope
+      ).get()
     )
       .extracting(EcopathGroup::getName)
       .containsExactly("Cod", "Whales");
@@ -99,10 +107,13 @@ class FilteredEcopathGroupsTest {
   @Test
   void selectsGroupsById() {
     assertThat(
-      filteredEcopathGroups(
-        GROUPS,
-        condition(ecopathGroupProperty("id"), in(listOf(1, 3)))
-      ).get(simulationScope)
+      resolve(
+        filteredEcopathGroups(
+          GROUPS,
+          condition(ecopathGroupProperty("id"), in(listOf(1, 3)))
+        ),
+        simulationScope
+      ).get()
     )
       .extracting(EcopathGroup::getName)
       .containsExactly("Shrimp", "Detritus");
@@ -111,13 +122,16 @@ class FilteredEcopathGroupsTest {
   @Test
   void combinesTheRuleWithAList() {
     assertThat(
-      filteredEcopathGroups(
-        GROUPS,
-        anyOf(
-          CAUGHT,
-          condition(ecopathGroupProperty("name"), in(listOf("Whales")))
-        )
-      ).get(simulationScope)
+      resolve(
+        filteredEcopathGroups(
+          GROUPS,
+          anyOf(
+            CAUGHT,
+            condition(ecopathGroupProperty("name"), in(listOf("Whales")))
+          )
+        ),
+        simulationScope
+      ).get()
     )
       .extracting(EcopathGroup::getName)
       .containsExactly("Shrimp", "Cod", "Whales");
@@ -129,7 +143,7 @@ class FilteredEcopathGroupsTest {
       tableFromCsvString("GroupID,GroupName\n1,Detritus\n")
     );
     assertThatThrownBy(() ->
-      filteredEcopathGroups(groups, CAUGHT).get(simulationScope)
+      resolve(filteredEcopathGroups(groups, CAUGHT), simulationScope).get()
     )
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("None of the groups");

@@ -29,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
@@ -56,7 +57,7 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
 
 class TotalAllowableCatchQuotasTest {
 
-  private static final FleetSegmentMapper FLEET_SEGMENT_MAPPER =
+  private static final FleetSegmentMapper FLEET_SEGMENT_MAPPER = resolve(
     fleetSegmentMapper(
       stringAttribute("main_fishing_gear"),
       stringAttribute("country_of_registration"),
@@ -66,7 +67,9 @@ class TotalAllowableCatchQuotasTest {
         entry("VL1824", 18.0)
       ),
       "Industrial"
-    ).get(GLOBAL_SCOPE);
+    ),
+    GLOBAL_SCOPE
+  ).get();
   private static final FleetSegment BROAD_OTB_ESP_SEGMENT = new FleetSegment(
     "OTB",
     null,

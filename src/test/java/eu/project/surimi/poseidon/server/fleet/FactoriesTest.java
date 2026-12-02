@@ -26,6 +26,7 @@ import static eu.project.surimi.poseidon.server.fleet.Factories.fleetSegmentMapp
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
@@ -54,6 +55,6 @@ class FactoriesTest {
     assertThat(factory.getCountryCode()).isSameAs(countryCode);
     assertThat(factory.getVesselLengthClass()).isSameAs(vesselLengthClass);
     assertThat(factory.getScale()).isEqualTo("Industrial");
-    assertThat(factory.get(GLOBAL_SCOPE)).isNotNull();
+    assertThat(resolve(factory, GLOBAL_SCOPE).get()).isNotNull();
   }
 }

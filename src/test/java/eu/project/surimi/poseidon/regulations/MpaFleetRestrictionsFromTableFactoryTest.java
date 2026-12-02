@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.regulations;
 import static eu.project.surimi.poseidon.regulations.Factories.mpaFleetRestrictions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import java.util.Map;
@@ -42,12 +43,15 @@ class MpaFleetRestrictionsFromTableFactoryTest {
 
   @Test
   void groupsRestrictedFleetsByMpaAndOmitsMpasWithNoRestrictions() {
-    final Map<String, ?> restrictions = mpaFleetRestrictions(
-      tableFromCsvString(DATA),
-      "mpa_id",
-      "gear_code",
-      "country_code"
-    ).get(GLOBAL_SCOPE);
+    final Map<String, ?> restrictions = resolve(
+      mpaFleetRestrictions(
+        tableFromCsvString(DATA),
+        "mpa_id",
+        "gear_code",
+        "country_code"
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(restrictions).containsOnlyKeys("mpa_4", "mpa_15");
     assertThat(restrictions.get("mpa_4")).isEqualTo(

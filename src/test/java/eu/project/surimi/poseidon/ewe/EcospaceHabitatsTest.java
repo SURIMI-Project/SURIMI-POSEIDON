@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.ewe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import java.util.Arrays;
@@ -70,10 +71,16 @@ class EcospaceHabitatsTest {
     final String preferences
   ) {
     return EcospaceHabitats.fromTables(
-      tableFromCsvString(HABITATS_HEADER + habitats).get(GLOBAL_SCOPE),
-      tableFromCsvString(
-        PREFERENCES_HEADER + OTHER_SCENARIO_PREFERENCE + preferences
-      ).get(GLOBAL_SCOPE),
+      resolve(
+        tableFromCsvString(HABITATS_HEADER + habitats),
+        GLOBAL_SCOPE
+      ).get(),
+      resolve(
+        tableFromCsvString(
+          PREFERENCES_HEADER + OTHER_SCENARIO_PREFERENCE + preferences
+        ),
+        GLOBAL_SCOPE
+      ).get(),
       BASEMAP
     );
   }
