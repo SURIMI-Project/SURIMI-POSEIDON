@@ -31,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.tuple;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.google.common.collect.ImmutableTable;
@@ -208,13 +209,16 @@ class EcopathSpeciesMappingTest {
   @Test
   void theFactoriesGiveASpeciesPerGroup() {
     assertThat(
-      speciesFromEcopathSpeciesMapping(
-        ecopathSpeciesMappingFromGroups(
-          ecopathGroupsFromTable(
-            tableFromCsvString("GroupID,GroupName\n2,Cod\n1,Detritus\n")
+      resolve(
+        speciesFromEcopathSpeciesMapping(
+          ecopathSpeciesMappingFromGroups(
+            ecopathGroupsFromTable(
+              tableFromCsvString("GroupID,GroupName\n2,Cod\n1,Detritus\n")
+            )
           )
-        )
-      ).get(GLOBAL_SCOPE)
+        ),
+        GLOBAL_SCOPE
+      ).get()
     ).containsExactly(
       new Species("2", null, "Cod"),
       new Species("1", null, "Detritus")

@@ -30,6 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
@@ -53,7 +54,7 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
 
 class TotalAllowableCatchQuotasFactoryTest {
 
-  private static final FleetSegmentMapper FLEET_SEGMENT_MAPPER =
+  private static final FleetSegmentMapper FLEET_SEGMENT_MAPPER = resolve(
     fleetSegmentMapper(
       stringAttribute("main_fishing_gear"),
       stringAttribute("country_of_registration"),
@@ -63,7 +64,9 @@ class TotalAllowableCatchQuotasFactoryTest {
         entry("VL1824", 18.0)
       ),
       "Industrial"
-    ).get(GLOBAL_SCOPE);
+    ),
+    GLOBAL_SCOPE
+  ).get();
 
   // The attributes a vessel had when it fished
   private static final Map<String, Object> VESSEL = Map.of(
@@ -81,8 +84,10 @@ class TotalAllowableCatchQuotasFactoryTest {
       .startingDateTime(dateTime(LocalDateTime.of(2026, 1, 1, 0, 0)))
       .build()
       .startNewSimulation(0);
-    final TotalAllowableCatchQuotas tac =
-      totalAllowableCatchQuotasFactory().get(SimulationScope.of(simulation));
+    final TotalAllowableCatchQuotas tac = resolve(
+      totalAllowableCatchQuotasFactory(),
+      SimulationScope.of(simulation)
+    ).get();
     final Species cod = new Species("COD", null, null);
     final LocalDateTime start = LocalDateTime.of(2026, 1, 1, 0, 0);
     final Interval interval = Interval.of(

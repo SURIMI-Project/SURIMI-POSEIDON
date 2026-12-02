@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.regulations;
 import static eu.project.surimi.poseidon.regulations.Factories.mpaClosedMonths;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import java.time.Month;
@@ -48,12 +49,10 @@ class MpaClosedMonthsFromTableFactoryTest {
 
   @Test
   void groupsClosedMonthsByMpaAndOmitsMpasWithNoClosures() {
-    final Map<String, ?> closedMonths = mpaClosedMonths(
-      tableFromCsvString(DATA),
-      "mpa_id",
-      "month",
-      "closed"
-    ).get(GLOBAL_SCOPE);
+    final Map<String, ?> closedMonths = resolve(
+      mpaClosedMonths(tableFromCsvString(DATA), "mpa_id", "month", "closed"),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(closedMonths).containsOnlyKeys("mpa_4", "mpa_15");
     assertThat(closedMonths.get("mpa_4")).isEqualTo(

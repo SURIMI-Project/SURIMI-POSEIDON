@@ -26,6 +26,7 @@ import static eu.project.surimi.poseidon.ewe.EcospacePortCells.fromTable;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import org.junit.jupiter.api.Test;
@@ -48,7 +49,10 @@ class EcospacePortCellsTest {
   );
 
   private static Table table(final String... rows) {
-    return tableFromCsvString(HEADER + String.join("", rows)).get(GLOBAL_SCOPE);
+    return resolve(
+      tableFromCsvString(HEADER + String.join("", rows)),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   @Test

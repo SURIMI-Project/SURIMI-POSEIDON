@@ -26,6 +26,7 @@ import static eu.project.surimi.poseidon.server.fleet.Factories.fleetSegmentMapp
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
@@ -56,7 +57,9 @@ class FleetSegmentMapperFactoryTest {
         6.5
       );
 
-    assertThat(factory.get(GLOBAL_SCOPE).apply(vessel, null)).isEqualTo(
+    assertThat(
+      resolve(factory, GLOBAL_SCOPE).get().apply(vessel, null)
+    ).isEqualTo(
       new FleetSegment("OTB", "VL0612", "Industrial", "ESP", "POSEIDON")
     );
   }
@@ -73,7 +76,9 @@ class FleetSegmentMapperFactoryTest {
     final HasAttributes vessel = () ->
       Map.of("gear", "PS", "flag_state", "FRA", "lbp", 13.0);
 
-    assertThat(factory.get(GLOBAL_SCOPE).apply(vessel, null)).isEqualTo(
+    assertThat(
+      resolve(factory, GLOBAL_SCOPE).get().apply(vessel, null)
+    ).isEqualTo(
       new FleetSegment("PS", "VL1218", "Artisanal", "FRA", "POSEIDON")
     );
   }

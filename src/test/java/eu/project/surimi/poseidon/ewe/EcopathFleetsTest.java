@@ -26,6 +26,7 @@ import static eu.project.surimi.poseidon.ewe.EcopathFleets.fromTable;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,10 @@ class EcopathFleetsTest {
   private static final String HEADER = "FleetID,FleetName,FixedCost\n";
 
   private static Table table(final String... rows) {
-    return tableFromCsvString(HEADER + String.join("", rows)).get(GLOBAL_SCOPE);
+    return resolve(
+      tableFromCsvString(HEADER + String.join("", rows)),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   @Test
@@ -52,9 +56,10 @@ class EcopathFleetsTest {
 
   @Test
   void matchesColumnNamesCaseInsensitively() {
-    final Table table = tableFromCsvString(
-      "fleetid,FLEETNAME\n1,Seiners\n"
-    ).get(GLOBAL_SCOPE);
+    final Table table = resolve(
+      tableFromCsvString("fleetid,FLEETNAME\n1,Seiners\n"),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(fromTable(table)).containsExactly(
       new EcopathFleet(1, "Seiners")
     );

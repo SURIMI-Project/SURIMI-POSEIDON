@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.ewe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.google.common.collect.ImmutableMap;
@@ -76,7 +77,7 @@ class EcospaceStartingBiomassTest {
   }
 
   private static Table table(final String csv) {
-    return tableFromCsvString(csv).get(GLOBAL_SCOPE);
+    return resolve(tableFromCsvString(csv), GLOBAL_SCOPE).get();
   }
 
   private static double[][] kilograms(

@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,10 @@ class EcospaceBasemapTest {
   private static final String COVE = "Cove,1,1,10,,,False,\"7;\",2\n";
 
   private static Table table(final String... rows) {
-    return tableFromCsvString(HEADER + String.join("", rows)).get(GLOBAL_SCOPE);
+    return resolve(
+      tableFromCsvString(HEADER + String.join("", rows)),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   private static void assertEnvelope(
@@ -185,11 +189,14 @@ class EcospaceBasemapTest {
     final String bayExclusionMap,
     final String coveExclusionMap
   ) {
-    return tableFromCsvString(
-      HEADER.replace("\n", ",ExclusionMap\n") +
-        BAY.replace("\n", "," + bayExclusionMap + "\n") +
-        COVE.replace("\n", "," + coveExclusionMap + "\n")
-    ).get(GLOBAL_SCOPE);
+    return resolve(
+      tableFromCsvString(
+        HEADER.replace("\n", ",ExclusionMap\n") +
+          BAY.replace("\n", "," + bayExclusionMap + "\n") +
+          COVE.replace("\n", "," + coveExclusionMap + "\n")
+      ),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   @Test

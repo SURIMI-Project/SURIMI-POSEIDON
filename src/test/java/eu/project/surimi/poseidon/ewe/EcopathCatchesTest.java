@@ -27,6 +27,7 @@ import static eu.project.surimi.poseidon.ewe.Factories.ecopathCatchesFromTable;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,10 @@ class EcopathCatchesTest {
   private static final EcopathGroup DETRITUS = new EcopathGroup(3, "Detritus");
 
   private static Table table(final String... rows) {
-    return tableFromCsvString(HEADER + String.join("", rows)).get(GLOBAL_SCOPE);
+    return resolve(
+      tableFromCsvString(HEADER + String.join("", rows)),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   @Test
@@ -80,26 +84,31 @@ class EcopathCatchesTest {
 
   @Test
   void matchesColumnNamesCaseInsensitively() {
-    final Table table = tableFromCsvString(
-      "groupid,FLEETID,landing,DISCARDS\n1,1,0.5,0\n"
-    ).get(GLOBAL_SCOPE);
+    final Table table = resolve(
+      tableFromCsvString("groupid,FLEETID,landing,DISCARDS\n1,1,0.5,0\n"),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(fromTable(table).getLanding(1, 1)).isEqualTo(0.5);
   }
 
   @Test
   void theFactoryReadsTheCatches() {
     assertThat(
-      ecopathCatchesFromTable(tableFromCsvString(HEADER + "1,1,0.5,0,10\n"))
-        .get(GLOBAL_SCOPE)
+      resolve(
+        ecopathCatchesFromTable(tableFromCsvString(HEADER + "1,1,0.5,0,10\n")),
+        GLOBAL_SCOPE
+      )
+        .get()
         .getLanding(1, 1)
     ).isEqualTo(0.5);
   }
 
   @Test
   void rejectsAMissingColumn() {
-    final Table table = tableFromCsvString(
-      "GroupID,FleetID,Landing\n1,1,0\n"
-    ).get(GLOBAL_SCOPE);
+    final Table table = resolve(
+      tableFromCsvString("GroupID,FleetID,Landing\n1,1,0\n"),
+      GLOBAL_SCOPE
+    ).get();
     assertThatThrownBy(() -> fromTable(table))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("has no Discards column");

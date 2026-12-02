@@ -27,6 +27,7 @@ import static eu.project.surimi.poseidon.ewe.Factories.ecopathGroupsFromTable;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,10 @@ class EcopathGroupsTest {
   private static final String HEADER = "GroupID,GroupName,Biomass\n";
 
   private static Table table(final String... rows) {
-    return tableFromCsvString(HEADER + String.join("", rows)).get(GLOBAL_SCOPE);
+    return resolve(
+      tableFromCsvString(HEADER + String.join("", rows)),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   @Test
@@ -54,18 +58,22 @@ class EcopathGroupsTest {
 
   @Test
   void matchesColumnNamesCaseInsensitively() {
-    final Table table = tableFromCsvString("groupid,GROUPNAME\n1,Cod\n").get(
+    final Table table = resolve(
+      tableFromCsvString("groupid,GROUPNAME\n1,Cod\n"),
       GLOBAL_SCOPE
-    );
+    ).get();
     assertThat(fromTable(table)).containsExactly(new EcopathGroup(1, "Cod"));
   }
 
   @Test
   void theFactoryReadsTheGroups() {
     assertThat(
-      ecopathGroupsFromTable(
-        tableFromCsvString(HEADER + "1,Cod,1\n2,Anchovy,2\n")
-      ).get(GLOBAL_SCOPE)
+      resolve(
+        ecopathGroupsFromTable(
+          tableFromCsvString(HEADER + "1,Cod,1\n2,Anchovy,2\n")
+        ),
+        GLOBAL_SCOPE
+      ).get()
     ).containsExactly(
       new EcopathGroup(1, "Cod"),
       new EcopathGroup(2, "Anchovy")
@@ -86,7 +94,10 @@ class EcopathGroupsTest {
 
   @Test
   void rejectsAMissingColumn() {
-    final Table table = tableFromCsvString("GroupID\n1\n").get(GLOBAL_SCOPE);
+    final Table table = resolve(
+      tableFromCsvString("GroupID\n1\n"),
+      GLOBAL_SCOPE
+    ).get();
     assertThatThrownBy(() -> fromTable(table))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("has no GroupName column");
