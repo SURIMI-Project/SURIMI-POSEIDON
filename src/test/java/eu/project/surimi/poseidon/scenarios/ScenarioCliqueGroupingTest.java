@@ -39,7 +39,7 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -84,7 +84,7 @@ class ScenarioCliqueGroupingTest {
         absentVessel
       )
     );
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getEventManager()).thenReturn(new SimpleEventManager());
     simulation.random = new MersenneTwisterFast(1);
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
