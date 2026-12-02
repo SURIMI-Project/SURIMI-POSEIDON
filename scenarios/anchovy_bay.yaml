@@ -37,7 +37,7 @@ components:
   marketGrid: !!uk.ac.ox.poseidon.fishing.market.MarketGridFactory
     markets: !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
       currencyCode: EUR
-      eventManager: !!uk.ac.ox.poseidon.core.EventManagerFactory {
+      eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
         }
       portGrid: *id006
     portGrid: *id006
