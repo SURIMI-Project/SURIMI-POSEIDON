@@ -102,7 +102,7 @@ public class UpdateSpeciesPricesRequestHandler
         if (market != null) {
           // ignore prices for unknown markets
 
-          final CurrencyUnit currencyUnit = parseCurrency(price.getCurrency());
+          final CurrencyUnit currencyUnit = parseCurrency(price.getCurrencyCode());
           validateMarketCurrency(market, currencyUnit);
           final Unit<Mass> biomassUnit =
             simulationProperties.getStandardMassUnit();

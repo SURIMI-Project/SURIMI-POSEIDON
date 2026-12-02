@@ -162,7 +162,7 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.sqlite.jdbc)
     compileOnly("${libs.spotbugs.annotations.get()}:${spotbugs.toolVersion.get()}")
-    implementation("build.buf.gen:surimi_surimi-protocol_grpc_java:1.84.0.2.20261006161938.4e6356c78867")
+    implementation("build.buf.gen:surimi_surimi-protocol_grpc_java:1.84.0.2.20261202172457.9c41d39f37f2")
     testImplementation(libs.jqwik)
     testImplementation(libs.assertj)
     testImplementation(libs.mockito)

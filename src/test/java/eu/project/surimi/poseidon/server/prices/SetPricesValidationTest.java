@@ -126,7 +126,7 @@ class SetPricesValidationTest extends ServiceTest {
           SpeciesPriceSummary.newBuilder().addSpeciesPrices(
             SpeciesPrice.newBuilder()
               .setMarketCode(MARKET_CODE)
-              .setCurrency(currencyCode)
+              .setCurrencyCode(currencyCode)
               .setCategoryCode(GEAR_CODE)
               .setSpecies(toProtoSpecies(speciesCode, lifeStage))
               .setPrice(price)

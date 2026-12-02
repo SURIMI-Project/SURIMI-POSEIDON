@@ -77,7 +77,7 @@ public class SetPricesTest extends ServiceTest {
           SpeciesPriceSummary.newBuilder().addSpeciesPrices(
             SpeciesPrice.newBuilder()
               .setMarketCode(marketCode)
-              .setCurrency(market.getCurrencyUnit().getCode())
+              .setCurrencyCode(market.getCurrencyUnit().getCode())
               .setCategoryCode(gearCode)
               .setSpecies(
                 Species.newBuilder().setSpeciesCode(speciesCode).build()

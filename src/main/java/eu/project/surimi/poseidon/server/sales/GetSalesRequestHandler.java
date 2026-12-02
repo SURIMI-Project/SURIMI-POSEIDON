@@ -220,7 +220,7 @@ public class GetSalesRequestHandler
       .map(entry ->
         MarketSales.newBuilder()
           .setMarketCode(entry.getKey().getMarket().getCode())
-          .setCurrency(entry.getKey().getCurrencyUnit().getCode())
+          .setCurrencyCode(entry.getKey().getCurrencyUnit().getCode())
           .addAllSales(entry.getValue())
           .build()
       )
