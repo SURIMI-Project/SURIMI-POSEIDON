@@ -516,9 +516,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var hold = infiniteBiomassHold(catchCategoriser);
 
-    // One memory per vessel, partitioned by the gear of the fishing event or
-    // of the reading vessel: what the vessel learns from its fishing
-    // operations and what it decides from must be this same instance.
+    // One memory per vessel, partitioned by gear: a fishing event is recorded
+    // under the gear it was made with, and the vessel decides from the
+    // entries for the gear it currently uses. What the vessel learns from
+    // fishing operations and what it decides from must be this same memory.
     final var catchMemory = catchesByCellPartitionedBy(
       stringAttribute("main_fishing_gear")
     );

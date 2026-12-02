@@ -424,8 +424,8 @@ components:
         eventClass: uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent
         key: !!uk.ac.ox.poseidon.fishing.choices.FishingCellFactory {
           }
-        memory: &id014 !!uk.ac.ox.poseidon.fishing.choices.PartitionedMemoryFactory
-          partitionKey: !!uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttributeFactory {
+        memory: &id014 !!uk.ac.ox.poseidon.fishing.choices.MemoryFactory
+          partitionRule: !!uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttributeFactory {
             name: main_fishing_gear
           }
         observation: !!uk.ac.ox.poseidon.fishing.choices.RetainedCatchFactory {
@@ -741,7 +741,7 @@ components:
                                   - *id028
                                   - *id031
                               optionValues: !!uk.ac.ox.poseidon.fishing.choices.MemoryBasedOptionValuesFactory
-                                memorySelector: *id014
+                                memory: *id014
                                 valuation: !!uk.ac.ox.poseidon.fishing.market.HomePortCatchValuationFactory
                                   catchCategoriser: *id032
                                   marketGrid: *id033
