@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.scenarios.northwesternmed;
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario.BOTTOM_TRAWLER_GEAR_CODE;
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario.PURSE_SEINE_GEAR_CODE;
 import static java.awt.Color.WHITE;
+import static java.util.Objects.requireNonNull;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.uniformCarryingCapacityGrid;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
@@ -33,9 +34,11 @@ import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import java.util.List;
+import org.apache.commons.beanutils.PropertyUtils;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
-import uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.gui.DisplayWrapper2D;
 import uk.ac.ox.poseidon.gui.ScenarioWithUI;
@@ -54,6 +57,10 @@ import uk.ac.ox.poseidon.gui.portrayals.VesselFieldPortrayalFactory;
  * coordinates over the scenario's model grid.
  */
 public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
+
+  private static final String GEAR_ADDRESS =
+    "vesselSpecification.behaviour.entries(PS).children[0].children[1]" +
+    ".mainTask.children[0].predicate.predicates[0].actionFunction.gear";
 
   private static final int WIDTH = 1090;
   private static final int HEIGHT = 820;
@@ -161,16 +168,33 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
     );
   }
 
-  // The gear component, taken by name from the vessel specification, so that
-  // the regulation portrayals judge the gear the vessels fish with
+  // Temporary counterpart to the overlay's reflected component read. The
+  // supplied scenario can be derived, so follow its own behaviour to its gear.
   @SuppressWarnings("unchecked")
-  private static VesselComponent<? extends Gear> gearOf(
-    final Scenario scenario
-  ) {
-    return (VesselComponent<? extends Gear>) scenario
-      .component("vesselSpecification", VesselSpecificationFactory.class)
+  private static ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Gear
+  > gearOf(final Scenario scenario) {
+    final int separator = GEAR_ADDRESS.indexOf('.');
+    final Object specification = scenario
       .getComponents()
-      .get("gear");
+      .get(GEAR_ADDRESS.substring(0, separator));
+    try {
+      return (ComponentSource<
+        ? super AgentScope<Vessel>,
+        ? extends Gear
+      >) requireNonNull(
+        PropertyUtils.getProperty(
+          specification,
+          GEAR_ADDRESS.substring(separator + 1)
+        )
+      );
+    } catch (final ReflectiveOperationException | RuntimeException exception) {
+      throw new IllegalArgumentException(
+        "Cannot read scenario gear at " + GEAR_ADDRESS,
+        exception
+      );
+    }
   }
 
   /**

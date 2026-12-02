@@ -39,6 +39,7 @@ import static tech.units.indriya.unit.Units.LITRE;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.*;
 import static uk.ac.ox.poseidon.biology.species.Factories.speciesFromData;
 import static uk.ac.ox.poseidon.biology.species.extractors.Factories.speciesProperty;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.maxAggregator;
 import static uk.ac.ox.poseidon.core.events.Factories.eventClearer;
 import static uk.ac.ox.poseidon.core.functions.Factories.*;
@@ -391,7 +392,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       )
     );
 
-    final var gear = varyingBy(
+    final var gear = selectedBy(
       "main_fishing_gear",
       entry(
         PURSE_SEINE_GEAR_CODE,
@@ -413,7 +414,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       )
     );
 
-    final var engine = varyingBy(
+    final var engine = selectedBy(
       "main_fishing_gear",
       entry(
         PURSE_SEINE_GEAR_CODE,
@@ -431,7 +432,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       )
     );
 
-    final var fuelTank = vesselComponent(infiniteTank());
+    final var fuelTank = infiniteTank();
 
     // How long a vessel would travel to fish at a cell, and from there back to
     // its home port: one definition of each leg for the fishing-location
@@ -513,7 +514,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       catchCategory(CATCH_CATEGORY)
     );
 
-    final var hold = vesselComponent(infiniteBiomassHold(catchCategoriser));
+    final var hold = infiniteBiomassHold(catchCategoriser);
 
     // One memory per vessel, partitioned by the gear of the fishing event or
     // of the reading vessel: what the vessel learns from its fishing
@@ -897,7 +898,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     // A vessel with a gear other than these two has no behaviour, so it is
     // absent: it fishes outside the model until its gear is one of these
-    final var behaviour = varyingBy(
+    final var behaviour = selectedBy(
       "main_fishing_gear",
       entry(PURSE_SEINE_GEAR_CODE, purseSeinerBehaviour),
       entry(BOTTOM_TRAWLER_GEAR_CODE, bottomTrawlerBehaviour)
@@ -914,37 +915,29 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     // What a vessel learns from its own fishing and from what its friends
     // share, into its memory for the gear it fished with
-    final var ownCatchRecorder = vesselComponent(
-      vesselEventListener(
-        fishingActionRecorder(
-          fishingCell(),
-          retainedCatch(),
-          catchMemory,
-          exponentialMovingAverageOfBuckets(FIRST_HAND_LEARNING_ALPHA)
-        )
+    final var ownCatchRecorder = vesselEventListener(
+      fishingActionRecorder(
+        fishingCell(),
+        retainedCatch(),
+        catchMemory,
+        exponentialMovingAverageOfBuckets(FIRST_HAND_LEARNING_ALPHA)
       )
     );
-    final var sharedCatchRecorder = vesselComponent(
-      sharedFishingActionListener(
-        fishingActionRecorder(
-          fishingCell(),
-          retainedCatch(),
-          catchMemory,
-          exponentialMovingAverageOfBuckets(SECOND_HAND_LEARNING_ALPHA)
-        ),
-        fishingActionSharer
-      )
+    final var sharedCatchRecorder = sharedFishingActionListener(
+      fishingActionRecorder(
+        fishingCell(),
+        retainedCatch(),
+        catchMemory,
+        exponentialMovingAverageOfBuckets(SECOND_HAND_LEARNING_ALPHA)
+      ),
+      fishingActionSharer
     );
 
     final var vesselSpecification = vesselSpecification(
       fleet,
       behaviour,
-      entry("hold", hold),
-      entry("gear", gear),
-      entry("engine", engine),
-      entry("fuelTank", fuelTank),
-      entry("ownCatchRecorder", ownCatchRecorder),
-      entry("sharedCatchRecorder", sharedCatchRecorder)
+      ownCatchRecorder,
+      sharedCatchRecorder
     );
 
     final var vesselRegister = scheduledByDateTime(
