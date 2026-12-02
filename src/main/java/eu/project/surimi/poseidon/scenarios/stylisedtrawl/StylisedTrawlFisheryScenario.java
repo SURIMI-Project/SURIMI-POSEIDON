@@ -261,23 +261,19 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       ImmutableMap.of(multiStringKey(DEMERSAL_FISH_CODE, null), CATCHABILITY)
     );
 
-    final var gear = vesselComponent(
-      indexedBiomassCatchabilityGear(
-        setDuration,
-        speciesList,
-        mapLookup(speciesProperty("key"), catchabilities, 0.0),
-        massOf(1, KILOGRAM)
-      )
+    final var gear = indexedBiomassCatchabilityGear(
+      setDuration,
+      speciesList,
+      mapLookup(speciesProperty("key"), catchabilities, 0.0),
+      massOf(1, KILOGRAM)
     );
 
-    final var engine = vesselComponent(
-      simpleEngine(
-        speedOf(CRUISING_SPEED_IN_KNOTS, KNOT),
-        volumeOf(0, LITRE) // we don't consume fuel from our infinite tank
-      )
+    final var engine = simpleEngine(
+      speedOf(CRUISING_SPEED_IN_KNOTS, KNOT),
+      volumeOf(0, LITRE) // we don't consume fuel from our infinite tank
     );
 
-    final var fuelTank = vesselComponent(infiniteTank());
+    final var fuelTank = infiniteTank();
 
     final var travelTimeToCell = travelTimeToCell(engine, pathLengthCalculator);
     final var travelTimeHomeFromCell = travelTimeHomeFromCell(
@@ -389,7 +385,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       )
     );
 
-    final var hold = vesselComponent(infiniteBiomassHold(catchCategoriser));
+    final var hold = infiniteBiomassHold(catchCategoriser);
 
     // One memory per vessel: what the vessel learns from its fishing operations
     // and what it decides from must be this same instance.
@@ -557,37 +553,29 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     );
     final var fishingActionSharer = fishingActionSharer(socialNetwork);
 
-    final var ownCatchRecorder = vesselComponent(
-      vesselEventListener(
-        fishingActionRecorder(
-          fishingCell(),
-          retainedCatch(),
-          catchMemory,
-          exponentialMovingAverageOfBuckets(FIRST_HAND_LEARNING_ALPHA)
-        )
+    final var ownCatchRecorder = vesselEventListener(
+      fishingActionRecorder(
+        fishingCell(),
+        retainedCatch(),
+        catchMemory,
+        exponentialMovingAverageOfBuckets(FIRST_HAND_LEARNING_ALPHA)
       )
     );
-    final var sharedCatchRecorder = vesselComponent(
-      sharedFishingActionListener(
-        fishingActionRecorder(
-          fishingCell(),
-          retainedCatch(),
-          catchMemory,
-          exponentialMovingAverageOfBuckets(SECOND_HAND_LEARNING_ALPHA)
-        ),
-        fishingActionSharer
-      )
+    final var sharedCatchRecorder = sharedFishingActionListener(
+      fishingActionRecorder(
+        fishingCell(),
+        retainedCatch(),
+        catchMemory,
+        exponentialMovingAverageOfBuckets(SECOND_HAND_LEARNING_ALPHA)
+      ),
+      fishingActionSharer
     );
 
     final var vesselSpecification = vesselSpecification(
       fleet,
-      vesselComponent(bottomTrawlerBehaviour),
-      entry("hold", hold),
-      entry("gear", gear),
-      entry("engine", engine),
-      entry("fuelTank", fuelTank),
-      entry("ownCatchRecorder", ownCatchRecorder),
-      entry("sharedCatchRecorder", sharedCatchRecorder)
+      bottomTrawlerBehaviour,
+      ownCatchRecorder,
+      sharedCatchRecorder
     );
 
     final var vesselRegister = scheduledByDateTime(

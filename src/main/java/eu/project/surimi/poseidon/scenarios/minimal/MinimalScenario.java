@@ -35,6 +35,7 @@ import static uk.ac.ox.poseidon.biology.allocators.Factories.fullCarryingCapacit
 import static uk.ac.ox.poseidon.biology.biomass.Factories.*;
 import static uk.ac.ox.poseidon.biology.species.Factories.species;
 import static uk.ac.ox.poseidon.biology.species.Factories.speciesByCode;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.quantities.Factories.*;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
@@ -210,7 +211,7 @@ public class MinimalScenario implements Supplier<Scenario> {
     final var vesselField = vesselField(modelGrid);
     final var pathFinder = pathFinder(bathymetricGrid, portGrid, distance);
 
-    final var gear = varyingBy(
+    final var gear = selectedBy(
       "gear",
       entry(
         "G1",
@@ -233,7 +234,7 @@ public class MinimalScenario implements Supplier<Scenario> {
     );
 
     // Each gear's catch is sold under a catch category named after the gear
-    final var hold = varyingBy(
+    final var hold = selectedBy(
       "gear",
       entry(
         "G1",
@@ -245,14 +246,12 @@ public class MinimalScenario implements Supplier<Scenario> {
       )
     );
 
-    final var engine = vesselComponent(
-      simpleEngine(
-        speedOf(10, KNOT),
-        volumeOf(0, LITRE) // don't consume any fuel
-      )
+    final var engine = simpleEngine(
+      speedOf(10, KNOT),
+      volumeOf(0, LITRE) // don't consume any fuel
     );
 
-    final var fuelTank = vesselComponent(fullTank(volumeOf(100000, LITRE)));
+    final var fuelTank = fullTank(volumeOf(100000, LITRE));
 
     final var travelToTripDestination = travelAlongPathTo(
       engine,
@@ -264,41 +263,32 @@ public class MinimalScenario implements Supplier<Scenario> {
     );
 
     // Each vessel fishes at its favourite spot, a coordinate of the register
-    final var behaviour = behaviour(
-      fishingTrip(
-        destinationAtCoordinate(
-          modelGrid,
-          doubleAttribute("fav_lon"),
-          doubleAttribute("fav_lat")
+    final var behaviour = fishingTrip(
+      destinationAtCoordinate(
+        modelGrid,
+        doubleAttribute("fav_lon"),
+        doubleAttribute("fav_lat")
+      ),
+      travelToTripDestination,
+      fishing(
+        gear,
+        hold,
+        fuelTank,
+        currentCellFisheable(fisheableBiomassGrids(biomassGrids)),
+        selectedSpeciesRetention(
+          speciesByCode(object(RETAINED_SPECIES_CODES), species)
         ),
-        travelToTripDestination,
-        fishing(
-          gear,
-          hold,
-          fuelTank,
-          currentCellFisheable(fisheableBiomassGrids(biomassGrids)),
-          selectedSpeciesRetention(
-            speciesByCode(object(RETAINED_SPECIES_CODES), species)
-          ),
-          uniformDiscardMortality(0.1)
-        ),
-        setDestinationToOrigin(),
-        travelToTripDestination,
-        dockAtDestination(),
-        landCatches(hold, hours(1), marketGrid)
-      )
+        uniformDiscardMortality(0.1)
+      ),
+      setDestinationToOrigin(),
+      travelToTripDestination,
+      dockAtDestination(),
+      landCatches(hold, hours(1), marketGrid)
     );
 
     final var fleet = fleet(vesselField, portGrid);
 
-    final var vesselSpecification = vesselSpecification(
-      fleet,
-      behaviour,
-      entry("gear", gear),
-      entry("hold", hold),
-      entry("engine", engine),
-      entry("fuelTank", fuelTank)
-    );
+    final var vesselSpecification = vesselSpecification(fleet, behaviour);
 
     final var vesselRegister = scheduledByDateTime(
       euFleetRegister(
