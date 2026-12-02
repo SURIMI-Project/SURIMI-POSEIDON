@@ -31,6 +31,7 @@ import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.areas.CellAreaCalculator;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -206,16 +207,19 @@ public final class Factories {
    *         predicate, in their original order
    * @see FilteredEcopathGroupsFactory
    */
-  public static <S extends Scope> FilteredEcopathGroupsFactory<S> filteredEcopathGroups(
-    final Factory<? super S, ? extends List<EcopathGroup>> ecopathGroups,
+  public static FilteredEcopathGroupsFactory filteredEcopathGroups(
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends List<EcopathGroup>
+    > ecopathGroups,
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super EcopathGroup,
       Boolean
     > predicate
   ) {
-    return new FilteredEcopathGroupsFactory<>(ecopathGroups, predicate);
+    return new FilteredEcopathGroupsFactory(ecopathGroups, predicate);
   }
 
   /**
