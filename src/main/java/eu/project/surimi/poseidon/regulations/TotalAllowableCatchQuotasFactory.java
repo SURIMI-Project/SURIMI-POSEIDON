@@ -62,7 +62,7 @@ public class TotalAllowableCatchQuotasFactory
   ) {
     final FishingEventAccumulator fishingEventAccumulator =
       new FishingEventAccumulator();
-    scope.addListener(fishingEventAccumulator);
+    addListener(scope, fishingEventAccumulator);
     return new TotalAllowableCatchQuotas(
       fishingEventAccumulator,
       resolve(fleetSegmentMapper, scope).get()
