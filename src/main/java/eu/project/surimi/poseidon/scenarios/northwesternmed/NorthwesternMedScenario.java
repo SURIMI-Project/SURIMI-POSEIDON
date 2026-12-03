@@ -761,33 +761,35 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       "gear_code"
     );
 
+    final var purseSeineDiscardRatioBySpecies = tableLookup(
+      multiStringKeyFromFunctions(
+        speciesProperty("code"),
+        speciesProperty("lifeStage"),
+        constant(PURSE_SEINE_GEAR_CODE)
+      ),
+      discardRatiosTable,
+      discardRatiosKeyFromRow,
+      doubleFromRow("discard_ratio"),
+      0.0
+    );
+    final var bottomTrawlerDiscardRatioBySpecies = tableLookup(
+      multiStringKeyFromFunctions(
+        speciesProperty("code"),
+        speciesProperty("lifeStage"),
+        constant(BOTTOM_TRAWLER_GEAR_CODE)
+      ),
+      discardRatiosTable,
+      discardRatiosKeyFromRow,
+      doubleFromRow("discard_ratio"),
+      0.0
+    );
     final var purseSeineDiscardRates = discardRates(
       species,
-      tableLookup(
-        multiStringKeyFromFunctions(
-          speciesProperty("code"),
-          speciesProperty("lifeStage"),
-          constant(PURSE_SEINE_GEAR_CODE)
-        ),
-        discardRatiosTable,
-        discardRatiosKeyFromRow,
-        doubleFromRow("discard_ratio"),
-        0.0
-      )
+      purseSeineDiscardRatioBySpecies
     );
     final var bottomTrawlerDiscardRates = discardRates(
       species,
-      tableLookup(
-        multiStringKeyFromFunctions(
-          speciesProperty("code"),
-          speciesProperty("lifeStage"),
-          constant(BOTTOM_TRAWLER_GEAR_CODE)
-        ),
-        discardRatiosTable,
-        discardRatiosKeyFromRow,
-        doubleFromRow("discard_ratio"),
-        0.0
-      )
+      bottomTrawlerDiscardRatioBySpecies
     );
 
     final var discardMortality = uniformDiscardMortality(1);
