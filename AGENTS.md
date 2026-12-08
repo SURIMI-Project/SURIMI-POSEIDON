@@ -67,9 +67,11 @@ apply to `NorthwesternMedScenario` and `AnchovyBayScenario`. Run
 `./gradlew spotlessApply` after editing Java or Markdown. On a fresh clone, run
 `./gradlew spotlessInstallGitPrePushHook` once: it adds a Spotless check to the
 pre-push hook, after the Git LFS lines, so a formatting slip stops the push
-instead of the CI build that publishes the image. Checkstyle reads the
-submodule's `POSEIDON/config/checkstyle/checkstyle.xml`; the formatting setup
-and the `checkstyle` version are duplicated in `POSEIDON/`, so change both repos
+instead of the CI build that publishes the image. The `POSEIDON/` submodule
+needs its own hook; `POSEIDON/docs/agents/code-style.md` says how to write it
+for a submodule checkout. Checkstyle reads the submodule's
+`POSEIDON/config/checkstyle/checkstyle.xml`; the formatting setup and the
+`checkstyle` version are duplicated in `POSEIDON/`, so change both repos
 together.
 
 ## Submodules
