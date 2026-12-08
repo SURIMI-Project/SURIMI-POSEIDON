@@ -848,8 +848,10 @@ components:
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                   tripCosts:
-                  - !!uk.ac.ox.poseidon.fishing.vessels.reporters.TimeAtSeaCostFactory
-                    hourlyCosts: *id042
+                  - !!uk.ac.ox.poseidon.fishing.vessels.reporters.TimeCostFactory
+                    hourlyRate: *id042
+                    time: !!uk.ac.ox.poseidon.fishing.vessels.reporters.TotalTimeAtSeaFactory {
+                      }
               waitTask: !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
                 duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
                   endDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NextOccurrenceOfTimeOfDayFactory
@@ -1103,8 +1105,10 @@ components:
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                   tripCosts:
-                  - !!uk.ac.ox.poseidon.fishing.vessels.reporters.TimeAtSeaCostFactory
-                    hourlyCosts: *id042
+                  - !!uk.ac.ox.poseidon.fishing.vessels.reporters.TimeCostFactory
+                    hourlyRate: *id042
+                    time: !!uk.ac.ox.poseidon.fishing.vessels.reporters.TotalTimeAtSeaFactory {
+                      }
               waitTask: !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
                 duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
                   endDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NextOccurrenceOfTimeOfDayFactory
