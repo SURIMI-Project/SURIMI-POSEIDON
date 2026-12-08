@@ -64,7 +64,10 @@ Root tests take about 3 minutes, mostly NW Med runs.
 
 Follow `POSEIDON/docs/agents/code-style.md`; its scenario-class conventions
 apply to `NorthwesternMedScenario` and `AnchovyBayScenario`. Run
-`./gradlew spotlessApply` after editing Java or Markdown. Checkstyle reads the
+`./gradlew spotlessApply` after editing Java or Markdown. On a fresh clone, run
+`./gradlew spotlessInstallGitPrePushHook` once: it adds a Spotless check to the
+pre-push hook, after the Git LFS lines, so a formatting slip stops the push
+instead of the CI build that publishes the image. Checkstyle reads the
 submodule's `POSEIDON/config/checkstyle/checkstyle.xml`; the formatting setup
 and the `checkstyle` version are duplicated in `POSEIDON/`, so change both repos
 together.
