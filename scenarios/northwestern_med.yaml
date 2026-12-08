@@ -430,9 +430,11 @@ components:
           }
         observation: !!uk.ac.ox.poseidon.fishing.choices.RetainedCatchFactory {
           }
-        updateRule: !!uk.ac.ox.poseidon.fishing.choices.ExponentialMovingAverageOfBucketsFactory {
-          alpha: 0.5
-        }
+        updateRule: !!uk.ac.ox.poseidon.fishing.choices.ExponentialMovingAverageOfBucketsFactory
+          alpha: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+              value: 0.5
+            }
     - !!uk.ac.ox.poseidon.fishing.social.SharedEventListenerFactory
       eventSharer: &id060 !!uk.ac.ox.poseidon.fishing.social.EventSharerFactory
         eventClass: uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent
@@ -445,9 +447,11 @@ components:
         memory: *id014
         observation: !!uk.ac.ox.poseidon.fishing.choices.RetainedCatchFactory {
           }
-        updateRule: !!uk.ac.ox.poseidon.fishing.choices.ExponentialMovingAverageOfBucketsFactory {
-          alpha: 0.2
-        }
+        updateRule: !!uk.ac.ox.poseidon.fishing.choices.ExponentialMovingAverageOfBucketsFactory
+          alpha: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+              value: 0.2
+            }
     behaviour: !!uk.ac.ox.poseidon.core.ComponentSelector
       attribute: main_fishing_gear
       entries:
@@ -749,7 +753,10 @@ components:
                               }
                           explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
                             cellEligibilityCriteria: *id034
-                            maximumWidening: 3
+                            maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                              object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                                value: 3
+                              }
                             pathFinder: *id025
                             rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                               }
@@ -758,7 +765,10 @@ components:
                                 }
                             searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
                               delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                                mean: 1.0
+                                mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                                  object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                                    value: 1.0
+                                  }
                                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                                   }
                               shift: 1
@@ -806,7 +816,10 @@ components:
                         }
                     explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
                       cellEligibilityCriteria: *id041
-                      maximumWidening: 3
+                      maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                        object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                          value: 3
+                        }
                       pathFinder: *id025
                       rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                         }
@@ -825,7 +838,10 @@ components:
                             }
                       searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
                         delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                          mean: 1.0
+                          mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                              value: 1.0
+                            }
                           rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                             }
                         shift: 1
@@ -998,7 +1014,10 @@ components:
                               }
                           explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
                             cellEligibilityCriteria: *id051
-                            maximumWidening: 3
+                            maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                              object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                                value: 3
+                              }
                             pathFinder: *id025
                             rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                               }
@@ -1007,7 +1026,10 @@ components:
                                 }
                             searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
                               delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                                mean: 1.0
+                                mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                                  object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                                    value: 1.0
+                                  }
                                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                                   }
                               shift: 1
@@ -1049,7 +1071,10 @@ components:
                         }
                     explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
                       cellEligibilityCriteria: *id055
-                      maximumWidening: 3
+                      maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                        object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                          value: 3
+                        }
                       pathFinder: *id025
                       rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                         }
@@ -1068,7 +1093,10 @@ components:
                             }
                       searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
                         delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                          mean: 1.0
+                          mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                              value: 1.0
+                            }
                           rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                             }
                         shift: 1
