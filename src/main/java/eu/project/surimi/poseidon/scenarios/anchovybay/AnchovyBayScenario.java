@@ -23,8 +23,10 @@
 package eu.project.surimi.poseidon.scenarios.anchovybay;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static eu.project.surimi.poseidon.regulations.Factories.totalAllowableCatchQuotas;
 import static eu.project.surimi.poseidon.server.fleet.Factories.fleetSegmentMapper;
 import static eu.project.surimi.poseidon.vessels.Factories.euFleetRegister;
+import static java.time.Period.ofDays;
 import static java.util.Map.entry;
 import static si.uom.NonSI.KNOT;
 import static tech.units.indriya.unit.Units.KILOGRAM;
@@ -47,8 +49,10 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.*;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.volumeOf;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
+import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledRepeatingFromStart;
 import static uk.ac.ox.poseidon.core.time.Factories.days;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
+import static uk.ac.ox.poseidon.core.time.Factories.period;
 import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.*;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
@@ -65,12 +69,14 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
+import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingCellLegalityChecker;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
+import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.checkIfFishingHereAndNowIsLegal;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
@@ -118,7 +124,9 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
  * end a trip once their hold is full. They fish only within their fleet's
  * daily hours, decide to leave port only in their fleet's season, and plan
  * where to fish first and when to leave in one decision, waiting in port for
- * the planned departure.
+ * the planned departure. Once a fleet segment's catch reaches its quota from
+ * the controller, its vessels neither leave for nor start a set that the
+ * closure covers; local runs have no quotas.
  * The {@code writeAnchovyBayScenario} Gradle task writes it to
  * {@code scenarios/anchovy_bay.yaml}. The server does not serve it.
  */
@@ -437,6 +445,16 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       homePortCatchValuation(catchCategoriser, marketGrid)
     );
 
+    final var fleetSegmentMapper = fleetSegmentMapper(
+      stringAttribute("main_fishing_gear"),
+      stringAttribute("country_of_registration")
+    );
+    // The controller's catch quotas. Local runs have none.
+    final var totalAllowableCatchQuotas = scheduledRepeatingFromStart(
+      period(ofDays(1)),
+      totalAllowableCatchQuotas(fleetSegmentMapper)
+    );
+
     final var pathFinder = pathFinder(
       bathymetricGrid,
       portGrid,
@@ -459,6 +477,15 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     final var fishingHoursDelayForCell = durationUntilTimeWindowOpens(
       earliestArrivalAtCell,
       fishingHours
+    );
+    final var expectedFishingStartAtCell = dateTimeAfter(
+      earliestArrivalAtCell,
+      fishingHoursDelayForCell
+    );
+    final var fishingAtCellIsPermitted = fishingCellLegalityChecker(
+      gear,
+      totalAllowableCatchQuotas,
+      expectedFishingStartAtCell
     );
     final var departureDateTimeForCell = dateTimeAfter(
       now(),
@@ -496,7 +523,8 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           travelTimeHomeFromCell
         ),
         not(greaterThan(maximumTripDuration))
-      )
+      ),
+      fishingAtCellIsPermitted
     );
     final var cellIsEligibleAsNextDestination = allOf(
       cellIsFishableWithVesselGear,
@@ -510,7 +538,8 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           travelTimeHomeFromCell
         ),
         not(greaterThan(maximumTripDuration))
-      )
+      ),
+      fishingAtCellIsPermitted
     );
     final var initialDestination = epsilonGreedyPicker(
       explorationProbability,
@@ -544,9 +573,11 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     // The vessel plans its initial destination and its departure in one
     // decision. Each cell's departure is the earliest that brings the vessel
     // there within its fishing hours, so the wait for the hours falls in port,
-    // and the cell is eligible only if the trip, counted from that departure,
-    // fits the trip limit with the expected set. After the wait in port, the
-    // planned cell is checked again with the same predicate the picker used.
+    // and the cell is eligible only if its expected set is legal and the trip,
+    // counted from that departure, fits the trip limit with that set. After
+    // the wait in port, the planned cell is checked again with the same
+    // predicate the picker used, which catches a closure of the vessel's fleet
+    // segment that began during the wait: the vessel then plans again at once.
     // Given different predicates, the check could fail at the departure, the
     // vessel would plan the same cell again with no wait and fail again at
     // the same instant, and the vessel would throw under the guard against
@@ -603,6 +634,9 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
                 checkThat(now(), withinTimeWindow(fishingHours)),
                 waitFor(durationUntilTimeWindowOpens(now(), fishingHours))
               ),
+              // Judges each set as it starts. A failure means the quotas
+              // closed the vessel's fleet segment, so the vessel heads home.
+              checkIfFishingHereAndNowIsLegal(gear, totalAllowableCatchQuotas),
               fishing(
                 gear,
                 hold,
@@ -671,10 +705,6 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         List.of("main_fishing_gear", "country_of_registration")
       )
     );
-    final var fleetSegmentMapper = fleetSegmentMapper(
-      stringAttribute("main_fishing_gear"),
-      stringAttribute("country_of_registration")
-    );
 
     return Scenario.builder()
       .startingDateTime(startOf(START_DATE))
@@ -694,6 +724,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       .component("cliqueDynamics", cliqueDynamics)
       .component("vesselSpecification", vesselSpecification)
       .component("vesselRegister", vesselRegister)
+      .component("totalAllowableCatchQuotas", totalAllowableCatchQuotas)
       .component("fleetSegmentMapper", fleetSegmentMapper)
       .build();
   }

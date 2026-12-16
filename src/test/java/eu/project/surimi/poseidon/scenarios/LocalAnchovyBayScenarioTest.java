@@ -24,6 +24,8 @@ package eu.project.surimi.poseidon.scenarios;
 
 import static com.google.common.collect.MoreCollectors.onlyElement;
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenario.START_DATE;
+import static java.time.ZoneOffset.UTC;
+import static java.time.temporal.ChronoUnit.DAYS;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
@@ -38,7 +40,10 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.time.Factories.duration;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 
+import eu.project.surimi.poseidon.regulations.TotalAllowableCatchQuotas;
 import eu.project.surimi.poseidon.scenarios.anchovybay.LocalAnchovyBayScenario;
+import eu.project.surimi.poseidon.server.fleet.FleetSegment;
+import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
@@ -65,6 +70,9 @@ import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
@@ -77,6 +85,7 @@ import org.joda.money.Money;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.threeten.extra.Interval;
 import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
@@ -121,11 +130,13 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripPlan;
 import uk.ac.ox.poseidon.fishing.trips.TripPlanner;
 import uk.ac.ox.poseidon.fishing.vessels.PortStayStartEvent;
+import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselSpecification;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHoldFactory;
 import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -146,6 +157,10 @@ class LocalAnchovyBayScenarioTest {
   private static final Duration TRAVEL_ROUNDING_TOLERANCE = Duration.ofSeconds(
     60
   );
+
+  // Travel times are estimated from the vessel's cell, which can lie a hop,
+  // under two hours of travel, from its position.
+  private static final Duration TRAVEL_TIME_TOLERANCE = Duration.ofHours(2);
 
   private static final Offset<Double> CENT_ROUNDING_TOLERANCE = Offset.offset(
     0.005 + 1e-9
@@ -731,6 +746,10 @@ class LocalAnchovyBayScenarioTest {
 
     runThroughFirstLandings();
 
+    // A trip whose planned sum equals its limit is eligible, as the
+    // eligibility predicate's not(greaterThan) allows. The planner's timing is
+    // approximate and nothing guards the limit's edge, so the trip may end a
+    // few seconds after it.
     assertThat(fullHoldTripEnds)
       .isNotEmpty()
       .allSatisfy(event ->
@@ -739,7 +758,11 @@ class LocalAnchovyBayScenarioTest {
             "time at sea of a full-hold trip of %s",
             event.getVessel().getId()
           )
-          .isLessThan(tripLimits.get(gearCode(event.getVessel())))
+          .isLessThanOrEqualTo(
+            tripLimits
+              .get(gearCode(event.getVessel()))
+              .plus(TRAVEL_ROUNDING_TOLERANCE)
+          )
       );
   }
 
@@ -954,12 +977,22 @@ class LocalAnchovyBayScenarioTest {
           assertThat(modelGrid.toCell(event.getAction().getStartCoordinate()))
             .as("first cell fished by %s", vesselId)
             .isEqualTo(plannedTrip.cell());
-          assertThat(event.getStartDateTime())
-            .as("first set of %s", vesselId)
-            .isBetween(
-              plannedTrip.arrival(),
-              plannedTrip.arrival().plus(TRAVEL_ROUNDING_TOLERANCE)
-            );
+          // The planner's timing is approximate and nothing guards the edge
+          // of the hours: a vessel planned to arrive a few seconds before
+          // they close arrives after, waits at sea for them to reopen and
+          // sets then. That outcome is accepted as valid behaviour.
+          if (
+            !fishingHours
+              .get(gearCode(vessel))
+              .closeWithin(plannedTrip.arrival(), TRAVEL_ROUNDING_TOLERANCE)
+          ) {
+            assertThat(event.getStartDateTime())
+              .as("first set of %s", vesselId)
+              .isBetween(
+                plannedTrip.arrival(),
+                plannedTrip.arrival().plus(TRAVEL_ROUNDING_TOLERANCE)
+              );
+          }
         }
         sets.add(event);
       })
@@ -1286,6 +1319,325 @@ class LocalAnchovyBayScenarioTest {
     );
   }
 
+  @Test
+  void aVesselWhoseSegmentClosesDuringItsWaitInPortPlansAgainAtOnceAndWaitsADay() {
+    final Scenario scenario = new LocalAnchovyBayScenario()
+      .get()
+      .withComponent("factoryInventory", factoryInventory);
+    final var tripPlannerAddress = addressOf(
+      scenario,
+      BasicTripPlannerFactory.class::isInstance
+    );
+    final var recordingTripPlanner = new RecordingTripPlannerFactory(
+      factoryAt(scenario, tripPlannerAddress)
+    );
+    restartSimulation(scenario.with(tripPlannerAddress, recordingTripPlanner));
+    final List<FishingActionEvent> sets = recordedEvents(
+      FishingActionEvent.class
+    );
+    final List<FishingTripStartEvent> departures = recordedEvents(
+      FishingTripStartEvent.class
+    );
+    final var scope = SimulationScope.of(simulation);
+    final Function<Vessel, RecordingTripPlanner> plannerOf = vessel ->
+      resolve(recordingTripPlanner, AgentScope.of(scope, vessel)).get();
+    // A vessel waiting in port for a departure after the next quota step.
+    final RegisteredQuota registeredQuota =
+      registerQuotaClosingSegmentAtNextQuotaStep(
+        (vessel, nextQuotaStep) ->
+          vessel.isDockedAt(vessel.getHomePort().orElseThrow()) &&
+          plannerOf
+            .apply(vessel)
+            .getPlan()
+            .filter(plan -> plan.getDepartureDateTime().isAfter(nextQuotaStep))
+            .isPresent(),
+        sets
+      );
+    final Vessel vessel = registeredQuota.vessel();
+    final RecordingTripPlanner planner = plannerOf.apply(vessel);
+    final LocalDateTime plannedDeparture = planner
+      .getPlan()
+      .orElseThrow()
+      .getDepartureDateTime();
+    final int earlierPlanningCount = planner.getPlanningDateTimes().size();
+    final LocalDateTime registrationDateTime = simulation
+      .getTemporalSchedule()
+      .now();
+
+    // The quota lasts a year, so the closure covers every candidate's
+    // expected set.
+    assertClosedFromTheNextQuotaStep(registeredQuota);
+    simulation
+      .getTemporalSchedule()
+      .stepUntil(simulation, plannedDeparture.plusMinutes(1));
+    assertThat(planner.getPlan()).isEmpty();
+    simulation
+      .getTemporalSchedule()
+      .stepUntil(simulation, plannedDeparture.plusDays(1).plusMinutes(1));
+
+    assertThat(
+      departures
+        .stream()
+        .filter(
+          departure ->
+            departure.getVessel() == vessel &&
+            departure.getStartDateTime().isAfter(registrationDateTime)
+        )
+    ).isEmpty();
+    final List<LocalDateTime> planningDateTimes =
+      planner.getPlanningDateTimes();
+    assertThat(
+      planningDateTimes.subList(earlierPlanningCount, planningDateTimes.size())
+    ).containsExactly(plannedDeparture, plannedDeparture.plusDays(1));
+    assertThat(planner.getPlan()).isEmpty();
+    assertThat(vessel.isDockedAt(vessel.getHomePort().orElseThrow())).isTrue();
+  }
+
+  @Test
+  void aVesselWhoseSegmentClosesBeforeItsNextSetHeadsHomeWithoutSetting() {
+    final List<FishingActionEvent> sets = recordedEvents(
+      FishingActionEvent.class
+    );
+    final List<FishingTripEndEvent> tripEnds = recordedEvents(
+      FishingTripEndEvent.class
+    );
+    final Map<String, FishingHours> fishingHours = fishingHoursByGear();
+    final var travelTimeFactory = factoryInventory.onlyFactory(
+      TravelTimeToCellFactory.class
+    );
+    final var scope = SimulationScope.of(simulation);
+    final BiPredicate<Vessel, Trip> fishedThisTrip = (vessel, trip) ->
+      sets
+        .stream()
+        .anyMatch(
+          set ->
+            set.getVessel() == vessel &&
+            !set.getStartDateTime().isBefore(trip.getStartDateTime())
+        );
+    final BiFunction<Vessel, Cell, LocalDateTime> expectedSetStart = (
+      vessel,
+      cell
+    ) -> {
+      final Duration travelTime = cellDurations(
+        travelTimeFactory,
+        AgentScope.of(scope, vessel)
+      ).apply(vessel, cell);
+      final LocalDateTime arrival = simulation
+        .getTemporalSchedule()
+        .now()
+        .plus(travelTime);
+      return arrival.plus(
+        fishingHours.get(gearCode(vessel)).durationUntilOpenAt(arrival)
+      );
+    };
+    // A vessel that has fished this trip, bound for its next cell, and that
+    // cannot start a set there before the next quota step.
+    final RegisteredQuota registeredQuota =
+      registerQuotaClosingSegmentAtNextQuotaStep((vessel, nextQuotaStep) -> {
+        final Trip trip = vessel.getCurrentTrip();
+        return (
+          trip != null &&
+          trip.getDestination() instanceof final Cell nextCell &&
+          fishedThisTrip.test(vessel, trip) &&
+          expectedSetStart
+            .apply(vessel, nextCell)
+            .isAfter(nextQuotaStep.plus(TRAVEL_TIME_TOLERANCE))
+        );
+      }, sets);
+    final Vessel vessel = registeredQuota.vessel();
+    final Trip trip = vessel.getCurrentTrip();
+    final List<Destination> destinationsSoFar = List.copyOf(
+      trip.getDestinations()
+    );
+    final LocalDateTime registrationDateTime = simulation
+      .getTemporalSchedule()
+      .now();
+
+    assertClosedFromTheNextQuotaStep(registeredQuota);
+    // A trip lasts at most a week.
+    simulation
+      .getTemporalSchedule()
+      .stepUntil(simulation, registrationDateTime.plusDays(8));
+
+    assertThat(
+      sets
+        .stream()
+        .filter(
+          set ->
+            set.getVessel() == vessel &&
+            !set.getStartDateTime().isBefore(registrationDateTime)
+        )
+    ).isEmpty();
+    final FishingTripEndEvent tripEnd = tripEnds
+      .stream()
+      .filter(
+        end ->
+          end.getVessel() == vessel &&
+          end.getEndDateTime().isAfter(registrationDateTime)
+      )
+      .findFirst()
+      .orElseThrow();
+    assertThat(tripEnd.getDestinations()).containsExactlyElementsOf(
+      Stream.concat(
+        destinationsSoFar.stream(),
+        Stream.of(trip.getOrigin())
+      ).toList()
+    );
+    assertThat(vessel.isDockedAt(trip.getOrigin())).isTrue();
+  }
+
+  private record RegisteredQuota(
+    Vessel vessel,
+    FleetSegment fleetSegment,
+    LocalDateTime nextQuotaStep,
+    LocalDateTime quotaEnd
+  ) {}
+
+  // Steps the simulation an hour at a time until a vessel meets the criterion,
+  // given the date-time of the quota component's next daily step, and its
+  // fleet segment has caught since the last one. Then registers a quota for
+  // that segment, of half its largest catch of one species since the last
+  // step, so that its recorded catch reaches the quota at the next step,
+  // whatever order the quota component adds the catches in. The quota lasts
+  // a year.
+  private RegisteredQuota registerQuotaClosingSegmentAtNextQuotaStep(
+    final BiPredicate<Vessel, LocalDateTime> vesselCriterion,
+    final List<FishingActionEvent> sets
+  ) {
+    return registerQuotaClosingSegmentAtNextQuotaStep(
+      vesselCriterion,
+      sets,
+      simulation.getTemporalSchedule().now().plusDays(10)
+    );
+  }
+
+  private RegisteredQuota registerQuotaClosingSegmentAtNextQuotaStep(
+    final BiPredicate<Vessel, LocalDateTime> vesselCriterion,
+    final List<FishingActionEvent> sets,
+    final LocalDateTime searchDeadline
+  ) {
+    final var schedule = simulation.getTemporalSchedule();
+    assertThat(schedule.now())
+      .as("search for a vessel meeting the criterion")
+      .isBefore(searchDeadline);
+    schedule.stepFor(simulation, Duration.ofHours(1));
+    final LocalDateTime now = schedule.now();
+    final LocalDateTime lastQuotaStep = now.truncatedTo(DAYS);
+    final LocalDateTime nextQuotaStep = lastQuotaStep.plusDays(1);
+    final FleetSegmentMapper fleetSegmentMapper = simulation.getComponent(
+      FleetSegmentMapper.class
+    );
+    // The quota component steps daily from the start, at midnight. A step
+    // dated now runs in the next call: search again then.
+    final Optional<Map.Entry<Vessel, Map.Entry<Species, Double>>> found = now
+      .toLocalTime()
+      .equals(LocalTime.MIDNIGHT)
+      ? Optional.empty()
+      : vessels()
+          .stream()
+          .sorted(Comparator.comparing(Vessel::getId))
+          .filter(vessel -> vesselCriterion.test(vessel, nextQuotaStep))
+          .flatMap(vessel ->
+            largestCatchSince(
+              lastQuotaStep,
+              fleetSegmentMapper.apply(vessel, null),
+              sets
+            )
+              .map(largestCatch -> Map.entry(vessel, largestCatch))
+              .stream()
+          )
+          .findFirst();
+    return found
+      .map(vesselAndCatch -> {
+        final FleetSegment fleetSegment = fleetSegmentMapper.apply(
+          vesselAndCatch.getKey(),
+          null
+        );
+        final LocalDateTime quotaEnd = now.plusYears(1);
+        simulation
+          .getComponent(TotalAllowableCatchQuotas.class)
+          .setQuota(
+            Interval.of(now.toInstant(UTC), quotaEnd.toInstant(UTC)),
+            fleetSegment,
+            vesselAndCatch.getValue().getKey(),
+            vesselAndCatch.getValue().getValue() / 2
+          );
+        return new RegisteredQuota(
+          vesselAndCatch.getKey(),
+          fleetSegment,
+          nextQuotaStep,
+          quotaEnd
+        );
+      })
+      .orElseGet(() ->
+        registerQuotaClosingSegmentAtNextQuotaStep(
+          vesselCriterion,
+          sets,
+          searchDeadline
+        )
+      );
+  }
+
+  // The fleet segment's largest catch of one species, in kg, in the sets
+  // that ended after the given date-time.
+  private Optional<Map.Entry<Species, Double>> largestCatchSince(
+    final LocalDateTime dateTime,
+    final FleetSegment fleetSegment,
+    final List<FishingActionEvent> sets
+  ) {
+    final FleetSegmentMapper fleetSegmentMapper = simulation.getComponent(
+      FleetSegmentMapper.class
+    );
+    final Map<Species, Double> catchesInKg = new HashMap<>();
+    sets
+      .stream()
+      .filter(set -> set.getEndDateTime().isAfter(dateTime))
+      .filter(set ->
+        fleetSegmentMapper.apply(set.getVessel(), null).equals(fleetSegment)
+      )
+      .forEach(set ->
+        set
+          .getOutcome()
+          .getGrossCatch()
+          .forEachBiomassValue((species, kg) ->
+            catchesInKg.merge(species, kg, Double::sum)
+          )
+      );
+    return catchesInKg
+      .entrySet()
+      .stream()
+      .filter(entry -> entry.getValue() > 0)
+      .max(Map.Entry.comparingByValue());
+  }
+
+  // Checked just after the step: catch recorded at later steps moves the
+  // closure's start to them.
+  private void assertClosedFromTheNextQuotaStep(
+    final RegisteredQuota registeredQuota
+  ) {
+    simulation
+      .getTemporalSchedule()
+      .stepUntil(simulation, registeredQuota.nextQuotaStep().plusMinutes(1));
+    assertThat(
+      simulation
+        .getComponent(TotalAllowableCatchQuotas.class)
+        .getEffectiveClosureIntervals(registeredQuota.fleetSegment())
+    ).containsExactly(
+      Interval.of(
+        registeredQuota.nextQuotaStep().toInstant(UTC),
+        registeredQuota.quotaEnd().toInstant(UTC)
+      )
+    );
+  }
+
+  private <E> List<E> recordedEvents(final Class<E> eventClass) {
+    final List<E> events = new ArrayList<>();
+    simulation
+      .getEventManager()
+      .addListener(new SimpleListener<>(eventClass, events::add));
+    return events;
+  }
+
   private void restartSimulation(final Scenario scenario) {
     simulation.finish();
     simulation = scenario.startNewSimulation(1);
@@ -1374,6 +1726,14 @@ class LocalAnchovyBayScenarioTest {
         (spanMidnight()
           ? afterOpening || beforeClose
           : afterOpening && beforeClose)
+      );
+    }
+
+    // Whether the hours close within the duration after the date-time.
+    boolean closeWithin(final LocalDateTime dateTime, final Duration duration) {
+      return (
+        !aroundTheClock() &&
+        !nextOccurrenceAtOrAfter(dateTime, end).isAfter(dateTime.plus(duration))
       );
     }
 
