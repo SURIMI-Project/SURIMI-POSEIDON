@@ -479,7 +479,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var hourlyCostsMap = mapFromTable(
       tableFromCsvFile(inputPath.plus("operating_costs.csv")),
       costsKeyFromRow,
-      moneyFromRow("currency", "cost_per_hour_at_sea")
+      moneyFromRow("cost_per_hour_at_sea", "currency")
     );
 
     final var vesselLengthClass = intervalLabel(
@@ -962,7 +962,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           costsKeyFromVessel,
           tableFromCsvFile(inputPath.plus("operating_costs.csv")),
           costsKeyFromRow,
-          moneyFromRow("currency", "fixed_cost_per_day")
+          moneyFromRow("fixed_cost_per_day", "currency")
         )
       )
     );

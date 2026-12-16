@@ -339,7 +339,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     final var hourlyCostsMap = mapFromTable(
       tableFromCsvFile(inputPath.plus("operating_costs.csv")),
       costsKeyFromRow,
-      moneyFromRow("currency", "cost_per_hour_at_sea")
+      moneyFromRow("cost_per_hour_at_sea", "currency")
     );
 
     final var vesselLengthClass = intervalLabel(
