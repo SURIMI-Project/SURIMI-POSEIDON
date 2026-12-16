@@ -60,8 +60,9 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
 
   /** The start date of the Anchovy Bay simulation. */
   // A placeholder: the model has no calendar of its own. The pre-processing
-  // pipeline dates its outputs from the same day, and starting in January lines
-  // up the months with the fleets' seasons.
+  // pipeline uses the same start date for prices and fleet register events.
+  // Keep the dates in sync. Starting in January lines up the months with the
+  // fleets' seasons.
   public static final LocalDate START_DATE = LocalDate.of(2000, 1, 1);
   static final Path INPUT_PATH = Path.of("inputs", "anchovy_bay");
 
