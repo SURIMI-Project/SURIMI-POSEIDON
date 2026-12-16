@@ -54,10 +54,10 @@ import uk.ac.ox.poseidon.io.ScenarioWriter;
  */
 class ScenarioReproducibilityTest {
 
-  // Seed 1, two months, regenerated when travel times replaced routes. A sanity
-  // check: a change that moves scheduling or cell eligibility, even by a second
-  // of rounding, moves the seeded results, so regenerate the baseline when such
-  // a change is intended and other seeds show no systematic shift.
+  // Seed 1, two months. A change that moves scheduling or cell eligibility,
+  // even by a second of rounding, moves the seeded results. Regenerate the
+  // baseline when the change is intended and other seeds show no unexplained
+  // systematic shift.
   @Test
   void localNorthwesternMedKeepsLandingsNearTheBaseline() throws IOException {
     final Map<LandingsAccumulator.Key, Double> baselineLandings =

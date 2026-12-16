@@ -764,15 +764,13 @@ components:
                             searchCentre: !!uk.ac.ox.poseidon.core.functions.SomeFactory
                               delegate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
                                 }
-                            searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
-                              delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                                mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                                  object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                                    value: 1.0
-                                  }
-                                rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                                  }
-                              shift: 1
+                            searchRadius: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
+                              mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                                object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                                  value: 1.0
+                                }
+                              rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                                }
                           rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                             }
                   - !!uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOriginFactory {
@@ -837,15 +835,13 @@ components:
                         - !!uk.ac.ox.poseidon.core.functions.SomeFactory
                           delegate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
                             }
-                      searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
-                        delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                          mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                              value: 1.0
-                            }
-                          rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                            }
-                        shift: 1
+                      searchRadius: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
+                        mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                          object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                            value: 1.0
+                          }
+                        rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                          }
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                   tripCosts:
@@ -1027,15 +1023,13 @@ components:
                             searchCentre: !!uk.ac.ox.poseidon.core.functions.SomeFactory
                               delegate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
                                 }
-                            searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
-                              delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                                mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                                  object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                                    value: 1.0
-                                  }
-                                rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                                  }
-                              shift: 1
+                            searchRadius: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
+                              mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                                object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                                  value: 1.0
+                                }
+                              rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                                }
                           rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                             }
                   - !!uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOriginFactory {
@@ -1094,15 +1088,13 @@ components:
                         - !!uk.ac.ox.poseidon.core.functions.SomeFactory
                           delegate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
                             }
-                      searchRadius: !!uk.ac.ox.poseidon.core.providers.ShiftedIntFactory
-                        delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
-                          mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                              value: 1.0
-                            }
-                          rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                            }
-                        shift: 1
+                      searchRadius: !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
+                        mean: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                          object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                            value: 1.0
+                          }
+                        rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                          }
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                   tripCosts:

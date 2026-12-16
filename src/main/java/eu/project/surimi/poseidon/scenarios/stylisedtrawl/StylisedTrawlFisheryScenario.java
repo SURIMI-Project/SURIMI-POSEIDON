@@ -41,7 +41,6 @@ import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.timeIsBefore;
-import static uk.ac.ox.poseidon.core.providers.Factories.shiftedInt;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxInt;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minInt;
@@ -463,12 +462,15 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       durationBetween(now(), nextOccurrenceAfter(now(), departureTime))
     );
 
+    // For every exploration picker below: a draw of zero gives an empty
+    // neighbourhood because the centre is excluded, and the picker then widens
+    // to the nearest ring: the radius searched is still at least 1.
     final var firstDestination = epsilonGreedyPicker(
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
         cellEligibilityCriteriaAtDeparture,
-        shiftedInt(randomPoisson(MEAN_EXPLORATION_RADIUS), 1),
+        randomPoisson(MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(greedyPicker(cellValues), some(currentCell()))
       ),
@@ -481,7 +483,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
         nearbyCellPicker(
           pathFinder,
           cellEligibilityCriteriaAtSea,
-          shiftedInt(randomPoisson(MEAN_EXPLORATION_RADIUS), 1),
+          randomPoisson(MEAN_EXPLORATION_RADIUS),
           MAXIMUM_EXPLORATION_WIDENING,
           some(currentCell())
         ),
