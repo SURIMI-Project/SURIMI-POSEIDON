@@ -63,6 +63,7 @@ import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheabl
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
+import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
@@ -78,7 +79,7 @@ import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
-import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
+import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteTank;
@@ -110,6 +111,8 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
  * files in {@code inputs/anchovy_bay/}: the grid, active cells, bathymetry,
  * species, ports, habitats, and the fleets that fish from those ports.
  * Biomass starts at zero on active water cells, and markets start unpriced.
+ * Vessels pay their fleet's costs per hour at sea and per hour fishing, and
+ * end a trip once their hold is full.
  * The {@code writeAnchovyBayScenario} Gradle task writes it to
  * {@code scenarios/anchovy_bay.yaml}. The server does not serve it.
  */
@@ -200,11 +203,29 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       stringFromRow("gear_code"),
       hoursFromRow("trip_limit_in_hours")
     );
+    final var holdCapacities = mapFromTable(
+      fleetCharacteristics,
+      stringFromRow("gear_code"),
+      massFromRow("hold_capacity_in_kg", KILOGRAM)
+    );
     final var minimumTimeInPort = tableLookup(
       vesselGearCode,
       fleetCharacteristics,
       stringFromRow("gear_code"),
       hoursFromRow("minimum_time_in_port_in_hours")
+    );
+    final var fleetCosts = tableFromCsvFile(inputPath.plus("fleet_costs.csv"));
+    final var costPerHourAtSea = tableLookup(
+      vesselGearCode,
+      fleetCosts,
+      stringFromRow("gear_code"),
+      moneyFromRow("cost_per_hour_at_sea", "currency")
+    );
+    final var costPerHourFishing = tableLookup(
+      vesselGearCode,
+      fleetCosts,
+      stringFromRow("gear_code"),
+      moneyFromRow("cost_per_hour_fishing", "currency")
     );
     final var catchabilities = object(
       Table.read()
@@ -272,7 +293,21 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         )
         .toList()
     );
-    final var hold = infiniteBiomassHold(catchCategoriser);
+    final var hold = selectedBy(
+      "main_fishing_gear",
+      gearCodes
+        .stream()
+        .map(gearCode ->
+          entry(
+            gearCode,
+            standardBiomassHold(
+              mapEntry(holdCapacities, gearCode),
+              catchCategoriser
+            )
+          )
+        )
+        .toList()
+    );
     final var fuelTank = infiniteTank();
 
     final var habitatGrids = staticGridsFromNetCdf(
@@ -449,6 +484,10 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         succeedOrWait(
           fishingTrip(
             initialDestination,
+            List.of(
+              timeAtSeaCost(costPerHourAtSea),
+              timeFishedCost(costPerHourFishing)
+            ),
             untilFail(
               sequenceTask(
                 travelToTripDestination,
@@ -458,8 +497,14 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
                   fuelTank,
                   currentCellFisheable(fisheableBiomassGrids),
                   proportionallyLimitingBiomassToHold(),
+                  // Zero mortality is right only because the overflow of a
+                  // full hold is the only discard: the mortality step cannot
+                  // tell it from catch thrown back on purpose. The overflow
+                  // survives, but it still counts against the controller's
+                  // catch quotas, which count gross catch.
                   uniformDiscardMortality(0)
                 ),
+                checkThat(not(vesselHoldIsFull(hold))),
                 chooseNextDestination(nextDestination)
               )
             ),

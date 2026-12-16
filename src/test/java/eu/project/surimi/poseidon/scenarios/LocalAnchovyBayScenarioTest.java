@@ -22,6 +22,7 @@
 
 package eu.project.surimi.poseidon.scenarios;
 
+import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toMap;
@@ -31,6 +32,8 @@ import static org.assertj.core.api.Assertions.tuple;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import eu.project.surimi.poseidon.scenarios.anchovybay.LocalAnchovyBayScenario;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -44,7 +47,10 @@ import java.util.NavigableMap;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
+import org.assertj.core.data.Offset;
 import org.assertj.core.groups.Tuple;
+import org.joda.money.CurrencyUnit;
+import org.joda.money.Money;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,6 +60,7 @@ import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSelector;
 import uk.ac.ox.poseidon.core.ScenarioCheck;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -80,12 +87,15 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.PortStayStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselSpecification;
-import uk.ac.ox.poseidon.fishing.vessels.holds.InfiniteBiomassHoldFactory;
+import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
+import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHoldFactory;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
+import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.grids.StaticNetCdfGridReader;
 import uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory;
+import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 // The local scenario plays the pipeline's monthly biomass maps and prices in
 // place of the controller's messages. Compare against pipeline files, whose
@@ -173,9 +183,7 @@ class LocalAnchovyBayScenarioTest {
       )
       .collect(toSet());
     final var pricesInEurosPerKg = pricesFromFile();
-    final var holdFactory = factoryInventory.onlyFactory(
-      InfiniteBiomassHoldFactory.class
-    );
+    final var holdSelector = holdSelector();
     final var valuationFactory = factoryInventory.onlyFactory(
       HomePortCatchValuationFactory.class
     );
@@ -192,8 +200,8 @@ class LocalAnchovyBayScenarioTest {
           .getDisposition()
           .getRetained();
         if (!retainedCatch.isEmpty()) {
-          final var hold = resolve(
-            holdFactory,
+          final Hold hold = resolve(
+            holdSelector,
             AgentScope.of(scope, vessel)
           ).get();
           assertThat(hold.getContent().getBuckets().keySet())
@@ -476,6 +484,321 @@ class LocalAnchovyBayScenarioTest {
             .plus(TRAVEL_ROUNDING_TOLERANCE)
         )
     );
+  }
+
+  @Test
+  void tripsPayForTimeAtSeaAndTimeFishedAndSellLandingsAtFilePrices() {
+    final var costs = table("fleet_costs.csv");
+    final Map<String, Double> costPerHourAtSeaInCostCurrency = costs
+      .stream()
+      .collect(
+        toMap(
+          row -> row.getString("gear_code"),
+          row -> roundedToTheCent(row.getNumber("cost_per_hour_at_sea"))
+        )
+      );
+    final Map<String, Double> costPerHourFishingInCostCurrency = costs
+      .stream()
+      .collect(
+        toMap(
+          row -> row.getString("gear_code"),
+          row -> roundedToTheCent(row.getNumber("cost_per_hour_fishing"))
+        )
+      );
+    final Map<String, CurrencyUnit> costCurrencies = costs
+      .stream()
+      .collect(
+        toMap(
+          row -> row.getString("gear_code"),
+          row -> CurrencyUnit.of(row.getString("currency"))
+        )
+      );
+    // Landings are valued at the file's prices, which share the costs'
+    // currency.
+    assertThat(
+      table("prices.csv").stringColumn("currency").asSet()
+    ).containsExactlyElementsOf(
+      costCurrencies
+        .values()
+        .stream()
+        .map(CurrencyUnit::getCode)
+        .collect(toSet())
+    );
+    final var pricesPerKg = pricesFromFile();
+    final Map<Vessel, Duration> timeFished = new HashMap<>();
+    final Map<Vessel, Double> landingsValue = new HashMap<>();
+    final Map<Vessel, Integer> roundingCounts = new HashMap<>();
+    final List<FishingTripEndEvent> tripEndEvents = new ArrayList<>();
+    final var eventManager = simulation.getEventManager();
+    eventManager.addListener(
+      new SimpleListener<>(FishingTripStartEvent.class, event -> {
+        timeFished.put(event.getVessel(), Duration.ZERO);
+        landingsValue.put(event.getVessel(), 0.0);
+        // One rounding for each of the two costs.
+        roundingCounts.put(event.getVessel(), 2);
+      })
+    );
+    eventManager.addListener(
+      new SimpleListener<>(FishingActionEvent.class, event ->
+        timeFished.merge(
+          event.getVessel(),
+          event.getAction().getDuration(),
+          Duration::plus
+        )
+      )
+    );
+    eventManager.addListener(
+      new SimpleListener<>(Sale.class, sale -> {
+        for (final Sale.Item item : sale.getItems()) {
+          final double pricePerKg = pricesPerKg
+            .get(
+              new PriceKey(
+                sale.getMarket().getCode(),
+                item.getSpecies().getCode(),
+                item.getCategory().getCode()
+              )
+            )
+            .floorEntry(sale.getDateTime().toLocalDate())
+            .getValue();
+          landingsValue.merge(
+            sale.getVessel(),
+            item.getContent().asKg() * pricePerKg,
+            Double::sum
+          );
+        }
+        // A sale's total is rounded once.
+        roundingCounts.merge(sale.getVessel(), 1, Integer::sum);
+      })
+    );
+    eventManager.addListener(
+      new SimpleListener<>(FishingTripEndEvent.class, event -> {
+        final Vessel vessel = event.getVessel();
+        final String gearCode = gearCode(vessel);
+        final double expectedBalance =
+          landingsValue.get(vessel) -
+          inHours(event.getTotalTimeAtSea()) *
+            costPerHourAtSeaInCostCurrency.get(gearCode) -
+          inHours(timeFished.get(vessel)) *
+            costPerHourFishingInCostCurrency.get(gearCode);
+        // Each rounding is to the cent.
+        final Money balance = requireNonNull(
+          event.getBalances().get(costCurrencies.get(gearCode)),
+          "no balance in the costs' currency"
+        );
+        assertThat(balance.getAmount().doubleValue())
+          .as("balance of a trip of %s", vessel.getId())
+          .isCloseTo(
+            expectedBalance,
+            Offset.offset(0.005 * roundingCounts.get(vessel))
+          );
+        tripEndEvents.add(event);
+      })
+    );
+
+    runThroughFirstLandings();
+
+    assertThat(
+      tripEndEvents
+        .stream()
+        .map(event -> gearCode(event.getVessel()))
+        .collect(toSet())
+    ).containsExactlyInAnyOrderElementsOf(registeredGearCodes());
+    assertThat(landingsValue.values()).anySatisfy(value ->
+      assertThat(value).isPositive()
+    );
+    assertThat(timeFished.values()).anySatisfy(duration ->
+      assertThat(duration).isPositive()
+    );
+  }
+
+  @Test
+  void tripsEndOnAFullHoldBeforeTheirTimeLimitWithNoMoreThanTheHoldOnBoard() {
+    final var holdCapacities = holdCapacitiesInKg();
+    final var tripLimits = table("fleet_characteristics.csv")
+      .stream()
+      .collect(
+        toMap(
+          row -> row.getString("gear_code"),
+          row -> durationFromHoursColumn(row, "trip_limit_in_hours")
+        )
+      );
+    final var holdSelector = holdSelector();
+    final var scope = SimulationScope.of(simulation);
+    final ModelGrid modelGrid = simulation.getComponent(ModelGrid.class);
+    final PortGrid portGrid = simulation.getComponent(PortGrid.class);
+    final Map<Vessel, Double> catchOnBoardInKg = new HashMap<>();
+    final Map<Vessel, Cell> cellWhereHoldFilled = new HashMap<>();
+    final List<FishingTripEndEvent> fullHoldTripEnds = new ArrayList<>();
+    final var eventManager = simulation.getEventManager();
+    eventManager.addListener(
+      new SimpleListener<>(FishingTripStartEvent.class, event -> {
+        final Vessel vessel = event.getVessel();
+        catchOnBoardInKg.put(
+          vessel,
+          resolve(holdSelector, AgentScope.of(scope, vessel))
+            .get()
+            .getContent()
+            .getTotalBiomassInKg()
+        );
+        cellWhereHoldFilled.remove(vessel);
+      })
+    );
+    eventManager.addListener(
+      new SimpleListener<>(FishingActionEvent.class, event -> {
+        final Vessel vessel = event.getVessel();
+        final double capacityInKg = holdCapacities.get(gearCode(vessel));
+        assertThat(holdIsFull(catchOnBoardInKg.get(vessel), capacityInKg))
+          .as("%s fishing with a full hold", vessel.getId())
+          .isFalse();
+        final double newCatchOnBoardInKg = catchOnBoardInKg.merge(
+          vessel,
+          event
+            .getOutcome()
+            .getDisposition()
+            .getRetained()
+            .getTotalBiomassInKg(),
+          Double::sum
+        );
+        assertThat(newCatchOnBoardInKg)
+          .as("catch on board of %s", vessel.getId())
+          .isLessThanOrEqualTo(capacityInKg * (1 + Hold.FULLNESS_TOLERANCE));
+        if (holdIsFull(newCatchOnBoardInKg, capacityInKg)) {
+          cellWhereHoldFilled.put(
+            vessel,
+            modelGrid.toCell(event.getAction().getStartCoordinate())
+          );
+        }
+      })
+    );
+    eventManager.addListener(
+      new SimpleListener<>(FishingTripEndEvent.class, event -> {
+        final Vessel vessel = event.getVessel();
+        final Cell fillingCell = cellWhereHoldFilled.get(vessel);
+        if (fillingCell != null) {
+          // The last destination is the home port. No cell was chosen after
+          // the set that filled the hold.
+          final var destinations = event.getDestinations();
+          assertThat(
+            destinations.get(destinations.size() - 2).getCell(portGrid)
+          )
+            .as("last cell of a full-hold trip of %s", vessel.getId())
+            .isEqualTo(fillingCell);
+          fullHoldTripEnds.add(event);
+        }
+      })
+    );
+
+    runThroughFirstLandings();
+
+    assertThat(fullHoldTripEnds)
+      .isNotEmpty()
+      .allSatisfy(event ->
+        assertThat(event.getTotalTimeAtSea())
+          .as(
+            "time at sea of a full-hold trip of %s",
+            event.getVessel().getId()
+          )
+          .isLessThan(tripLimits.get(gearCode(event.getVessel())))
+      );
+  }
+
+  @Test
+  void fishingKillsNoDiscardsAndRetainsNoMoreThanTheHoldHasRoomFor() {
+    final var holdCapacities = holdCapacitiesInKg();
+    final var holdSelector = holdSelector();
+    final var scope = SimulationScope.of(simulation);
+    final List<FishingActionEvent> fishingEvents = new ArrayList<>();
+    simulation.getEventManager().addListener(
+      new SimpleListener<>(FishingActionEvent.class, event -> {
+        final Vessel vessel = event.getVessel();
+        final Hold hold = resolve(
+          holdSelector,
+          AgentScope.of(scope, vessel)
+        ).get();
+        final var disposition = event.getOutcome().getDisposition();
+        final double retainedCatchInKg = disposition
+          .getRetained()
+          .getTotalBiomassInKg();
+        final double capacityInKg = holdCapacities.get(gearCode(vessel));
+        assertThat(hold.getTotalCapacityInKg()).isEqualTo(capacityInKg);
+        // The event follows the set, so the hold already has its catch.
+        final double roomInKg =
+          capacityInKg -
+          (hold.getContent().getTotalBiomassInKg() - retainedCatchInKg);
+        assertThat(disposition.getDiscardedDead().getTotalBiomassInKg())
+          .as("dead discards of %s", vessel.getId())
+          .isZero();
+        assertThat(retainedCatchInKg)
+          .as("catch retained by %s", vessel.getId())
+          .isLessThanOrEqualTo(
+            roomInKg + capacityInKg * Hold.FULLNESS_TOLERANCE
+          );
+        fishingEvents.add(event);
+      })
+    );
+
+    runThroughFirstLandings();
+
+    assertThat(fishingEvents).isNotEmpty();
+    assertThat(fishingEvents).anySatisfy(event ->
+      assertThat(
+        event
+          .getOutcome()
+          .getDisposition()
+          .getDiscardedAlive()
+          .getTotalBiomassInKg()
+      ).isPositive()
+    );
+  }
+
+  // The selector's entries are all hold factories, so it selects a vessel's
+  // hold.
+  @SuppressWarnings("unchecked")
+  private ComponentSelector<Vessel, Hold> holdSelector() {
+    final List<ComponentSelector<?, ?>> holdSelectors = factoryInventory
+      .factoriesOfClass(ComponentSelector.class)
+      .<ComponentSelector<?, ?>>map(selector -> selector)
+      .filter(
+        selector ->
+          !selector.getEntries().isEmpty() &&
+          selector
+            .getEntries()
+            .values()
+            .stream()
+            .allMatch(StandardBiomassHoldFactory.class::isInstance)
+      )
+      .toList();
+    assertThat(holdSelectors).hasSize(1);
+    return (ComponentSelector<Vessel, Hold>) holdSelectors.getFirst();
+  }
+
+  private static Map<String, Double> holdCapacitiesInKg() {
+    return table("fleet_characteristics.csv")
+      .stream()
+      .collect(
+        toMap(
+          row -> row.getString("gear_code"),
+          row -> row.getNumber("hold_capacity_in_kg")
+        )
+      );
+  }
+
+  private static boolean holdIsFull(
+    final double catchOnBoardInKg,
+    final double capacityInKg
+  ) {
+    return catchOnBoardInKg >= capacityInKg * (1 - Hold.FULLNESS_TOLERANCE);
+  }
+
+  // Money holds the hourly rates to the cent.
+  private static double roundedToTheCent(final double amount) {
+    return BigDecimal.valueOf(amount)
+      .setScale(2, RoundingMode.HALF_EVEN)
+      .doubleValue();
+  }
+
+  private static double inHours(final Duration duration) {
+    return duration.toSeconds() / 3600.0;
   }
 
   @Test
