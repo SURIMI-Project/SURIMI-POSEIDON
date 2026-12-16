@@ -23,18 +23,24 @@
 package eu.project.surimi.poseidon.scenarios;
 
 import static eu.project.surimi.poseidon.calibration.Factories.landingsAccumulator;
+import static eu.project.surimi.poseidon.scenarios.LocalAnchovyBayScenarioTest.GEAR_ATTRIBUTE;
+import static eu.project.surimi.poseidon.scenarios.LocalAnchovyBayScenarioTest.registeredGearCodes;
+import static eu.project.surimi.poseidon.scenarios.LocalAnchovyBayScenarioTest.timeThroughFirstLandings;
 import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.withinPercentage;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import eu.project.surimi.poseidon.calibration.LandingsAccumulator;
+import eu.project.surimi.poseidon.scenarios.anchovybay.LocalAnchovyBayScenario;
 import eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario;
 import eu.project.surimi.poseidon.scenarios.northwesternmed.LocalNorthwesternMedScenario;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Period;
+import java.time.temporal.TemporalAmount;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -115,6 +121,22 @@ class ScenarioReproducibilityTest {
   }
 
   @Test
+  void localAnchovyBayGivesSameLandingsWithSameSeed() {
+    final var landingsInKg = assertSameLandingsWithSameSeed(
+      new LocalAnchovyBayScenario(),
+      GEAR_ATTRIBUTE,
+      timeThroughFirstLandings()
+    );
+    assertThat(
+      landingsInKg
+        .keySet()
+        .stream()
+        .map(LandingsAccumulator.Key::getGearCode)
+        .collect(toSet())
+    ).containsExactlyInAnyOrderElementsOf(registeredGearCodes());
+  }
+
+  @Test
   void localNorthwesternMedYamlGivesTheSameLandingsAsJava() {
     final Scenario scenario = new LocalNorthwesternMedScenario().get();
     final Scenario loaded = new ScenarioLoader("eu.project.surimi").load(
@@ -186,30 +208,34 @@ class ScenarioReproducibilityTest {
     assertThat(new ScenarioWriter().write(scenario)).isEqualTo(before);
   }
 
-  private static void assertSameLandingsWithSameSeed(
+  private static Map<
+    LandingsAccumulator.Key,
+    Double
+  > assertSameLandingsWithSameSeed(
     final Supplier<Scenario> scenarioSupplier,
     final String gearAttribute,
-    final Period period
+    final TemporalAmount runLength
   ) {
     final Scenario scenario = scenarioSupplier.get();
     final Map<LandingsAccumulator.Key, Double> firstLandings = landings(
       scenario,
       gearAttribute,
-      period
+      runLength
     );
     assertThat(firstLandings).isNotEmpty();
-    assertThat(landings(scenario, gearAttribute, period)).isEqualTo(
+    assertThat(landings(scenario, gearAttribute, runLength)).isEqualTo(
       firstLandings
     );
     assertThat(
-      landings(scenarioSupplier.get(), gearAttribute, period)
+      landings(scenarioSupplier.get(), gearAttribute, runLength)
     ).isEqualTo(firstLandings);
+    return firstLandings;
   }
 
   private static Map<LandingsAccumulator.Key, Double> landings(
     final Scenario scenario,
     final String gearAttribute,
-    final Period period
+    final TemporalAmount runLength
   ) {
     final Simulation simulation = scenario
       .withComponent(
@@ -218,7 +244,7 @@ class ScenarioReproducibilityTest {
       )
       .startNewSimulation(1);
     try {
-      simulation.getTemporalSchedule().stepFor(simulation, period);
+      simulation.getTemporalSchedule().stepFor(simulation, runLength);
       return Map.copyOf(
         simulation.getComponent(LandingsAccumulator.class).get()
       );

@@ -22,37 +22,93 @@
 
 package eu.project.surimi.poseidon.scenarios.anchovybay;
 
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static eu.project.surimi.poseidon.vessels.Factories.euFleetRegister;
+import static java.util.Map.entry;
+import static si.uom.NonSI.KNOT;
+import static tech.units.indriya.unit.Units.KILOGRAM;
+import static tech.units.indriya.unit.Units.LITRE;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.biomassGrids;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.fisheableBiomassGrids;
 import static uk.ac.ox.poseidon.biology.species.Factories.speciesFromData;
+import static uk.ac.ox.poseidon.biology.species.extractors.Factories.speciesProperty;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.maxAggregator;
+import static uk.ac.ox.poseidon.core.collectors.Factories.*;
+import static uk.ac.ox.poseidon.core.functions.Factories.*;
+import static uk.ac.ox.poseidon.core.predicates.Factories.*;
+import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
+import static uk.ac.ox.poseidon.core.predicates.logical.Factories.*;
+import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.dateTimeIsBefore;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.providers.random.Factories.randomPoisson;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.*;
+import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
+import static uk.ac.ox.poseidon.core.quantities.Factories.volumeOf;
+import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
+import static uk.ac.ox.poseidon.core.time.Factories.days;
+import static uk.ac.ox.poseidon.core.time.Factories.hours;
 import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
+import static uk.ac.ox.poseidon.core.utils.Factories.object;
+import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
+import static uk.ac.ox.poseidon.fishing.catches.Factories.catchCategory;
+import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategoriser;
+import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.proportionallyLimitingBiomassToHold;
+import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.uniformDiscardMortality;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
+import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
+import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
+import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
+import static uk.ac.ox.poseidon.fishing.social.Factories.*;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
+import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
+import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
+import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
+import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
+import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
+import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
+import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
+import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
+import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteTank;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
 import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
-import static uk.ac.ox.poseidon.geography.grids.Factories.cellSetFromGridFile;
-import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromGridFile;
-import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridWithActiveCells;
+import static uk.ac.ox.poseidon.geography.grids.Factories.*;
+import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
+import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
+import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
-import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvFile;
+import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Supplier;
+import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Scenario;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
 
 /**
  * The SURIMI Anchovy Bay scenario, built from the pre-processing pipeline's
  * files in {@code inputs/anchovy_bay/}: the grid, active cells, bathymetry,
- * species and ports, with one market per port. Biomass starts at zero on
- * active water cells; biomass and market prices arrive through the controller.
+ * species, ports, habitats, and the fleets that fish from those ports.
+ * Biomass starts at zero on active water cells, and markets start unpriced.
  * The {@code writeAnchovyBayScenario} Gradle task writes it to
  * {@code scenarios/anchovy_bay.yaml}. The server does not serve it.
  */
@@ -84,6 +140,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       maxAggregator(),
       false
     );
+    final var distanceCalculator = haversineDistanceCalculator(modelGrid);
     final var portGrid = portGrid(
       portsFromTable(
         tableFromCsvFile(inputPath.plus("ports.csv")),
@@ -93,7 +150,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         "lat"
       ),
       bathymetricGrid,
-      haversineDistanceCalculator(modelGrid)
+      distanceCalculator
     );
     final var marketGrid = marketGrid(
       portGrid,
@@ -116,6 +173,352 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     );
     final var fisheableBiomassGrids = fisheableBiomassGrids(biomassGrids);
 
+    final var gearCodes = List.of("LNB", "MHI", "OTB", "PS", "TBS");
+    final var vesselGearCode = stringAttribute("main_fishing_gear");
+    final var fleetCharacteristics = tableFromCsvFile(
+      inputPath.plus("fleet_characteristics.csv")
+    );
+    final var cruisingSpeeds = mapFromTable(
+      fleetCharacteristics,
+      stringFromRow("gear_code"),
+      speedFromRow("cruising_speed_in_knots", KNOT)
+    );
+    final var fishingSetDurations = mapFromTable(
+      fleetCharacteristics,
+      stringFromRow("gear_code"),
+      hoursFromRow("set_duration_in_hours")
+    );
+    final var catchCategoryCodes = mapFromTable(
+      fleetCharacteristics,
+      stringFromRow("gear_code"),
+      stringFromRow("catch_category_code")
+    );
+    final var maximumTripDuration = tableLookup(
+      vesselGearCode,
+      fleetCharacteristics,
+      stringFromRow("gear_code"),
+      hoursFromRow("trip_limit_in_hours")
+    );
+    final var minimumTimeInPort = tableLookup(
+      vesselGearCode,
+      fleetCharacteristics,
+      stringFromRow("gear_code"),
+      hoursFromRow("minimum_time_in_port_in_hours")
+    );
+    final var catchabilities = object(
+      Table.read()
+        .csv(INPUT_PATH.resolve("catchabilities.csv").toFile())
+        .stream()
+        .collect(
+          toImmutableMap(
+            row ->
+              multiStringKey(
+                row.getString("gear_code"),
+                row.getString("species_code"),
+                row.getString("life_stage")
+              ),
+            row -> row.getNumber("catchability")
+          )
+        )
+    );
+    final var gear = selectedBy(
+      "main_fishing_gear",
+      gearCodes
+        .stream()
+        .map(gearCode ->
+          entry(
+            gearCode,
+            indexedBiomassCatchabilityGear(
+              mapEntry(fishingSetDurations, gearCode),
+              species,
+              mapLookup(
+                multiStringKeyFromFunctions(
+                  constant(gearCode),
+                  speciesProperty("code"),
+                  speciesProperty("lifeStage")
+                ),
+                catchabilities
+              ),
+              massOf(1, KILOGRAM)
+            )
+          )
+        )
+        .toList()
+    );
+    final var engine = selectedBy(
+      "main_fishing_gear",
+      gearCodes
+        .stream()
+        .map(gearCode ->
+          entry(
+            gearCode,
+            simpleEngine(mapEntry(cruisingSpeeds, gearCode), volumeOf(0, LITRE))
+          )
+        )
+        .toList()
+    );
+    final var catchCategoriser = selectedBy(
+      "main_fishing_gear",
+      gearCodes
+        .stream()
+        .map(gearCode ->
+          entry(
+            gearCode,
+            uniformCatchCategoriser(
+              catchCategory(mapEntry(catchCategoryCodes, gearCode))
+            )
+          )
+        )
+        .toList()
+    );
+    final var hold = infiniteBiomassHold(catchCategoriser);
+    final var fuelTank = infiniteTank();
+
+    final var habitatGrids = staticGridsFromNetCdf(
+      modelGrid,
+      staticNetCdfGridReader(
+        inputPath.plus("habitat_grids.nc"),
+        "latitude",
+        "longitude"
+      )
+    );
+    final var fishingHabitatRestrictions = tableFromCsvFile(
+      inputPath.plus("fishing_habitat_restrictions.csv")
+    );
+    final var fishingHabitatsByGearCode = collect(
+      fishingHabitatRestrictions,
+      groupingBy(
+        stringFromRow("gear_code"),
+        mapping(stringFromRow("habitat"), toSet())
+      )
+    );
+    final var habitatRestrictedGearCodes = collect(
+      fishingHabitatRestrictions,
+      mapping(stringFromRow("gear_code"), toSet())
+    );
+    final var fishingHabitatsOfVesselGear = mapLookup(
+      vesselGearCode,
+      fishingHabitatsByGearCode
+    );
+    final var cellIsFishableWithVesselGear = allOf(
+      isActiveWaterCell(bathymetricGrid),
+      anyOf(
+        condition(vesselGearCode, not(in(habitatRestrictedGearCodes))),
+        allOf(
+          condition(fishingHabitatsOfVesselGear, contains("Coastal")),
+          condition(
+            gridReading(mapEntry(habitatGrids, "Coastal")),
+            greaterThan(0.0)
+          )
+        ),
+        allOf(
+          condition(fishingHabitatsOfVesselGear, contains("Sand")),
+          condition(
+            gridReading(mapEntry(habitatGrids, "Sand")),
+            greaterThan(0.0)
+          )
+        ),
+        allOf(
+          condition(fishingHabitatsOfVesselGear, contains("Rocky")),
+          condition(
+            gridReading(mapEntry(habitatGrids, "Rocky")),
+            greaterThan(0.0)
+          )
+        ),
+        allOf(
+          condition(fishingHabitatsOfVesselGear, contains("Deep")),
+          condition(
+            gridReading(mapEntry(habitatGrids, "Deep")),
+            greaterThan(0.0)
+          )
+        )
+      )
+    );
+
+    // Placeholders, NW Med's starting values for every gear, until
+    // calibration sets them.
+    final var ownCatchLearningRates = object(
+      gearCodes.stream().collect(toImmutableMap(gearCode -> gearCode, _ -> 0.5))
+    );
+    final var sharedCatchLearningRates = object(
+      gearCodes.stream().collect(toImmutableMap(gearCode -> gearCode, _ -> 0.2))
+    );
+    final var explorationProbabilities = object(
+      gearCodes.stream().collect(toImmutableMap(gearCode -> gearCode, _ -> 0.2))
+    );
+    final var meanExplorationRadii = object(
+      gearCodes.stream().collect(toImmutableMap(gearCode -> gearCode, _ -> 1.0))
+    );
+    final var explorationProbability = mapLookup(
+      vesselGearCode,
+      explorationProbabilities
+    );
+    // A draw of zero gives an empty neighbourhood. The search excludes its
+    // centre and widens to the nearest ring.
+    final var explorationRadius = randomPoisson(
+      mapLookup(vesselGearCode, meanExplorationRadii)
+    );
+    final var catchMemory = catchesByCellPartitionedBy(vesselGearCode);
+    final var cellCatchValues = memoryBasedOptionValues(
+      catchMemory,
+      homePortCatchValuation(catchCategoriser, marketGrid)
+    );
+
+    final var pathFinder = pathFinder(
+      bathymetricGrid,
+      portGrid,
+      distanceCalculator
+    );
+    final var pathLengthCalculator = pathLengthCalculator(
+      pathFinder,
+      distanceCalculator
+    );
+    final var travelTimeToCell = travelTimeToCell(engine, pathLengthCalculator);
+    final var travelTimeHomeFromCell = travelTimeHomeFromCell(
+      engine,
+      pathLengthCalculator
+    );
+    final ComponentPropertyFactory<Duration> expectedFishingSetDuration =
+      componentProperty(gear, "expectedDuration");
+    final var cellIsEligibleAsInitialDestination = allOf(
+      cellIsFishableWithVesselGear,
+      condition(
+        combinedDuration(
+          travelTimeToCell,
+          expectedFishingSetDuration,
+          travelTimeHomeFromCell
+        ),
+        not(greaterThan(maximumTripDuration))
+      )
+    );
+    final var cellIsEligibleAsNextDestination = allOf(
+      cellIsFishableWithVesselGear,
+      not(cellWasFishedThisTrip()),
+      condition(
+        combinedDuration(
+          durationBetween(currentTripStartDateTime(), now()),
+          travelTimeToCell,
+          expectedFishingSetDuration,
+          travelTimeHomeFromCell
+        ),
+        not(greaterThan(maximumTripDuration))
+      )
+    );
+    final var initialDestination = epsilonGreedyPicker(
+      explorationProbability,
+      nearbyCellPicker(
+        pathFinder,
+        cellIsEligibleAsInitialDestination,
+        explorationRadius,
+        fallbackPicker(greedyPicker(cellCatchValues), some(currentCell()))
+      ),
+      greedyPicker(cellCatchValues, cellIsEligibleAsInitialDestination)
+    );
+    final var nextDestination = epsilonGreedyPicker(
+      explorationProbability,
+      nearbyCellPicker(
+        pathFinder,
+        cellIsEligibleAsNextDestination,
+        explorationRadius,
+        some(currentCell())
+      ),
+      greedyPicker(cellCatchValues, cellIsEligibleAsNextDestination)
+    );
+    final var earliestDepartureDateTime = dateTimeAfter(
+      currentPortStayStartDateTime(),
+      minimumTimeInPort
+    );
+    final var travelToTripDestination = travelAlongPathTo(
+      engine,
+      fuelTank,
+      pathFinder,
+      distanceCalculator,
+      currentTripDestination(),
+      currentTripEventManager()
+    );
+    final var behaviour = fallbackTask(
+      sequenceTask(
+        checkThat(vesselIsDockedAt(homePort())),
+        succeedOrWait(
+          checkThat(
+            condition(now(), not(dateTimeIsBefore(earliestDepartureDateTime)))
+          ),
+          waitFor(durationBetween(now(), earliestDepartureDateTime))
+        ),
+        succeedOrWait(
+          fishingTrip(
+            initialDestination,
+            untilFail(
+              sequenceTask(
+                travelToTripDestination,
+                fishing(
+                  gear,
+                  hold,
+                  fuelTank,
+                  currentCellFisheable(fisheableBiomassGrids),
+                  proportionallyLimitingBiomassToHold(),
+                  uniformDiscardMortality(0)
+                ),
+                chooseNextDestination(nextDestination)
+              )
+            ),
+            setDestinationToOrigin(),
+            travelToTripDestination,
+            dockAtDestination(),
+            landCatches(hold, hours(1), marketGrid)
+          ),
+          waitFor(days(1))
+        )
+      ),
+      sequenceTask(
+        checkThat(not(vesselIsDockedAt(homePort()))),
+        trip(some(homePort()), travelToTripDestination, dockAtDestination())
+      )
+    );
+
+    final var vesselField = vesselField(modelGrid);
+    final var fleet = fleet(vesselField, portGrid);
+    final var socialNetwork = socialNetwork(fleet);
+    final var cliqueDynamics = cliqueDynamics(
+      socialNetwork,
+      List.of(homePort(), vesselGearCode),
+      // One size for every fleet, NW Med's starting value, until each fleet
+      // gets its own.
+      5
+    );
+    final var vesselSpecification = vesselSpecification(
+      fleet,
+      behaviour,
+      vesselEventListener(
+        fishingActionRecorder(
+          fishingCell(),
+          retainedCatch(),
+          catchMemory,
+          exponentialMovingAverageOfBuckets(
+            mapLookup(vesselGearCode, ownCatchLearningRates)
+          )
+        )
+      ),
+      sharedFishingActionListener(
+        fishingActionRecorder(
+          fishingCell(),
+          retainedCatch(),
+          catchMemory,
+          exponentialMovingAverageOfBuckets(
+            mapLookup(vesselGearCode, sharedCatchLearningRates)
+          )
+        ),
+        fishingActionSharer(socialNetwork)
+      )
+    );
+    final var vesselRegister = scheduledByDateTime(
+      euFleetRegister(
+        tableFromCsvFile(inputPath.plus("fleet_register.csv")),
+        vesselSpecification,
+        List.of("main_fishing_gear", "country_of_registration")
+      )
+    );
+
     return Scenario.builder()
       .startingDateTime(startOf(START_DATE))
       .component("modelGrid", modelGrid)
@@ -125,6 +528,15 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       .component("species", species)
       .component("biomassGrids", biomassGrids)
       .component("fisheableBiomassGrids", fisheableBiomassGrids)
+      .component("catchabilities", catchabilities)
+      .component("ownCatchLearningRates", ownCatchLearningRates)
+      .component("sharedCatchLearningRates", sharedCatchLearningRates)
+      .component("explorationProbabilities", explorationProbabilities)
+      .component("meanExplorationRadii", meanExplorationRadii)
+      .component("vesselField", vesselField)
+      .component("cliqueDynamics", cliqueDynamics)
+      .component("vesselSpecification", vesselSpecification)
+      .component("vesselRegister", vesselRegister)
       .build();
   }
 }
