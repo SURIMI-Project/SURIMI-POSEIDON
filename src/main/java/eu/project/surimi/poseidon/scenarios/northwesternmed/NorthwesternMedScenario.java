@@ -828,9 +828,9 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       currentTripEventManager()
     );
 
-    // Each run of the behaviour either, docked at the home port, makes a
+    // Each cycle of the behaviour either, docked at the home port, makes a
     // fishing trip or waits, or, anywhere else, makes a trip to the home port.
-    // A change to the vessel takes effect between runs, so a vessel given a
+    // A change to the vessel takes effect between cycles, so a vessel given a
     // new home port travels there and then departs from it.
     final var travelHome = sequenceTask(
       checkThat(not(vesselIsDockedAt(homePort()))),
