@@ -50,6 +50,7 @@ import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.time.Factories.days;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 import static uk.ac.ox.poseidon.core.time.Factories.startOf;
+import static uk.ac.ox.poseidon.core.time.windows.Factories.*;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
@@ -69,13 +70,15 @@ import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
+import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
+import static uk.ac.ox.poseidon.fishing.travel.Factories.timeCost;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
-import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
@@ -112,7 +115,10 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
  * species, ports, habitats, and the fleets that fish from those ports.
  * Biomass starts at zero on active water cells, and markets start unpriced.
  * Vessels pay their fleet's costs per hour at sea and per hour fishing, and
- * end a trip once their hold is full.
+ * end a trip once their hold is full. They fish only within their fleet's
+ * daily hours, decide to leave port only in their fleet's season, and plan
+ * where to fish first and when to leave in one decision, waiting in port for
+ * the planned departure.
  * The {@code writeAnchovyBayScenario} Gradle task writes it to
  * {@code scenarios/anchovy_bay.yaml}. The server does not serve it.
  */
@@ -213,6 +219,37 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       fleetCharacteristics,
       stringFromRow("gear_code"),
       hoursFromRow("minimum_time_in_port_in_hours")
+    );
+    // Equal ends mean around the clock.
+    final var fishingHours = dailyTimeWindow(
+      tableLookup(
+        vesselGearCode,
+        fleetCharacteristics,
+        stringFromRow("gear_code"),
+        timeOfDayFromRow("fishing_start_time")
+      ),
+      tableLookup(
+        vesselGearCode,
+        fleetCharacteristics,
+        stringFromRow("gear_code"),
+        timeOfDayFromRow("fishing_end_time")
+      )
+    );
+    // Gates only the decision to leave port: at sea, only the fishing hours
+    // gate sets.
+    final var season = yearlyTimeWindow(
+      tableLookup(
+        vesselGearCode,
+        fleetCharacteristics,
+        stringFromRow("gear_code"),
+        monthDayFromRow("season_start")
+      ),
+      tableLookup(
+        vesselGearCode,
+        fleetCharacteristics,
+        stringFromRow("gear_code"),
+        monthDayFromRow("season_end")
+      )
     );
     final var fleetCosts = tableFromCsvFile(inputPath.plus("fleet_costs.csv"));
     final var costPerHourAtSea = tableLookup(
@@ -416,6 +453,40 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     );
     final ComponentPropertyFactory<Duration> expectedFishingSetDuration =
       componentProperty(gear, "expectedDuration");
+    final var earliestArrivalAtCell = dateTimeAfter(now(), travelTimeToCell);
+    // The wait from arriving at a cell until the fishing hours open: at the
+    // cell when at sea, in port before a planned departure.
+    final var fishingHoursDelayForCell = durationUntilTimeWindowOpens(
+      earliestArrivalAtCell,
+      fishingHours
+    );
+    final var departureDateTimeForCell = dateTimeAfter(
+      now(),
+      fishingHoursDelayForCell
+    );
+    // The planning timeCost of fishing.travel, the at-sea cost of the time an
+    // option takes, not the trip's charge of fishing.vessels.reporters.
+    // Valued at sea, a cell pays for the wait for the fishing hours there.
+    // Valued at departure, it does not: the plan puts that wait in port, which
+    // has no hourly cost.
+    final var cellValuesAfterTravelAndWaitCosts = netOptionValues(
+      cellCatchValues,
+      timeCost(
+        combinedDuration(
+          travelTimeToCell,
+          fishingHoursDelayForCell,
+          travelTimeHomeFromCell
+        ),
+        costPerHourAtSea
+      )
+    );
+    final var cellValuesAfterTravelCosts = netOptionValues(
+      cellCatchValues,
+      timeCost(
+        combinedDuration(travelTimeToCell, travelTimeHomeFromCell),
+        costPerHourAtSea
+      )
+    );
     final var cellIsEligibleAsInitialDestination = allOf(
       cellIsFishableWithVesselGear,
       condition(
@@ -434,6 +505,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         combinedDuration(
           durationBetween(currentTripStartDateTime(), now()),
           travelTimeToCell,
+          fishingHoursDelayForCell,
           expectedFishingSetDuration,
           travelTimeHomeFromCell
         ),
@@ -446,9 +518,15 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         pathFinder,
         cellIsEligibleAsInitialDestination,
         explorationRadius,
-        fallbackPicker(greedyPicker(cellCatchValues), some(currentCell()))
+        fallbackPicker(
+          greedyPicker(cellValuesAfterTravelCosts),
+          some(currentCell())
+        )
       ),
-      greedyPicker(cellCatchValues, cellIsEligibleAsInitialDestination)
+      greedyPicker(
+        cellValuesAfterTravelCosts,
+        cellIsEligibleAsInitialDestination
+      )
     );
     final var nextDestination = epsilonGreedyPicker(
       explorationProbability,
@@ -458,7 +536,24 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         explorationRadius,
         some(currentCell())
       ),
-      greedyPicker(cellCatchValues, cellIsEligibleAsNextDestination)
+      greedyPicker(
+        cellValuesAfterTravelAndWaitCosts,
+        cellIsEligibleAsNextDestination
+      )
+    );
+    // The vessel plans its initial destination and its departure in one
+    // decision. Each cell's departure is the earliest that brings the vessel
+    // there within its fishing hours, so the wait for the hours falls in port,
+    // and the cell is eligible only if the trip, counted from that departure,
+    // fits the trip limit with the expected set. After the wait in port, the
+    // planned cell is checked again with the same predicate the picker used.
+    // Given different predicates, the check could fail at the departure, the
+    // vessel would plan the same cell again with no wait and fail again at
+    // the same instant, and the vessel would throw under the guard against
+    // cycles of its behaviour that take no time.
+    final var tripPlanner = basicTripPlanner(
+      initialDestination,
+      departureDateTimeForCell
     );
     final var earliestDepartureDateTime = dateTimeAfter(
       currentPortStayStartDateTime(),
@@ -472,6 +567,10 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       currentTripDestination(),
       currentTripEventManager()
     );
+    final var travelHome = sequenceTask(
+      checkThat(not(vesselIsDockedAt(homePort()))),
+      trip(some(homePort()), travelToTripDestination, dockAtDestination())
+    );
     final var behaviour = fallbackTask(
       sequenceTask(
         checkThat(vesselIsDockedAt(homePort())),
@@ -482,44 +581,52 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           waitFor(durationBetween(now(), earliestDepartureDateTime))
         ),
         succeedOrWait(
-          fishingTrip(
-            initialDestination,
-            List.of(
-              timeAtSeaCost(costPerHourAtSea),
-              timeFishedCost(costPerHourFishing)
-            ),
-            untilFail(
-              sequenceTask(
-                travelToTripDestination,
-                fishing(
-                  gear,
-                  hold,
-                  fuelTank,
-                  currentCellFisheable(fisheableBiomassGrids),
-                  proportionallyLimitingBiomassToHold(),
-                  // Zero mortality is right only because the overflow of a
-                  // full hold is the only discard: the mortality step cannot
-                  // tell it from catch thrown back on purpose. The overflow
-                  // survives, but it still counts against the controller's
-                  // catch quotas, which count gross catch.
-                  uniformDiscardMortality(0)
-                ),
-                checkThat(not(vesselHoldIsFull(hold))),
-                chooseNextDestination(nextDestination)
-              )
-            ),
-            setDestinationToOrigin(),
-            travelToTripDestination,
-            dockAtDestination(),
-            landCatches(hold, hours(1), marketGrid)
+          checkThat(now(), withinTimeWindow(season)),
+          waitFor(durationUntilTimeWindowOpens(now(), season))
+        ),
+        succeedOrWait(planTrip(tripPlanner), waitFor(days(1))),
+        waitFor(durationBetween(now(), plannedDepartureDateTime(tripPlanner))),
+        checkThat(
+          plannedInitialDestination(tripPlanner),
+          cellIsEligibleAsInitialDestination
+        ),
+        fishingTrip(
+          some(plannedInitialDestination(tripPlanner)),
+          List.of(
+            timeAtSeaCost(costPerHourAtSea),
+            timeFishedCost(costPerHourFishing)
           ),
-          waitFor(days(1))
+          untilFail(
+            sequenceTask(
+              travelToTripDestination,
+              fallbackTask(
+                checkThat(now(), withinTimeWindow(fishingHours)),
+                waitFor(durationUntilTimeWindowOpens(now(), fishingHours))
+              ),
+              fishing(
+                gear,
+                hold,
+                fuelTank,
+                currentCellFisheable(fisheableBiomassGrids),
+                proportionallyLimitingBiomassToHold(),
+                // Zero mortality is right only because the overflow of a
+                // full hold is the only discard: the mortality step cannot
+                // tell it from catch thrown back on purpose. The overflow
+                // survives, but it still counts against the controller's
+                // catch quotas, which count gross catch.
+                uniformDiscardMortality(0)
+              ),
+              checkThat(not(vesselHoldIsFull(hold))),
+              chooseNextDestination(nextDestination)
+            )
+          ),
+          setDestinationToOrigin(),
+          travelToTripDestination,
+          dockAtDestination(),
+          landCatches(hold, hours(1), marketGrid)
         )
       ),
-      sequenceTask(
-        checkThat(not(vesselIsDockedAt(homePort()))),
-        trip(some(homePort()), travelToTripDestination, dockAtDestination())
-      )
+      travelHome
     );
 
     final var vesselField = vesselField(modelGrid);

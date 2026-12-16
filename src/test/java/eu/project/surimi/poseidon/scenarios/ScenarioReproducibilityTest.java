@@ -24,7 +24,7 @@ package eu.project.surimi.poseidon.scenarios;
 
 import static eu.project.surimi.poseidon.calibration.Factories.landingsAccumulator;
 import static eu.project.surimi.poseidon.scenarios.LocalAnchovyBayScenarioTest.GEAR_ATTRIBUTE;
-import static eu.project.surimi.poseidon.scenarios.LocalAnchovyBayScenarioTest.registeredGearCodes;
+import static eu.project.surimi.poseidon.scenarios.LocalAnchovyBayScenarioTest.gearCodesInSeasonAtStart;
 import static eu.project.surimi.poseidon.scenarios.LocalAnchovyBayScenarioTest.timeThroughFirstLandings;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
@@ -133,7 +133,7 @@ class ScenarioReproducibilityTest {
         .stream()
         .map(LandingsAccumulator.Key::getGearCode)
         .collect(toSet())
-    ).containsExactlyInAnyOrderElementsOf(registeredGearCodes());
+    ).containsExactlyInAnyOrderElementsOf(gearCodesInSeasonAtStart());
   }
 
   @Test
