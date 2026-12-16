@@ -795,6 +795,15 @@ components:
         }
       vesselIdColumn: cfr
       vesselSpecification: *id054
+  fleetSegmentMapper: !!eu.project.surimi.poseidon.server.fleet.FleetSegmentMapperFactory
+    countryCode: !!uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttributeFactory {
+      name: country_of_registration
+    }
+    gearCode: !!uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttributeFactory {
+      name: main_fishing_gear
+    }
+    scale: null
+    vesselLengthClass: null
 startingDateTime: !!uk.ac.ox.poseidon.core.time.DateTimeFactory {
   day: 1,
   hour: 0,

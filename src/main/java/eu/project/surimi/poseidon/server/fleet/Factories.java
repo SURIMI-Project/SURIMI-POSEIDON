@@ -35,6 +35,30 @@ public final class Factories {
   private Factories() {}
 
   /**
+   * @param gearCode    the gear code, read from a vessel's attributes
+   * @param countryCode the country code, read from a vessel's attributes
+   * @return a {@link FleetSegmentMapperFactory} for segments with no length
+   *         class or scale
+   * @see FleetSegmentMapper
+   */
+  public static <S extends Scope> FleetSegmentMapperFactory<S> fleetSegmentMapper(
+    final ReporterFactory<
+      ? super S,
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > gearCode,
+    final ReporterFactory<
+      ? super S,
+      ? super HasAttributes,
+      ? super Void,
+      String
+    > countryCode
+  ) {
+    return new FleetSegmentMapperFactory<>(gearCode, countryCode, null, null);
+  }
+
+  /**
    * @param gearCode          the gear code, read from a vessel's attributes
    * @param countryCode       the country code, read from a vessel's attributes
    * @param vesselLengthClass the vessel-length class, read from a vessel's

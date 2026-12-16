@@ -34,7 +34,10 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.s
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.HasAttributes;
+import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.io.ScenarioLoader;
+import uk.ac.ox.poseidon.io.ScenarioWriter;
 
 class FleetSegmentMapperFactoryTest {
 
@@ -62,6 +65,54 @@ class FleetSegmentMapperFactoryTest {
     ).isEqualTo(
       new FleetSegment("OTB", "VL0612", "Industrial", "ESP", "POSEIDON")
     );
+  }
+
+  @Test
+  void mapsVesselWithoutLengthClassOrScale() {
+    final FleetSegmentMapperFactory<Scope> factory = fleetSegmentMapper(
+      stringAttribute("main_fishing_gear"),
+      stringAttribute("country_of_registration")
+    );
+    final HasAttributes vessel = () ->
+      Map.of("main_fishing_gear", "PS", "country_of_registration", "ESP");
+
+    final FleetSegment segment = resolve(factory, GLOBAL_SCOPE)
+      .get()
+      .apply(vessel, null);
+
+    assertThat(segment).isEqualTo(
+      new FleetSegment("PS", null, null, "ESP", "POSEIDON")
+    );
+  }
+
+  @Test
+  void roundTripsFactoryWithoutLengthClassThroughScenarioYaml() {
+    final String yaml = new ScenarioWriter().write(
+      Scenario.builder()
+        .component(
+          "fleetSegmentMapper",
+          fleetSegmentMapper(
+            stringAttribute("main_fishing_gear"),
+            stringAttribute("country_of_registration")
+          )
+        )
+        .build()
+    );
+
+    @SuppressWarnings("unchecked")
+    final var loaded = (FleetSegmentMapperFactory<Scope>) new ScenarioLoader(
+      "eu.project.surimi"
+    )
+      .load(yaml)
+      .getComponents()
+      .get("fleetSegmentMapper");
+    final HasAttributes vessel = () ->
+      Map.of("main_fishing_gear", "PS", "country_of_registration", "ESP");
+
+    assertThat(loaded.getVesselLengthClass()).isNull();
+    assertThat(
+      resolve(loaded, GLOBAL_SCOPE).get().apply(vessel, null)
+    ).isEqualTo(new FleetSegment("PS", null, null, "ESP", "POSEIDON"));
   }
 
   @Test

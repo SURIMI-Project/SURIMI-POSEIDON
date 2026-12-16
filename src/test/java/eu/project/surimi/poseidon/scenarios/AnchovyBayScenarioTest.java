@@ -27,10 +27,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenario;
+import eu.project.surimi.poseidon.server.fleet.FleetSegment;
+import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Period;
 import java.util.Locale;
 import java.util.Scanner;
 import java.util.function.BiConsumer;
@@ -45,6 +48,7 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
 import uk.ac.ox.poseidon.fishing.market.Market;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.vessels.VesselSpecification;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -144,6 +148,30 @@ class AnchovyBayScenarioTest {
     assertThat(simulation.getTemporalSchedule().now()).isEqualTo(
       START_DATE.atStartOfDay()
     );
+  }
+
+  @Test
+  void mapsRegisteredVesselsAfterYamlRoundTrip() {
+    final FleetSegmentMapper mapper = simulation.getComponent(
+      FleetSegmentMapper.class
+    );
+    simulation.getTemporalSchedule().stepFor(simulation, Period.ofDays(1));
+
+    assertThat(
+      simulation.getComponent(VesselSpecification.class).getFleet().getVessels()
+    )
+      .isNotEmpty()
+      .allSatisfy(vessel -> {
+        final FleetSegment segment = mapper.apply(vessel, null);
+        assertThat(segment.getGearCode()).isEqualTo(
+          vessel.getAttributes().get("main_fishing_gear")
+        );
+        assertThat(segment.getCountryCode()).isEqualTo(
+          vessel.getAttributes().get("country_of_registration")
+        );
+        assertThat(segment.getVesselLengthClass()).isNull();
+        assertThat(segment.getScale()).isNull();
+      });
   }
 
   @Test

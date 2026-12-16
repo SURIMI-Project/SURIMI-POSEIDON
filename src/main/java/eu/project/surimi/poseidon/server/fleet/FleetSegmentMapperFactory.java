@@ -29,6 +29,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import org.jspecify.annotations.Nullable;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -59,20 +60,23 @@ public class FleetSegmentMapperFactory<S extends Scope> extends DerivedLevelFact
     ? super Void,
     String
   > countryCode;
-  private final ReporterFactory<
+  /** Absent when this scenario's segments have no length class. */
+  private final @Nullable ReporterFactory<
     ? super S,
     ? super HasAttributes,
     ? super Void,
     String
   > vesselLengthClass;
-  private final String scale;
+  private final @Nullable String scale;
 
   @Override
   protected FleetSegmentMapper newInstance(final S scope) {
     return new FleetSegmentMapper(
       resolve(gearCode, scope).get(),
       resolve(countryCode, scope).get(),
-      resolve(vesselLengthClass, scope).get(),
+      vesselLengthClass == null
+        ? null
+        : resolve(vesselLengthClass, scope).get(),
       scale
     );
   }

@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.server.fleet;
 import eu.project.surimi.poseidon.server.Server;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Reporter;
 
@@ -35,11 +36,13 @@ import uk.ac.ox.poseidon.core.Reporter;
  * vessel was in when it happened.
  *
  * <p>
- * The gear code, country code and vessel-length class are read from the
- * attributes; the scale is a configured constant and the model is
- * {@link Server#MODEL_NAME}. A value read as {@code null} is a wildcard, as in
- * {@link FleetSegment#covers(FleetSegment)}: a length outside every length
- * class has no class.
+ * The gear code and country code are read from the attributes, and so is the
+ * vessel-length class when its reporter is present: an absent reporter means
+ * this scenario's segments have no length class. The scale is a configured
+ * constant, absent when this scenario's segments have no scale, and the model
+ * is {@link Server#MODEL_NAME}. An absent or {@code null} value is a wildcard,
+ * as in {@link FleetSegment#covers(FleetSegment)}: a length outside every
+ * length class has no class.
  */
 @RequiredArgsConstructor
 public final class FleetSegmentMapper
@@ -56,12 +59,12 @@ public final class FleetSegmentMapper
     ? super Void,
     String
   > countryCode;
-  private final @NonNull Reporter<
+  private final @Nullable Reporter<
     ? super HasAttributes,
     ? super Void,
     String
   > vesselLengthClass;
-  private final String scale;
+  private final @Nullable String scale;
 
   @Override
   public FleetSegment apply(
@@ -70,7 +73,7 @@ public final class FleetSegmentMapper
   ) {
     return new FleetSegment(
       gearCode.apply(subject, null),
-      vesselLengthClass.apply(subject, null),
+      vesselLengthClass == null ? null : vesselLengthClass.apply(subject, null),
       scale,
       countryCode.apply(subject, null),
       Server.MODEL_NAME

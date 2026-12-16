@@ -23,6 +23,7 @@
 package eu.project.surimi.poseidon.scenarios.anchovybay;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static eu.project.surimi.poseidon.server.fleet.Factories.fleetSegmentMapper;
 import static eu.project.surimi.poseidon.vessels.Factories.euFleetRegister;
 import static java.util.Map.entry;
 import static si.uom.NonSI.KNOT;
@@ -518,6 +519,10 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         List.of("main_fishing_gear", "country_of_registration")
       )
     );
+    final var fleetSegmentMapper = fleetSegmentMapper(
+      stringAttribute("main_fishing_gear"),
+      stringAttribute("country_of_registration")
+    );
 
     return Scenario.builder()
       .startingDateTime(startOf(START_DATE))
@@ -537,6 +542,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       .component("cliqueDynamics", cliqueDynamics)
       .component("vesselSpecification", vesselSpecification)
       .component("vesselRegister", vesselRegister)
+      .component("fleetSegmentMapper", fleetSegmentMapper)
       .build();
   }
 }
