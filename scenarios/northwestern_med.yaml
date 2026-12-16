@@ -637,9 +637,10 @@ components:
                         gear: *id023
                         hold: &id036 !!uk.ac.ox.poseidon.fishing.vessels.holds.InfiniteBiomassHoldFactory
                           catchCategoriser: &id032 !!uk.ac.ox.poseidon.fishing.catches.UniformCatchCategoriserFactory
-                            catchCategory: !!uk.ac.ox.poseidon.fishing.catches.CatchCategoryFactory {
-                              code: Fresh - Whole
-                            }
+                            catchCategory: !!uk.ac.ox.poseidon.fishing.catches.CatchCategoryFactory
+                              code: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                                value: Fresh - Whole
+                              }
                       - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
                         predicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
                           predicate: &id027 !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
