@@ -37,6 +37,7 @@ import eu.project.surimi.poseidon.server.RequestHandler;
 import eu.project.surimi.poseidon.server.Server;
 import eu.project.surimi.poseidon.server.SimulationManager;
 import eu.project.surimi.poseidon.server.SpeciesKey;
+import eu.project.surimi.poseidon.server.StepEvents;
 import eu.project.surimi.poseidon.server.fleet.FleetSegment;
 import eu.project.surimi.poseidon.server.mappers.FleetSegmentProtoMapper;
 import java.nio.file.Path;
@@ -118,12 +119,14 @@ public class InitialiseRequestHandler
     }
 
     final String scenarioName = validateScenarioName(request.getScenarioName());
+    // Parsing the contract mass unit registers labels such as kn before the
+    // YAML loader reads quantities from the scenario.
+    final Unit<Mass> massUnit = getMassUnit(request);
     final Scenario scenario = scenarios.computeIfAbsent(scenarioName, s ->
       scenarioLoader.load(scenarioFolder.resolve(s + ".yaml"))
     );
 
     final Period stepSize = parsePeriod(request.getSimulation().getTimeStep());
-    final Unit<Mass> massUnit = getMassUnit(request);
     final ImmutableSet<String> marketCodes = request
       .getSimulation()
       .getItems()
@@ -177,7 +180,8 @@ public class InitialiseRequestHandler
         priceCategoryCodes,
         speciesKeys,
         fleetSegments
-      )
+      ),
+      new StepEvents(simulation)
     );
     return InitialiseSimulationResponse.newBuilder()
       .setSimulationId(simulationId.toString())

@@ -101,12 +101,11 @@ this needs no local install. For format on save in IntelliJ, a pre-push check
 and `git blame` that skips reformatting commits, see the "Development" section
 of `POSEIDON/README.md`; run its commands in each repository.
 
-The scenario served to SURIMI, `scenarios/northwestern_med.yaml`, is generated
-from `NorthwesternMedScenario.java` by `./gradlew writeNorthwesternMedScenario`.
-To try things out locally, you can edit it by hand: `./gradlew run` reads it as
-is, and the writer task restores it from the code. The Docker image always
-regenerates it. The data files in `inputs/northwestern_med/` come from the
-SURIMI data-preprocessing pipelines.
+The server serves `scenarios/northwestern_med.yaml` and
+`scenarios/anchovy_bay.yaml`. Regenerate them from their Java scenario classes
+with `./gradlew writeNorthwesternMedScenario writeAnchovyBayScenario`. The
+Docker build regenerates both, while `./gradlew run` reads the files on disk.
+The SURIMI data-preprocessing pipelines produce their inputs.
 
 ## Funding
 

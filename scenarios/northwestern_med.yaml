@@ -389,29 +389,6 @@ components:
   vesselField: &id012 !!uk.ac.ox.poseidon.fishing.fields.VesselFieldFactory
     modelGrid: *id005
   modelGrid: *id005
-  monthlyProcesses: !!uk.ac.ox.poseidon.core.schedule.ScheduledRepeatingFactory
-    interval: !!uk.ac.ox.poseidon.core.time.PeriodFactory {
-      days: 0,
-      months: 1,
-      years: 0
-    }
-    ordering: -2
-    startingDateTime: !!uk.ac.ox.poseidon.core.time.DateTimeAfterStartingFactory
-      amountToAdd: !!uk.ac.ox.poseidon.core.time.PeriodFactory {
-        days: 0,
-        months: 1,
-        years: 0
-      }
-      startingDateTime: !!uk.ac.ox.poseidon.core.StartingDateTimeFactory {
-        }
-    steppable: !!uk.ac.ox.poseidon.core.schedule.SteppableSequenceFactory
-      steppables:
-      - !!uk.ac.ox.poseidon.core.events.EventClearerFactory
-        eventAccumulator: &id064 !!uk.ac.ox.poseidon.fishing.market.BiomassSaleAccumulatorFactory {
-          }
-      - !!uk.ac.ox.poseidon.core.events.EventClearerFactory
-        eventAccumulator: &id063 !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingEventAccumulatorFactory {
-          }
   fleet: &id013 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
     eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
       }
@@ -1184,8 +1161,6 @@ components:
             currencyColumnName: currency
           }
       fleet: *id013
-  fishingActionAccumulator: *id063
-  biomassSaleAccumulator: *id064
   directoryRemover: !!uk.ac.ox.poseidon.core.utils.FinalProcessFactory
     process: !!uk.ac.ox.poseidon.io.DirectoryRemoverFactory
       ignoreIfAbsent: false

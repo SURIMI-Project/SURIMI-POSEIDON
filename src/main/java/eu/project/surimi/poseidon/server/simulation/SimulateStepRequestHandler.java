@@ -73,19 +73,16 @@ public class SimulateStepRequestHandler
       "current_date_time",
       simulation
     );
-    final Period stepSize = simulationManager
-      .getSimulationProperties(simulation)
-      .getStepSize();
+    final Period stepSize = simulationProperties.getStepSize();
     log(INFO, simulation, "Step requested");
     // Step to a date-time computed from the controller's, so that steps stay on
-    // the controller's calendar. stepUntil leaves the events dated at its
-    // target to the next step: events at the next step's start (such as the
-    // monthly clearing of the accumulators the controller reads after this
-    // step) belong to it.
+    // the controller's calendar. Events dated at the target run after the
+    // next step discards the events recorded here.
     final LocalDateTime nextStepStart = toLocalDateTime(
       request.getCurrentDateTime(),
       "current_date_time"
     ).plus(stepSize);
+    simulationManager.getStepEvents(simulation).discardEvents();
     simulation.getTemporalSchedule().stepUntil(simulation, nextStepStart);
     log(DEBUG, simulation, "Stepped to {0}", nextStepStart);
     logMemoryUsage(simulation);

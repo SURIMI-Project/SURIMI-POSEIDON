@@ -45,10 +45,10 @@ import uk.ac.ox.poseidon.core.Simulation;
 /**
  * Registry of live {@link Simulation}s, keyed by a {@link UUID} handed out at
  * {@code Initialise}-time, plus each simulation's immutable
- * {@link SimulationProperties}. Entries are held in unbounded caffeine caches
- * with no eviction policy: a simulation lives until {@link #remove} is called
- * (on {@code Finalise}/{@code Cancel}), and its properties are held with a weak
- * key so they're reclaimable once the simulation itself is unreferenced.
+ * {@link SimulationProperties} and its {@link StepEvents}. Entries are held in
+ * unbounded Caffeine caches with no eviction policy: a simulation lives until {@link #remove} is called
+ * (on {@code Finalise}/{@code Cancel}), and its properties and step events are held
+ * with weak keys so they are reclaimable once the simulation is unreferenced.
  */
 public class SimulationManager {
 
@@ -56,6 +56,9 @@ public class SimulationManager {
     Caffeine.newBuilder().build();
   private final Cache<Simulation, SimulationProperties> simulationProperties =
     Caffeine.newBuilder().weakKeys().build();
+  private final Cache<Simulation, StepEvents> stepEvents = Caffeine.newBuilder()
+    .weakKeys()
+    .build();
 
   /**
    * @return {@code id} parsed as a {@link UUID}, or throws
@@ -122,15 +125,31 @@ public class SimulationManager {
   }
 
   /**
-   * Registers a simulation and its properties under {@code simulationId}.
+   * @return the step events registered for the simulation, or throws
+   *         {@code INTERNAL} if none were registered
+   */
+  public StepEvents getStepEvents(final Simulation simulation) {
+    final StepEvents stepEvents = this.stepEvents.getIfPresent(simulation);
+    if (stepEvents == null) {
+      throw INTERNAL.withDescription(
+        "Unable to get simulation step events."
+      ).asRuntimeException();
+    }
+    return stepEvents;
+  }
+
+  /**
+   * Registers a simulation, its properties and its step events.
    */
   public void put(
     final UUID simulationId,
     final Simulation simulation,
-    final SimulationProperties properties
+    final SimulationProperties properties,
+    final StepEvents stepEvents
   ) {
-    simulations.put(simulationId, simulation);
     simulationProperties.put(simulation, properties);
+    this.stepEvents.put(simulation, stepEvents);
+    simulations.put(simulationId, simulation);
   }
 
   /**

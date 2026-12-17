@@ -21,10 +21,10 @@
  */
 
 /**
- * The Anchovy Bay scenario, built from an EwE model:
+ * The Anchovy Bay scenario, built from the SURIMI pre-processing pipeline:
  * {@link eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenario}
  * builds the scenario and
  * {@link eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenarioWithUI}
- * is its GUI wrapper. It is run locally only.
+ * is its GUI wrapper for local runs.
  */
 package eu.project.surimi.poseidon.scenarios.anchovybay;

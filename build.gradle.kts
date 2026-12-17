@@ -251,11 +251,11 @@ tasks.register("runStylisedTrawlGui", JavaExec::class) {
 val stageForImage =tasks.register<Sync>("stageForImage") {
     val imageDir = layout.buildDirectory.dir("image")
     into(imageDir)
-    dependsOn(tasks.named("jar"), writeNorthwesternMedScenario)
+    dependsOn(tasks.named("jar"), writeNorthwesternMedScenario, tasks.named("writeAnchovyBayScenario"))
     from(tasks.named<Jar>("jar"))
     from(configurations.runtimeClasspath) { into("lib") }
     from("logging.properties")
-    from("scenarios/northwestern_med.yaml") { into("scenarios") }
+    from(listOf("scenarios/northwestern_med.yaml", "scenarios/anchovy_bay.yaml")) { into("scenarios") }
 }
 
 val dockerImageName = "ghcr.io/surimi-project/surimiposeidon"

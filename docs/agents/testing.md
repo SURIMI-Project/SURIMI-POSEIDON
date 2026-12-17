@@ -17,8 +17,9 @@
     `Items.Builder`; adjust it and pass it to
     `initialiseSimulation(id, scenarioName, items[, massUnit])` to test contract
     handling.
-  - `simulationManager.getSimulation(id)` reaches the live `Simulation`, e.g. to
-    read an accumulator directly and compare it with what a handler reports.
+  - `simulationManager.getSimulation(id)` reaches the live `Simulation`. Pass it
+    to `simulationManager.getStepEvents(simulation)` to compare the recorded
+    step events with what a handler reports.
 - `ServiceTest` instantiates the scenario's Java class to write its YAML, then
   serves the YAML. That loads classes production never loads (the server only
   reads YAML), so the test JVM can hide class-loading-order bugs such as unit

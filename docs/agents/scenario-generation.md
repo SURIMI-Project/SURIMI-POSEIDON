@@ -21,14 +21,28 @@ produces: the YAML needs no review, and any drift from earlier changes goes into
 the same commit.
 
 `scenarios/anchovy_bay.yaml` follows the same rules, with
-`AnchovyBayScenario.java` and `./gradlew writeAnchovyBayScenario`. It is local
-only for now: `stageForImage` does not stage it, and the server does not serve
-it.
+`AnchovyBayScenario.java` and `./gradlew writeAnchovyBayScenario`.
+`stageForImage` regenerates both served scenarios using the inputs at the
+recorded submodule commit.
+
+A pointer bump that changes `anchovy_bay/catchabilities.csv` must regenerate
+`scenarios/anchovy_bay.yaml` in the same commit. The writer embeds those
+catchabilities. The deployed service downloads the other inputs at startup from
+S3, which mirrors the inputs repo's `master` on every push. A container started
+after a pipeline revision reaches S3 can use the new register, fleet
+characteristics and habitats with the previous image's catchabilities. It gives
+no warning because `S3Inputs` compares the bucket with its own startup download.
+A vessel of a new gear fails when it resolves its components until the gear is
+added to `gearCodes` in `AnchovyBayScenario`.
+
+After pushing revised inputs, bump the pointer immediately so the mismatch lasts
+only until the bump's CI build produces a new image. S3 sync starts on the
+inputs push, so that build cannot eliminate the window.
 
 ## Scenario packages
 
 Under `src/main/java/eu/project/surimi/poseidon/scenarios/`: `minimal/` holds
-the scenario the tests use, `northwesternmed/` the production scenario (with its
-UI and calibration entry point), and `anchovybay/` the Anchovy Bay scenario
-(local only, with a local version that plays biomass and prices from its input
-files, and a UI).
+the test scenario, `northwesternmed/` the Northwestern Mediterranean scenario
+(with its UI and calibration entry point), and `anchovybay/` the Anchovy Bay
+scenario (with a UI and a local version that plays biomass and prices from its
+input files).

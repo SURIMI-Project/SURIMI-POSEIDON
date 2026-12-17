@@ -1,7 +1,7 @@
 # Docker image
 
 ```
-./gradlew stageForImage      # build/image/: jar, runtime libs, logging.properties, scenarios/northwestern_med.yaml
+./gradlew stageForImage      # build/image/: jar, runtime libs, logging.properties, both served scenario YAML files
 ./gradlew buildDockerImage    # docker build, tagged :latest (and :<version> with -PdockerImageVersion=<version>)
 ./gradlew pushDockerImage     # docker push of those tags to GHCR — confirm with the user before running
 ```

@@ -47,10 +47,8 @@ import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.events.EventAccumulator;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.market.BiomassSaleAccumulator;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
-import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingEventAccumulator;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
 /**
@@ -85,30 +83,13 @@ public class SimulateStepBoundariesTest extends ServiceTest {
   }
 
   @Test
-  void monthlyReadsReportEverySaleAndCatchWhenAccumulatorsAreClearedMonthly() {
+  void monthlyReadsReportEverySaleAndCatchInTheStep() {
     final String simulationId = initialiseSimulation();
     final Simulation simulation = simulationManager.getSimulation(simulationId);
     // MinimalScenario's vessels empty its biomass within a month: restore it at
     // each step, as the controller's biomass updates would, so that every month
     // has catches and sales.
     final BiomassSummary initialBiomass = biomassSummary(simulation);
-    // What GetSales and GetCatchDisposition report from, cleared at the start
-    // of each month as in the NW Med scenario
-    final BiomassSaleAccumulator reportedSales = simulation.getComponent(
-      BiomassSaleAccumulator.class
-    );
-    final FishingEventAccumulator reportedCatches = simulation.getComponent(
-      FishingEventAccumulator.class
-    );
-    simulation.getTemporalSchedule().scheduleRepeating(
-      START_DATE_TIME.plus(MONTH),
-      -2,
-      (Steppable) _ -> {
-        reportedSales.clear();
-        reportedCatches.clear();
-      },
-      MONTH
-    );
     final EventAccumulator<Sale> allSales = new EventAccumulator<>(Sale.class);
     final EventAccumulator<FishingActionEvent> allCatches =
       new EventAccumulator<>(FishingActionEvent.class);
@@ -116,9 +97,8 @@ public class SimulateStepBoundariesTest extends ServiceTest {
     simulation.getEventManager().addListener(allCatches);
 
     // A sale in the last second of each month: a step that ended a second
-    // short, or left that second to the next step (where the monthly clearing
-    // discards it before the reads), would lose it. It copies the latest sale
-    // with a positive weight, so that its loss shows in the reported weight.
+    // short would miss it. It copies the latest sale with a positive weight,
+    // so that its loss shows in the reported weight.
     final Map<Integer, Double> lastSecondSaleKgByMonth = new HashMap<>();
     double salesReadInKg = 0;
     double grossCatchReadInKg = 0;
@@ -222,6 +202,64 @@ public class SimulateStepBoundariesTest extends ServiceTest {
     assertRejected(() -> step(simulationId, START_DATE_TIME.minusSeconds(1)));
     step(simulationId, START_DATE_TIME);
     assertRejected(() -> step(simulationId, START_DATE_TIME));
+  }
+
+  @Test
+  void serviceRejectsReadsEndingAfterSimulationDateTime() {
+    final String simulationId = initialiseSimulation();
+    final LocalDateTime endDateTime = START_DATE_TIME.plus(MONTH);
+    assertReadRejected(
+      () -> getSalesInKg(simulationId, START_DATE_TIME, endDateTime),
+      Status.Code.OUT_OF_RANGE,
+      endDateTime
+    );
+    assertReadRejected(
+      () -> getGrossCatchInKg(simulationId, START_DATE_TIME, endDateTime),
+      Status.Code.OUT_OF_RANGE,
+      endDateTime
+    );
+    step(simulationId, START_DATE_TIME);
+    assertThat(
+      getSalesInKg(simulationId, START_DATE_TIME, endDateTime)
+    ).isPositive();
+    assertThat(
+      getGrossCatchInKg(simulationId, START_DATE_TIME, endDateTime)
+    ).isPositive();
+  }
+
+  @Test
+  void serviceRejectsReadsStartingBeforeLatestStepStart() {
+    final String simulationId = initialiseSimulation();
+    final LocalDateTime secondStepStart = START_DATE_TIME.plus(MONTH);
+    step(simulationId, START_DATE_TIME);
+    step(simulationId, secondStepStart);
+    final LocalDateTime endDateTime = secondStepStart.plus(MONTH);
+    assertReadRejected(
+      () -> getSalesInKg(simulationId, START_DATE_TIME, endDateTime),
+      Status.Code.INVALID_ARGUMENT,
+      START_DATE_TIME
+    );
+    assertReadRejected(
+      () -> getGrossCatchInKg(simulationId, START_DATE_TIME, endDateTime),
+      Status.Code.INVALID_ARGUMENT,
+      START_DATE_TIME
+    );
+  }
+
+  private static void assertReadRejected(
+    final Runnable request,
+    final Status.Code code,
+    final LocalDateTime expectedDateTimeInError
+  ) {
+    assertThatThrownBy(request::run).isInstanceOfSatisfying(
+      StatusRuntimeException.class,
+      exception -> {
+        assertThat(exception.getStatus().getCode()).isEqualTo(code);
+        assertThat(exception.getStatus().getDescription()).contains(
+          expectedDateTimeInError.toString()
+        );
+      }
+    );
   }
 
   private static void assertRejected(final Runnable request) {

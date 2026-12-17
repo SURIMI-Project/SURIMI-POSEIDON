@@ -48,7 +48,6 @@ import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
-import uk.ac.ox.poseidon.fishing.market.BiomassSaleAccumulator;
 import uk.ac.ox.poseidon.fishing.market.Market;
 
 /**
@@ -148,15 +147,13 @@ public class GetSalesRequestHandler
     final FleetSegmentMapper fleetSegmentMapper = simulation.getComponent(
       FleetSegmentMapper.class
     );
-    final List<MarketSales> marketSales = simulation
-      .getComponent(BiomassSaleAccumulator.class)
-      .getEvents()
-      .filter(
-        sale ->
-          dateTimeRange.contains(sale.getDateTime()) &&
-          simulationProperties
-            .getMarketCodes()
-            .contains(sale.getMarket().getCode())
+    final List<MarketSales> marketSales = simulationManager
+      .getStepEvents(simulation)
+      .salesWithin(dateTimeRange)
+      .filter(sale ->
+        simulationProperties
+          .getMarketCodes()
+          .contains(sale.getMarket().getCode())
       )
       // only report vessels covered by a contract fleet segment
       .flatMap(sale ->

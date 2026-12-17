@@ -45,7 +45,6 @@ import java.util.TreeMap;
 import lombok.Value;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Simulation;
-import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingEventAccumulator;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
 /**
@@ -74,7 +73,7 @@ public class GetCatchDispositionSummaryRequestHandler
     super(simulationManager);
   }
 
-  private static Map<
+  private Map<
     FleetSegment,
     Map<Species, Map<Coordinate, Disposition>>
   > extractFishingActionData(
@@ -104,12 +103,9 @@ public class GetCatchDispositionSummaryRequestHandler
       Comparator.<Coordinate>comparingDouble(
         coordinate -> coordinate.lon
       ).thenComparingDouble(coordinate -> coordinate.lat);
-    return simulation
-      .getComponent(FishingEventAccumulator.class)
-      .getEvents()
-      .filter(fishingEvent ->
-        dateTimeRange.contains(fishingEvent.getEndDateTime())
-      )
+    return simulationManager
+      .getStepEvents(simulation)
+      .fishingActionsWithin(dateTimeRange)
       // only report vessels covered by a contract fleet segment
       .flatMap(fishingEvent ->
         simulationProperties

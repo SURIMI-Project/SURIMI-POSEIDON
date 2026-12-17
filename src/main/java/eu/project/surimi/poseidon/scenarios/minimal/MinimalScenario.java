@@ -51,7 +51,6 @@ import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.market.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
-import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishingEventAccumulator;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.dockAtDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.setDestinationToOrigin;
@@ -307,9 +306,6 @@ public class MinimalScenario implements Supplier<Scenario> {
       )
     );
 
-    final var fishingActionAccumulator = fishingEventAccumulator();
-    final var biomassSaleAccumulator = biomassSaleAccumulator();
-
     return Scenario.builder()
       .startingDateTime(startOf(START_DATE))
       .component("modelGrid", modelGrid)
@@ -325,8 +321,6 @@ public class MinimalScenario implements Supplier<Scenario> {
       .component("markets", markets)
       .component("marketGrid", marketGrid)
       .component("initialPrices", initialPrices)
-      .component("fishingActionAccumulator", fishingActionAccumulator)
-      .component("biomassSaleAccumulator", biomassSaleAccumulator)
       .component(
         "fleetSegmentMapper",
         fleetSegmentMapper(

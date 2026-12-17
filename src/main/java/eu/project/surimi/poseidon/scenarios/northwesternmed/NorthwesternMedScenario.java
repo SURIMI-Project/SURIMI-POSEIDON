@@ -28,7 +28,6 @@ import static eu.project.surimi.poseidon.server.fleet.Factories.fleetSegmentMapp
 import static eu.project.surimi.poseidon.vessels.Factories.*;
 import static java.time.DayOfWeek.*;
 import static java.time.Period.ofDays;
-import static java.time.Period.ofMonths;
 import static java.util.Map.entry;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
@@ -41,7 +40,6 @@ import static uk.ac.ox.poseidon.biology.species.Factories.speciesFromData;
 import static uk.ac.ox.poseidon.biology.species.extractors.Factories.speciesProperty;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.maxAggregator;
-import static uk.ac.ox.poseidon.core.events.Factories.eventClearer;
 import static uk.ac.ox.poseidon.core.functions.Factories.*;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.in;
@@ -67,7 +65,6 @@ import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
-import static uk.ac.ox.poseidon.fishing.market.Factories.biomassSaleAccumulator;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
@@ -80,7 +77,6 @@ import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
-import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishingEventAccumulator;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
@@ -454,20 +450,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     );
 
     final var fisheableBiomassGrids = fisheableBiomassGrids(biomassGrids);
-
-    final var biomassSaleAccumulator = biomassSaleAccumulator();
-
-    final var fishingActionAccumulator = fishingEventAccumulator();
-
-    final var monthlyProcesses = scheduledRepeating(
-      dateTimeAfterStarting(period(ofMonths(1))),
-      period(ofMonths(1)),
-      steppableSequence(
-        eventClearer(biomassSaleAccumulator),
-        eventClearer(fishingActionAccumulator)
-      ),
-      -2
-    );
 
     final var costsKeyFromRow = multiStringKeyFromRow(
       "country_code",
@@ -987,7 +969,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       .component("fleetSegmentMapper", fleetSegmentMapper)
       .component("vesselField", vesselField)
       .component("modelGrid", modelGrid)
-      .component("monthlyProcesses", monthlyProcesses)
       .component("fleet", fleet)
       .component("vesselSpecification", vesselSpecification)
       .component("vesselRegister", vesselRegister)
@@ -995,8 +976,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       .component("cliqueDynamics", cliqueDynamics)
       .component("fishingActionSharer", fishingActionSharer)
       .component("fixedCostCollector", fixedCostCollector)
-      .component("fishingActionAccumulator", fishingActionAccumulator)
-      .component("biomassSaleAccumulator", biomassSaleAccumulator)
       .component("directoryRemover", directoryRemover);
 
     return builder.build();

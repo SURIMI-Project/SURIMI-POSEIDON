@@ -120,6 +120,8 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
  * files in {@code inputs/anchovy_bay/}: the grid, active cells, bathymetry,
  * species, ports, habitats, and the fleets that fish from those ports.
  * Biomass starts at zero on active water cells, and markets start unpriced.
+ * The controller supplies biomass and prices. It must price every species and
+ * catch category the fleets land at each market for sales to complete.
  * Vessels pay their fleet's costs per hour at sea and per hour fishing, and
  * end a trip once their hold is full. They fish only within their fleet's
  * daily hours, decide to leave port only in their fleet's season, and plan
@@ -128,7 +130,7 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
  * the controller, its vessels neither leave for nor start a set that the
  * closure covers; local runs have no quotas.
  * The {@code writeAnchovyBayScenario} Gradle task writes it to
- * {@code scenarios/anchovy_bay.yaml}. The server does not serve it.
+ * {@code scenarios/anchovy_bay.yaml} for the SURIMI server.
  */
 public class AnchovyBayScenario implements Supplier<Scenario> {
 

@@ -32,12 +32,12 @@ import static org.assertj.core.api.Assertions.withinPercentage;
 import build.buf.gen.surimi.v1.FleetSegment;
 import build.buf.gen.surimi.v1.GetSalesRequest;
 import build.buf.gen.surimi.v1.Sale;
+import com.google.common.collect.Range;
 import eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.fishing.market.BiomassSaleAccumulator;
 
 public class SalesProviderServiceTest extends ServiceTest {
 
@@ -99,9 +99,8 @@ public class SalesProviderServiceTest extends ServiceTest {
     );
     step(simulationId, START_DATE_TIME);
     final double soldKg = simulationManager
-      .getSimulation(simulationId)
-      .getComponent(BiomassSaleAccumulator.class)
-      .getEvents()
+      .getStepEvents(simulationManager.getSimulation(simulationId))
+      .salesWithin(Range.closed(START_DATE_TIME, START_DATE_TIME.plusMonths(1)))
       .flatMap(sale -> sale.getItems().stream())
       .mapToDouble(item -> item.getContent().asBiomass().asKg())
       .sum();

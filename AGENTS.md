@@ -18,9 +18,10 @@ SURIMI-POSEIDON is a gRPC service (Java 25) that wraps the **POSEIDON**
 agent-based fisheries model and exposes it to the SURIMI controller as the
 `FisheryService` gRPC API. This repo is the _service layer_: gRPC handlers,
 request/response mapping, TAC-quota tracking, and the concrete scenarios that
-get served (Northwestern Mediterranean in production, a minimal scenario for
-tests). The simulation framework itself (agents, biology, regulations engine,
-YAML scenario (de)serialization, GUI) lives in the `POSEIDON/` submodule.
+get served (Northwestern Mediterranean and Anchovy Bay in production, and a
+minimal scenario for tests). The simulation framework itself (agents, biology,
+regulations engine, YAML scenario (de)serialization, GUI) lives in the
+`POSEIDON/` submodule.
 
 Read before working here:
 
@@ -56,7 +57,7 @@ Root tests take about 3 minutes, mostly NW Med runs.
 ```
 ./gradlew writeNorthwesternMedScenario       # regenerate scenarios/northwestern_med.yaml (writeAnchovyBayScenario likewise)
 ./gradlew run --args="-p 50051"              # run the server locally
-./gradlew runNorthwesternMedGui              # NW Med GUI on local inputs (runAnchovyBayGui likewise, not served)
+./gradlew runNorthwesternMedGui              # NW Med GUI on local inputs (runAnchovyBayGui likewise)
 ./gradlew runNorthwesternMedCalibration --args="--population 40"  # calibrate NW Med; size the population to the machine
 ```
 

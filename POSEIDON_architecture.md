@@ -24,8 +24,9 @@ attributing copyright to the University of Oxford.
 | Artifact                                       | Gradle task                            | Description                                                                                                                                                                                                                                                                                                                                                     |
 | ---------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SURIMI-POSEIDON.jar`                          | `jar` (via `build`)                    | Executable JAR containing the compiled service code. Runtime dependencies are placed alongside it in `build/image/lib/` by the `stageForImage` task.                                                                                                                                                                                                            |
-| `ghcr.io/surimi-project/surimiposeidon:latest` | `buildDockerImage` / `pushDockerImage` | Docker image based on `eclipse-temurin:25-jre`. Bundles the JAR, all runtime dependencies, `logging.properties` and the `scenarios/northwestern_med.yaml` scenario file, but no input data (see [S3 bucket](#s3-bucket)). This is the deployable artefact pushed to GHCR by CI.                                                                                 |
+| `ghcr.io/surimi-project/surimiposeidon:latest` | `buildDockerImage` / `pushDockerImage` | Docker image based on `eclipse-temurin:25-jre`. Bundles the JAR, all runtime dependencies, `logging.properties` and the Northwestern Mediterranean and Anchovy Bay scenario YAML files, but no input data (see [S3 bucket](#s3-bucket)). This is the deployable artefact pushed to GHCR by CI.                                                                  |
 | `scenarios/northwestern_med.yaml`              | `writeNorthwesternMedScenario`         | Serialised YAML representation of the `NorthwesternMedScenario`. Generated from Java code and committed to this repo (users may edit it by hand for local runs); also regenerated at Docker image build time to ensure consistency. The data files it references (`inputs/northwestern_med/`) are produced upstream by the SURIMI data-preprocessing pipelines. |
+| `scenarios/anchovy_bay.yaml`                   | `writeAnchovyBayScenario`              | Serialised YAML representation of `AnchovyBayScenario`. Generated from Java code and the pipeline’s catchabilities. The Docker build regenerates it, and the running server reads the other scenario inputs from `inputs/anchovy_bay/`.                                                                                                                         |
 | Javadoc site                                   | `javadoc`                              | API documentation, published to GitHub Pages by CI.                                                                                                                                                                                                                                                                                                             |
 
 ---
@@ -165,8 +166,8 @@ Northwestern Mediterranean scenario currently treats all discards as dead.
 
 **Market prices and sales accounting**  
 Landed catch is sold at market prices read from a spatially distributed market
-grid. Revenue is recorded in a `BiomassSaleAccumulator`. Prices can be updated
-at any step via `UpdateSpeciesPrices`.
+grid. The server records sales for the current step in `StepEvents`. The
+controller supplies prices via `UpdateSpeciesPrices`.
 
 ---
 
@@ -180,13 +181,13 @@ logic. The business logic is organised as a set of independent `RequestHandler`
 subclasses, each responsible for exactly one gRPC method; they share access to a
 central `SimulationManager` that maintains a Caffeine cache of live `Simulation`
 objects keyed by UUID. Each `Simulation` is a self-contained MASON agent-based
-engine that owns its own biomass grids, TAC quota tracker, market grid, and
-event accumulators, making concurrent multi-simulation execution safe without
-inter-simulation state sharing. The service is intentionally stateless with
-respect to fisheries domain data between steps: biomass and prices are pushed in
-by the controller each time step and regulations whenever new quotas apply,
-while catch, fishing-activity, and sales data are pulled out by the controller
-after each step.
+engine with its own biomass grids, TAC quota tracker and market grid. The
+manager keeps a `StepEvents` object per simulation to collect sales and fishing
+actions. The server clears these events at the start of each step. The service
+is intentionally stateless with respect to fisheries domain data between steps:
+biomass and prices are pushed in by the controller each time step and
+regulations whenever new quotas apply, while catch, fishing-activity, and sales
+data are pulled out by the controller after each step.
 
 ### High-Level Architecture
 
@@ -202,8 +203,9 @@ flowchart TD
         TAC[TotalAllowableCatchQuotas]
         FSM[FleetSegmentMapper]
         MKT[MarketGrid]
-        ACC1[FishingEventAccumulator]
-        ACC2[BiomassSaleAccumulator]
+        EVENTS[StepEvents]
+        SALES[Sale accumulator]
+        ACTIONS[Fishing action accumulator]
     end
 
     CTRL -- gRPC --> GS
@@ -213,8 +215,9 @@ flowchart TD
     SIM --> TAC
     SIM --> FSM
     SIM --> MKT
-    SIM --> ACC1
-    SIM --> ACC2
+    SM --> EVENTS
+    EVENTS --> SALES
+    EVENTS --> ACTIONS
 ```
 
 **Interceptor stack** (outermost to innermost). `Server.startServer` adds the
@@ -361,8 +364,9 @@ workflow in the inputs repository (`.github/workflows/s3-sync.yml`) mirrors the
 repository to `poseidon/` in the `project-surimi` bucket on EDITO's MinIO
 (`minio.dive.edito.eu`). It leaves out the inputs that only local runs and
 calibration read (`biomass_grids.nc`, `prices.csv` and `target_landings.csv`),
-which the workflow lists in `LOCAL_ONLY`: the served scenario gets biomass and
-prices from the controller.
+and `anchovy_bay/catchabilities.csv`, which the scenario writer embeds in the
+YAML. The served scenarios get biomass and prices from the controller. The
+workflow lists the excluded files in `LOCAL_ONLY`.
 
 When `AWS_BUCKET_NAME` is set, `S3Inputs` downloads everything under `poseidon/`
 into `inputs/` (`/app/inputs/` in the container) at startup, before the gRPC
@@ -493,9 +497,9 @@ Triggered on push to `main`. Checks out the repository (submodules + LFS), runs
 | `ghcr.io/surimi-project/surimiposeidon:latest` | GitHub Container Registry |
 
 The image is built from `eclipse-temurin:25-jre` and contains the application
-JAR, all runtime dependencies, the `logging.properties` file and
-`scenarios/northwestern_med.yaml`. The input data is downloaded from S3 at
-startup (see [S3 bucket](#s3-bucket)).
+JAR, all runtime dependencies, the `logging.properties` file and both
+`scenarios/northwestern_med.yaml` and `scenarios/anchovy_bay.yaml`. The input
+data is downloaded from S3 at startup (see [S3 bucket](#s3-bucket)).
 
 ---
 
