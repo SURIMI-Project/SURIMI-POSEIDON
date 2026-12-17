@@ -34,7 +34,9 @@ import build.buf.gen.surimi.v1.BiomassSummary;
 import build.buf.gen.surimi.v1.DispositionCell;
 import build.buf.gen.surimi.v1.GetCatchDispositionRequest;
 import build.buf.gen.surimi.v1.GetSalesRequest;
+import build.buf.gen.surimi.v1.InitialiseSimulationRequest;
 import build.buf.gen.surimi.v1.UpdateBiomassRequest;
+import com.google.common.collect.Range;
 import eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
@@ -42,12 +44,14 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.events.EventAccumulator;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.market.Sale;
+import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
@@ -208,6 +212,7 @@ public class SimulateStepBoundariesTest extends ServiceTest {
   void serviceRejectsReadsEndingAfterSimulationDateTime() {
     final String simulationId = initialiseSimulation();
     final LocalDateTime endDateTime = START_DATE_TIME.plus(MONTH);
+
     assertReadRejected(
       () -> getSalesInKg(simulationId, START_DATE_TIME, endDateTime),
       Status.Code.OUT_OF_RANGE,
@@ -218,7 +223,9 @@ public class SimulateStepBoundariesTest extends ServiceTest {
       Status.Code.OUT_OF_RANGE,
       endDateTime
     );
+
     step(simulationId, START_DATE_TIME);
+
     assertThat(
       getSalesInKg(simulationId, START_DATE_TIME, endDateTime)
     ).isPositive();
@@ -231,9 +238,11 @@ public class SimulateStepBoundariesTest extends ServiceTest {
   void serviceRejectsReadsStartingBeforeLatestStepStart() {
     final String simulationId = initialiseSimulation();
     final LocalDateTime secondStepStart = START_DATE_TIME.plus(MONTH);
+    final LocalDateTime endDateTime = secondStepStart.plus(MONTH);
+
     step(simulationId, START_DATE_TIME);
     step(simulationId, secondStepStart);
-    final LocalDateTime endDateTime = secondStepStart.plus(MONTH);
+
     assertReadRejected(
       () -> getSalesInKg(simulationId, START_DATE_TIME, endDateTime),
       Status.Code.INVALID_ARGUMENT,
@@ -244,6 +253,122 @@ public class SimulateStepBoundariesTest extends ServiceTest {
       Status.Code.INVALID_ARGUMENT,
       START_DATE_TIME
     );
+  }
+
+  @Test
+  void serviceClearsEventsAlreadyRecordedAtTheNextStepStart() {
+    final String simulationId = initialiseSimulation();
+    final LocalDateTime nextStepStart = START_DATE_TIME.plus(MONTH);
+    step(simulationId, START_DATE_TIME);
+    final Simulation simulation = simulationManager.getSimulation(simulationId);
+    recordSaleAt(simulation, firstPositiveSale(simulationId), nextStepStart);
+    final FishingActionEvent fishingEvent = simulationManager
+      .getStepEvents(simulation)
+      .fishingActionsWithin(Range.closed(START_DATE_TIME, nextStepStart))
+      .filter(
+        event -> event.getOutcome().getGrossCatch().getTotalBiomassInKg() > 0
+      )
+      .findFirst()
+      .orElseThrow();
+    final ExtendedFishingAction action = fishingEvent.getAction();
+    simulation
+      .getEventManager()
+      .broadcast(
+        new FishingActionEvent(
+          new ExtendedFishingAction(
+            action.getAgent(),
+            nextStepStart.minus(action.getDuration()),
+            action.getDuration(),
+            action.getEndCoordinate(),
+            action.getGear()
+          ),
+          fishingEvent.getOutcome()
+        )
+      );
+    final EventAccumulator<Sale> nextStepSales = new EventAccumulator<>(
+      Sale.class
+    );
+    final EventAccumulator<FishingActionEvent> nextStepFishingActions =
+      new EventAccumulator<>(FishingActionEvent.class);
+    simulation.getEventManager().addListener(nextStepSales);
+    simulation.getEventManager().addListener(nextStepFishingActions);
+
+    step(simulationId, nextStepStart);
+
+    final double soldAtStepStartInKg = nextStepSales
+      .getEvents()
+      .filter(nextStepSale -> nextStepSale.getDateTime().equals(nextStepStart))
+      .mapToDouble(SimulateStepBoundariesTest::kg)
+      .sum();
+    final double caughtAtStepStartInKg = nextStepFishingActions
+      .getEvents()
+      .filter(event -> event.getEndDateTime().equals(nextStepStart))
+      .mapToDouble(event ->
+        event.getOutcome().getGrossCatch().getTotalBiomassInKg()
+      )
+      .sum();
+    assertThat(
+      getSalesInKg(simulationId, nextStepStart, nextStepStart)
+    ).isCloseTo(soldAtStepStartInKg, withinPercentage(1e-6));
+    assertThat(
+      getGrossCatchInKg(simulationId, nextStepStart, nextStepStart)
+    ).isCloseTo(caughtAtStepStartInKg, withinPercentage(1e-6));
+  }
+
+  @Test
+  void serviceRetainsSalesWhenTheStepDoesNotAdvance() {
+    final String sourceSimulationId = initialiseSimulation();
+    step(sourceSimulationId, START_DATE_TIME);
+    final Sale sale = firstPositiveSale(sourceSimulationId);
+    final String simulationId = UUID.randomUUID().toString();
+    final InitialiseSimulationRequest.Builder request =
+      initialiseSimulationRequest(
+        simulationId,
+        MinimalScenario.class.getSimpleName(),
+        contractItems().build(),
+        "kg"
+      );
+    request.getSimulationBuilder().setTimeStep("P0D");
+    simulationStub.initialiseSimulation(request.build());
+    recordSaleAt(
+      simulationManager.getSimulation(simulationId),
+      sale,
+      START_DATE_TIME
+    );
+
+    step(simulationId, START_DATE_TIME);
+
+    assertThat(
+      getSalesInKg(simulationId, START_DATE_TIME, START_DATE_TIME)
+    ).isCloseTo(kg(sale), withinPercentage(1e-6));
+  }
+
+  private Sale firstPositiveSale(final String simulationId) {
+    return simulationManager
+      .getStepEvents(simulationManager.getSimulation(simulationId))
+      .salesWithin(Range.closed(START_DATE_TIME, START_DATE_TIME.plus(MONTH)))
+      .filter(sale -> kg(sale) > 0)
+      .findFirst()
+      .orElseThrow();
+  }
+
+  private static void recordSaleAt(
+    final Simulation simulation,
+    final Sale sale,
+    final LocalDateTime dateTime
+  ) {
+    simulation
+      .getEventManager()
+      .broadcast(
+        new Sale(
+          dateTime,
+          sale.getId(),
+          sale.getMarket(),
+          sale.getVessel(),
+          sale.getItems(),
+          sale.getUnsold()
+        )
+      );
   }
 
   private static void assertReadRejected(

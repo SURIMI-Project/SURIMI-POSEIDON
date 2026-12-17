@@ -97,6 +97,7 @@ public class SalesProviderServiceTest extends ServiceTest {
       contractItems().build(),
       "g"
     );
+
     step(simulationId, START_DATE_TIME);
     final double soldKg = simulationManager
       .getStepEvents(simulationManager.getSimulation(simulationId))
@@ -108,6 +109,7 @@ public class SalesProviderServiceTest extends ServiceTest {
       .stream()
       .mapToDouble(Sale::getQuantity)
       .sum();
+
     assertThat(soldKg).isPositive();
     assertThat(reportedGrams).isCloseTo(soldKg * 1000, withinPercentage(1e-6));
   }

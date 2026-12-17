@@ -46,9 +46,10 @@ import uk.ac.ox.poseidon.core.Simulation;
  * Registry of live {@link Simulation}s, keyed by a {@link UUID} handed out at
  * {@code Initialise}-time, plus each simulation's immutable
  * {@link SimulationProperties} and its {@link StepEvents}. Entries are held in
- * unbounded Caffeine caches with no eviction policy: a simulation lives until {@link #remove} is called
- * (on {@code Finalise}/{@code Cancel}), and its properties and step events are held
- * with weak keys so they are reclaimable once the simulation is unreferenced.
+ * unbounded Caffeine caches with no eviction policy. A simulation lives until
+ * {@link #remove} is called on {@code Finalise} or {@code Cancel}. Its
+ * properties and step events use weak keys so they are reclaimable once the
+ * simulation is unreferenced.
  */
 public class SimulationManager {
 

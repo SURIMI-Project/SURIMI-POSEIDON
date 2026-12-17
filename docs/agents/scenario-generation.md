@@ -35,9 +35,10 @@ no warning because `S3Inputs` compares the bucket with its own startup download.
 A vessel of a new gear fails when it resolves its components until the gear is
 added to `gearCodes` in `AnchovyBayScenario`.
 
-After pushing revised inputs, bump the pointer immediately so the mismatch lasts
-only until the bump's CI build produces a new image. S3 sync starts on the
-inputs push, so that build cannot eliminate the window.
+Bump the pointer immediately after pushing revised inputs so CI can build the
+replacement image. The input push triggers S3 sync, and the pointer bump
+triggers the image build. The mismatch remains possible until the rebuilt image
+is deployed.
 
 ## Scenario packages
 

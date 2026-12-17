@@ -80,6 +80,7 @@ class AnchovyBayServiceTest extends ServiceTest {
     initialiseRequest
       .getSimulationBuilder()
       .setStartDateTime(toTimestamp(startDateTime));
+
     assertThat(
       simulationStub
         .initialiseSimulation(initialiseRequest.build())
@@ -139,6 +140,7 @@ class AnchovyBayServiceTest extends ServiceTest {
         segmentsWithCatch
       );
     }
+
     assertThat(segmentsWithSales).containsExactlyInAnyOrderElementsOf(
       items.getFleetSegmentsList()
     );
@@ -295,17 +297,15 @@ class AnchovyBayServiceTest extends ServiceTest {
     final LocalDate date,
     final Table prices
   ) {
-    final Map<SpeciesPrice, SpeciesPrice> latestPrices = new LinkedHashMap<>();
+    final Map<PriceKey, SpeciesPrice> latestPrices = new LinkedHashMap<>();
     for (final Row row : prices) {
       if (!row.getDate("date").isAfter(date)) {
-        final SpeciesPrice priceKey = SpeciesPrice.newBuilder()
-          .setMarketCode(row.getString("market_code"))
-          .setCategoryCode(row.getString("category_code"))
-          .setSpecies(
-            Species.newBuilder().setSpeciesCode(row.getString("species_code"))
-          )
-          .setCurrencyCode(row.getString("currency"))
-          .build();
+        final PriceKey priceKey = new PriceKey(
+          row.getString("market_code"),
+          row.getString("category_code"),
+          row.getString("species_code"),
+          row.getString("currency")
+        );
         final double pricePerKg =
           row.getNumber("price") *
           KILOGRAM.getConverterTo(
@@ -313,7 +313,15 @@ class AnchovyBayServiceTest extends ServiceTest {
           ).convert(1.0);
         latestPrices.put(
           priceKey,
-          priceKey.toBuilder().setPrice(pricePerKg).build()
+          SpeciesPrice.newBuilder()
+            .setMarketCode(priceKey.marketCode())
+            .setCategoryCode(priceKey.categoryCode())
+            .setSpecies(
+              Species.newBuilder().setSpeciesCode(priceKey.speciesCode())
+            )
+            .setCurrencyCode(priceKey.currencyCode())
+            .setPrice(pricePerKg)
+            .build()
         );
       }
     }
@@ -395,6 +403,13 @@ class AnchovyBayServiceTest extends ServiceTest {
       .map(DispositionGrid::getFleetSegment)
       .forEach(segmentsWithCatch::add);
   }
+
+  private record PriceKey(
+    String marketCode,
+    String categoryCode,
+    String speciesCode,
+    String currencyCode
+  ) {}
 
   private static Table table(final String fileName) {
     return Table.read().csv(INPUT_PATH.resolve(fileName).toFile());

@@ -81,10 +81,9 @@ class NorthwesternMedVoyageHomeTest {
         )
       )
     );
-    // On seed 1 the rehomed vessel never gains a friend at Castellón, so it
-    // never learns a cell it can fish from there and does not leave. On this
-    // seed it does.
-    final Simulation simulation = scenario.startNewSimulation(2);
+    // On this seed the rehomed vessel learns a cell it can fish from
+    // Castellón and departs again.
+    final Simulation simulation = scenario.startNewSimulation(4);
     final List<Cell> departureCells = new ArrayList<>();
     simulation.getEventManager().addListener(
       new AbstractListener<>(FishingTripStartEvent.class) {

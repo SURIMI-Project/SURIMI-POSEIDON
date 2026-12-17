@@ -78,11 +78,14 @@ public class SimulateStepRequestHandler
     // Step to a date-time computed from the controller's, so that steps stay on
     // the controller's calendar. Events dated at the target run after the
     // next step discards the events recorded here.
-    final LocalDateTime nextStepStart = toLocalDateTime(
+    final LocalDateTime currentDateTime = toLocalDateTime(
       request.getCurrentDateTime(),
       "current_date_time"
-    ).plus(stepSize);
-    simulationManager.getStepEvents(simulation).discardEvents();
+    );
+    final LocalDateTime nextStepStart = currentDateTime.plus(stepSize);
+    if (nextStepStart.isAfter(currentDateTime)) {
+      simulationManager.getStepEvents(simulation).discardEvents();
+    }
     simulation.getTemporalSchedule().stepUntil(simulation, nextStepStart);
     log(DEBUG, simulation, "Stepped to {0}", nextStepStart);
     logMemoryUsage(simulation);
