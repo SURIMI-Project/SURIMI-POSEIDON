@@ -37,6 +37,8 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
+import static uk.ac.ox.poseidon.core.testing.ScenarioAddresses.addressOf;
+import static uk.ac.ox.poseidon.core.testing.ScenarioAddresses.factoryAt;
 import static uk.ac.ox.poseidon.core.time.Factories.duration;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 
@@ -44,9 +46,6 @@ import eu.project.surimi.poseidon.regulations.TotalAllowableCatchQuotas;
 import eu.project.surimi.poseidon.scenarios.anchovybay.LocalAnchovyBayScenario;
 import eu.project.surimi.poseidon.server.fleet.FleetSegment;
 import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
-import java.beans.IntrospectionException;
-import java.beans.Introspector;
-import java.beans.PropertyDescriptor;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.file.Path;
@@ -56,14 +55,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.MonthDay;
 import java.time.Period;
-import java.util.AbstractMap.SimpleImmutableEntry;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Deque;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -73,11 +67,9 @@ import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import org.apache.commons.beanutils.PropertyUtils;
 import org.assertj.core.data.Offset;
 import org.assertj.core.groups.Tuple;
 import org.joda.money.CurrencyUnit;
@@ -94,7 +86,6 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSelector;
-import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scenario;
@@ -984,13 +975,16 @@ class LocalAnchovyBayScenarioTest {
           if (
             !fishingHours
               .get(gearCode(vessel))
-              .closeWithin(plannedTrip.arrival(), TRAVEL_ROUNDING_TOLERANCE)
+              .closeWithin(
+                plannedTrip.arrivalDateTime(),
+                TRAVEL_ROUNDING_TOLERANCE
+              )
           ) {
             assertThat(event.getStartDateTime())
               .as("first set of %s", vesselId)
               .isBetween(
-                plannedTrip.arrival(),
-                plannedTrip.arrival().plus(TRAVEL_ROUNDING_TOLERANCE)
+                plannedTrip.arrivalDateTime(),
+                plannedTrip.arrivalDateTime().plus(TRAVEL_ROUNDING_TOLERANCE)
               );
           }
         }
@@ -1040,6 +1034,70 @@ class LocalAnchovyBayScenarioTest {
       assertThat(hours.aroundTheClock()).isFalse();
       assertThat(arrival.getValue().toLocalTime()).isEqualTo(hours.start());
     });
+  }
+
+  @Test
+  void vesselsStopLeavingPortNoLaterThanADayAfterTheirSeasonCloses() {
+    final Map<String, Season> seasons = seasonsByGear();
+    // The one gear whose season closes, from a few days before it closes
+    // until a trip leaving on the last day it may leave has ended.
+    final Map.Entry<String, Season> closingSeason = seasons
+      .entrySet()
+      .stream()
+      .filter(entry -> !entry.getValue().coversTheWholeYear())
+      .collect(onlyElement());
+    final String gearCode = closingSeason.getKey();
+    final LocalDate close = closingSeason
+      .getValue()
+      .end()
+      .atYear(START_DATE.getYear());
+    restartSimulation(
+      new LocalAnchovyBayScenario()
+        .get()
+        .withStartingDateTime(close.minusDays(3).atStartOfDay())
+    );
+    final List<FishingTripStartEvent> departures = recordedEvents(
+      FishingTripStartEvent.class
+    );
+
+    final Duration tripLimit = table("fleet_characteristics.csv")
+      .stream()
+      .filter(row -> row.getString("gear_code").equals(gearCode))
+      .map(row -> durationFromHoursColumn(row, "trip_limit_in_hours"))
+      .collect(onlyElement());
+
+    simulation
+      .getTemporalSchedule()
+      .stepUntil(
+        simulation,
+        close
+          .plusDays(2)
+          .atStartOfDay()
+          .plus(tripLimit)
+          .plus(TRAVEL_TIME_TOLERANCE)
+      );
+
+    assertThat(departures).allSatisfy(departure ->
+      assertThat(
+        seasons
+          .get(gearCode(departure.getVessel()))
+          .allowsDepartureOn(departure.getStartDateTime().toLocalDate())
+      )
+        .as("departure in season of %s", departure)
+        .isTrue()
+    );
+    assertThat(departures).anySatisfy(departure ->
+      assertThat(gearCode(departure.getVessel())).isEqualTo(gearCode)
+    );
+    assertThat(
+      vessels()
+        .stream()
+        .filter(vessel -> gearCode(vessel).equals(gearCode))
+    ).allSatisfy(vessel ->
+      assertThat(vessel.isDockedAt(vessel.getHomePort().orElseThrow()))
+        .as("%s in port after its season", vessel.getId())
+        .isTrue()
+    );
   }
 
   @Test
@@ -1394,7 +1452,21 @@ class LocalAnchovyBayScenarioTest {
   }
 
   @Test
+  void aVesselWhoseSegmentClosesBeforeItsFirstSetHeadsHomeWithoutSetting() {
+    assertHeadsHomeWithoutSettingOnceItsSegmentClosesAtSea(false);
+  }
+
+  @Test
   void aVesselWhoseSegmentClosesBeforeItsNextSetHeadsHomeWithoutSetting() {
+    assertHeadsHomeWithoutSettingOnceItsSegmentClosesAtSea(true);
+  }
+
+  // Closes the segment of a vessel at sea, bound for a cell where it cannot
+  // start a set before the next quota step, and that has or has not fished
+  // this trip as asked.
+  private void assertHeadsHomeWithoutSettingOnceItsSegmentClosesAtSea(
+    final boolean hasFishedThisTrip
+  ) {
     final List<FishingActionEvent> sets = recordedEvents(
       FishingActionEvent.class
     );
@@ -1430,17 +1502,15 @@ class LocalAnchovyBayScenarioTest {
         fishingHours.get(gearCode(vessel)).durationUntilOpenAt(arrival)
       );
     };
-    // A vessel that has fished this trip, bound for its next cell, and that
-    // cannot start a set there before the next quota step.
     final RegisteredQuota registeredQuota =
       registerQuotaClosingSegmentAtNextQuotaStep((vessel, nextQuotaStep) -> {
         final Trip trip = vessel.getCurrentTrip();
         return (
           trip != null &&
-          trip.getDestination() instanceof final Cell nextCell &&
-          fishedThisTrip.test(vessel, trip) &&
+          trip.getDestination() instanceof final Cell destinationCell &&
+          fishedThisTrip.test(vessel, trip) == hasFishedThisTrip &&
           expectedSetStart
-            .apply(vessel, nextCell)
+            .apply(vessel, destinationCell)
             .isAfter(nextQuotaStep.plus(TRAVEL_TIME_TOLERANCE))
         );
       }, sets);
@@ -1538,19 +1608,21 @@ class LocalAnchovyBayScenarioTest {
           .sorted(Comparator.comparing(Vessel::getId))
           .filter(vessel -> vesselCriterion.test(vessel, nextQuotaStep))
           .flatMap(vessel ->
-            largestCatchSince(
+            largestSpeciesCatchInKgSince(
               lastQuotaStep,
               fleetSegmentMapper.apply(vessel, null),
               sets
             )
-              .map(largestCatch -> Map.entry(vessel, largestCatch))
+              .map(largestSpeciesCatchInKg ->
+                Map.entry(vessel, largestSpeciesCatchInKg)
+              )
               .stream()
           )
           .findFirst();
     return found
-      .map(vesselAndCatch -> {
+      .map(vesselAndLargestSpeciesCatchInKg -> {
         final FleetSegment fleetSegment = fleetSegmentMapper.apply(
-          vesselAndCatch.getKey(),
+          vesselAndLargestSpeciesCatchInKg.getKey(),
           null
         );
         final LocalDateTime quotaEnd = now.plusYears(1);
@@ -1559,11 +1631,11 @@ class LocalAnchovyBayScenarioTest {
           .setQuota(
             Interval.of(now.toInstant(UTC), quotaEnd.toInstant(UTC)),
             fleetSegment,
-            vesselAndCatch.getValue().getKey(),
-            vesselAndCatch.getValue().getValue() / 2
+            vesselAndLargestSpeciesCatchInKg.getValue().getKey(),
+            vesselAndLargestSpeciesCatchInKg.getValue().getValue() / 2
           );
         return new RegisteredQuota(
-          vesselAndCatch.getKey(),
+          vesselAndLargestSpeciesCatchInKg.getKey(),
           fleetSegment,
           nextQuotaStep,
           quotaEnd
@@ -1578,9 +1650,9 @@ class LocalAnchovyBayScenarioTest {
       );
   }
 
-  // The fleet segment's largest catch of one species, in kg, in the sets
-  // that ended after the given date-time.
-  private Optional<Map.Entry<Species, Double>> largestCatchSince(
+  // The fleet segment's largest catch of one species in the sets that ended
+  // after the given date-time.
+  private Optional<Map.Entry<Species, Double>> largestSpeciesCatchInKgSince(
     final LocalDateTime dateTime,
     final FleetSegment fleetSegment,
     final List<FishingActionEvent> sets
@@ -1701,7 +1773,7 @@ class LocalAnchovyBayScenarioTest {
     return (GreedyPickerFactory<?, ?>) exploiter;
   }
 
-  private record PlannedTrip(Cell cell, LocalDateTime arrival) {}
+  private record PlannedTrip(Cell cell, LocalDateTime arrivalDateTime) {}
 
   private record FishingHours(LocalTime start, LocalTime end) {
     boolean aroundTheClock() {
@@ -1713,7 +1785,7 @@ class LocalAnchovyBayScenarioTest {
       return sameDay.isNegative() ? sameDay.plusDays(1) : sameDay;
     }
 
-    private boolean spanMidnight() {
+    private boolean spansMidnight() {
       return end.isBefore(start);
     }
 
@@ -1723,7 +1795,7 @@ class LocalAnchovyBayScenarioTest {
       final boolean beforeClose = time.isBefore(end);
       return (
         aroundTheClock() ||
-        (spanMidnight()
+        (spansMidnight()
           ? afterOpening || beforeClose
           : afterOpening && beforeClose)
       );
@@ -1766,6 +1838,11 @@ class LocalAnchovyBayScenarioTest {
 
     boolean contains(final LocalDate date) {
       return nextOpeningAtOrAfter(date).toLocalDate().equals(date);
+    }
+
+    // Whether the season opens the day after it closes.
+    boolean coversTheWholeYear() {
+      return MonthDay.from(end.atYear(2001).plusDays(1)).equals(start);
     }
 
     // A vessel decides only in season but may leave within the day after.
@@ -1832,104 +1909,6 @@ class LocalAnchovyBayScenarioTest {
     final LocalDateTime second
   ) {
     return first.isAfter(second) ? first : second;
-  }
-
-  // The address, in Scenario.with's syntax, of the first factory found
-  // breadth-first from the scenario's components that matches.
-  private static String addressOf(
-    final Scenario scenario,
-    final Predicate<Object> criterion
-  ) {
-    final Map<Object, Boolean> visited = new IdentityHashMap<>();
-    final Deque<Map.Entry<String, Object>> queue = new ArrayDeque<>();
-    scenario
-      .getComponents()
-      .forEach((name, component) ->
-        queue.add(new SimpleImmutableEntry<>(name, component))
-      );
-    while (!queue.isEmpty()) {
-      final var entry = queue.removeFirst();
-      final String address = entry.getKey();
-      final Object node = entry.getValue();
-      if (node == null || visited.put(node, true) != null) {
-        continue;
-      }
-      if (node instanceof ComponentSource<?, ?> && criterion.test(node)) {
-        return address;
-      }
-      switch (node) {
-        case final List<?> list -> {
-          for (int i = 0; i < list.size(); i++) {
-            queue.add(
-              new SimpleImmutableEntry<>(address + "[" + i + "]", list.get(i))
-            );
-          }
-        }
-        case final Map<?, ?> map -> map.forEach((key, value) -> {
-          if (key instanceof final String name) {
-            queue.add(
-              new SimpleImmutableEntry<>(address + "(" + name + ")", value)
-            );
-          }
-        });
-        case final ComponentSource<?, ?> source -> {
-          for (final PropertyDescriptor property : properties(source)) {
-            queue.add(
-              new SimpleImmutableEntry<>(
-                address + "." + property.getName(),
-                propertyValue(source, property)
-              )
-            );
-          }
-        }
-        default -> {
-        }
-      }
-    }
-    throw new IllegalArgumentException("No matching factory");
-  }
-
-  // The address leads to a factory of the given type.
-  @SuppressWarnings("unchecked")
-  private static <T> T factoryAt(
-    final Scenario scenario,
-    final String address
-  ) {
-    try {
-      final int firstStep = address.indexOf('.');
-      return (T) PropertyUtils.getProperty(
-        scenario.getComponents().get(address.substring(0, firstStep)),
-        address.substring(firstStep + 1)
-      );
-    } catch (final ReflectiveOperationException e) {
-      throw new IllegalArgumentException(address, e);
-    }
-  }
-
-  private static List<PropertyDescriptor> properties(final Object bean) {
-    try {
-      return Arrays.stream(
-        Introspector.getBeanInfo(
-          bean.getClass(),
-          Object.class
-        ).getPropertyDescriptors()
-      )
-        .filter(property -> property.getReadMethod() != null)
-        .toList();
-    } catch (final IntrospectionException e) {
-      throw new IllegalStateException(e);
-    }
-  }
-
-  private static Object propertyValue(
-    final Object bean,
-    final PropertyDescriptor property
-  ) {
-    try {
-      return property.getReadMethod().invoke(bean);
-    } catch (final ReflectiveOperationException e) {
-      throw new IllegalStateException(e);
-    }
   }
 
   // Wraps each vessel's trip planner and records when it plans.
