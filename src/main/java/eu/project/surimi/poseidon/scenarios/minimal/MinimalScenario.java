@@ -149,16 +149,11 @@ public class MinimalScenario implements Supplier<Scenario> {
     );
 
     // One species per (code, life stage) pair, each with its own biomass grid
-    final List<SpeciesFactory> speciesList =
-      LIFE_STAGE_PER_SPECIES_CODE.stream()
-        .map(codeAndLifeStage ->
-          species(
-            codeAndLifeStage.getFirst(),
-            null,
-            codeAndLifeStage.getSecond()
-          )
-        )
-        .toList();
+    final var speciesList = LIFE_STAGE_PER_SPECIES_CODE.stream()
+      .map(codeAndLifeStage ->
+        species(codeAndLifeStage.getFirst(), null, codeAndLifeStage.getSecond())
+      )
+      .toList();
     final var species = listOf(speciesList.toArray(new SpeciesFactory[0]));
     final var biomassGrids = listOf(
       speciesList

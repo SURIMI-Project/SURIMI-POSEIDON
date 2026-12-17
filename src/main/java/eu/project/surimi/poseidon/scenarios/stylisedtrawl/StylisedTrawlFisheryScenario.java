@@ -190,7 +190,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
    */
   @Override
   public Scenario get() {
-    final Scenario.ScenarioBuilder builder = Scenario.builder();
+    final var builder = Scenario.builder();
 
     final var setDuration = hours(3);
     final var maximumTripDuration = hours(12);

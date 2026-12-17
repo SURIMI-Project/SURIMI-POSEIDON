@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scenario;
  * standing in for the {@code UpdateBiomass} and {@code UpdateSpeciesPrices}
  * messages. Used by the GUI and the calibration.
  * <p>
- * The drivers find the objects they update through the base scenario's named
+ * The drivers find the objects they update through the Anchovy Bay scenario's named
  * components, so renaming one of those components breaks this scenario at
  * simulation start.
  */
@@ -52,18 +52,18 @@ public class LocalAnchovyBayScenario implements Supplier<Scenario> {
    */
   @Override
   public Scenario get() {
-    final Scenario base = new AnchovyBayScenario().get();
+    final var anchovyBayScenario = new AnchovyBayScenario().get();
     final var inputPath = path(INPUT_PATH);
-    return base
+    return anchovyBayScenario
       .toBuilder()
       .component(
         "biomassUpdates",
         scheduledByDateTime(
           timeIndexedBiomassGridUpdates(
-            base.component("fisheableBiomassGrids"),
+            anchovyBayScenario.component("fisheableBiomassGrids"),
             timeIndexedBiomassGridsFromNetCdf(
-              base.component("modelGrid"),
-              base.component("species"),
+              anchovyBayScenario.component("modelGrid"),
+              anchovyBayScenario.component("species"),
               inputPath.plus("biomass_grids.nc")
             )
           )
@@ -81,8 +81,8 @@ public class LocalAnchovyBayScenario implements Supplier<Scenario> {
             "price",
             "currency",
             "measurement_unit",
-            base.component("marketGrid"),
-            base.component("species")
+            anchovyBayScenario.component("marketGrid"),
+            anchovyBayScenario.component("species")
           )
         )
       )

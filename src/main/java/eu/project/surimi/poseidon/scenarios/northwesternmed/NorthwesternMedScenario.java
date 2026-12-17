@@ -187,7 +187,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
    */
   @Override
   public Scenario get() {
-    final Scenario.ScenarioBuilder builder = Scenario.builder();
+    final var builder = Scenario.builder();
 
     final var purseSeinerReturnTime = time(6, 30, 0);
     // The earliest time of day each fleet may depart: its departure check and

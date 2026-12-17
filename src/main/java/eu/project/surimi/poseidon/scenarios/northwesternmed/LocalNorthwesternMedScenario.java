@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scenario;
  * {@code prices.csv}, standing in for the {@code UpdateBiomass} and
  * {@code UpdateSpeciesPrices} messages. Used by the GUI and the calibration.
  * <p>
- * The drivers find the objects they update through the base scenario's named
+ * The drivers find the objects they update through the NW Med scenario's named
  * components, so renaming one of those components breaks this scenario at
  * simulation start.
  */
@@ -52,18 +52,18 @@ public class LocalNorthwesternMedScenario implements Supplier<Scenario> {
    */
   @Override
   public Scenario get() {
-    final Scenario base = new NorthwesternMedScenario().get();
+    final var northwesternMedScenario = new NorthwesternMedScenario().get();
     final var inputPath = path(INPUT_PATH);
-    return base
+    return northwesternMedScenario
       .toBuilder()
       .component(
         "biomassUpdates",
         scheduledByDateTime(
           timeIndexedBiomassGridUpdates(
-            base.component("fisheableBiomassGrids"),
+            northwesternMedScenario.component("fisheableBiomassGrids"),
             timeIndexedBiomassGridsFromNetCdf(
-              base.component("modelGrid"),
-              base.component("species"),
+              northwesternMedScenario.component("modelGrid"),
+              northwesternMedScenario.component("species"),
               inputPath.plus("biomass_grids.nc")
             )
           )
@@ -81,8 +81,8 @@ public class LocalNorthwesternMedScenario implements Supplier<Scenario> {
             "price",
             "currency",
             "measurement_unit",
-            base.component("marketGrid"),
-            base.component("species")
+            northwesternMedScenario.component("marketGrid"),
+            northwesternMedScenario.component("species")
           )
         )
       )
