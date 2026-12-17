@@ -41,6 +41,7 @@ import java.util.stream.Stream;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
+import org.jspecify.annotations.Nullable;
 import org.threeten.extra.Interval;
 import sim.engine.SimState;
 import sim.engine.Steppable;
@@ -148,8 +149,12 @@ public class TotalAllowableCatchQuotas
 
   /**
    * Closure start instants keyed by fleet-quota interval.
+   * Catches are registered in time order, so the first closure recorded for
+   * each interval is the earliest.
    */
   private final Map<QuotaKey, Instant> closureInstants = new LinkedHashMap<>();
+
+  private @Nullable Instant lastCatchRegistrationInstant;
 
   /**
    * Returns whether a fishing action is permitted for the fleet segment the
@@ -417,6 +422,13 @@ public class TotalAllowableCatchQuotas
     checkNotNull(instant);
     checkNotNull(fleetSegment);
     checkNotNull(catchesToRegister);
+    checkArgument(
+      lastCatchRegistrationInstant == null ||
+        !instant.isBefore(lastCatchRegistrationInstant),
+      "Cannot register catches at %s before the last registration at %s.",
+      instant,
+      lastCatchRegistrationInstant
+    );
     quotas
       .entrySet()
       .stream()
@@ -432,12 +444,13 @@ public class TotalAllowableCatchQuotas
                 .computeIfAbsent(quotaKey, __ -> new HashMap<>())
                 .merge(quotaSpecies, caughtBiomass, Double::sum);
               if (newCaughtBiomass >= quotaBiomass) {
-                closureInstants.put(quotaKey, instant);
+                closureInstants.putIfAbsent(quotaKey, instant);
               }
             }
           })
         );
       });
+    lastCatchRegistrationInstant = instant;
   }
 
   private double permittedFishingRatio(

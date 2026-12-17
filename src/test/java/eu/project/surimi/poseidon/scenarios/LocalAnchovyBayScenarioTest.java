@@ -1682,8 +1682,8 @@ class LocalAnchovyBayScenarioTest {
       .max(Map.Entry.comparingByValue());
   }
 
-  // Checked just after the step: catch recorded at later steps moves the
-  // closure's start to them.
+  // The closure starts at the quota step that first records enough catch to
+  // exhaust the quota.
   private void assertClosedFromTheNextQuotaStep(
     final RegisteredQuota registeredQuota
   ) {

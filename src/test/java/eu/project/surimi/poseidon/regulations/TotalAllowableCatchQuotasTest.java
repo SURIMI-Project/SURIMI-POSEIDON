@@ -238,6 +238,44 @@ class TotalAllowableCatchQuotasTest {
   }
 
   @Test
+  void laterCatchRegistrationsPreserveTheFirstClosureStart() {
+    final Species cod = new Species("COD", null, null);
+    final FleetSegment segment = quotaSegment(vessel());
+    final LocalDateTime start = LocalDateTime.of(2026, 7, 1, 0, 0);
+    final LocalDateTime firstClosureStart = start.plusDays(10);
+    final LocalDateTime laterStepDateTime = firstClosureStart.plusDays(1);
+    final LocalDateTime end = start.plusDays(31);
+    tac.setQuota(interval(start, end), segment, cod, 100.0);
+
+    recordEvent(firstClosureStart, cod, 120.0);
+    stepAt(firstClosureStart);
+    recordEvent(laterStepDateTime, cod, 5.0);
+    stepAt(laterStepDateTime);
+
+    assertThat(tac.getEffectiveClosureIntervals(segment)).containsExactly(
+      interval(firstClosureStart, end)
+    );
+  }
+
+  @Test
+  void rejectsCatchRegistrationBeforeThePreviousRegistration() {
+    final Species cod = new Species("COD", null, null);
+    final FleetSegment segment = quotaSegment(vessel());
+    final LocalDateTime start = LocalDateTime.of(2026, 7, 1, 0, 0);
+    final LocalDateTime earlierStepDateTime = start.plusDays(1);
+    final LocalDateTime laterStepDateTime = start.plusDays(2);
+    tac.setQuota(interval(start, start.plusDays(31)), segment, cod, 100.0);
+    recordEvent(laterStepDateTime, cod, 60.0);
+    stepAt(laterStepDateTime);
+    recordEvent(earlierStepDateTime, cod, 60.0);
+
+    assertThatThrownBy(() -> stepAt(earlierStepDateTime))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("Cannot register catches");
+    assertThat(tac.getEffectiveClosureIntervals(segment)).isEmpty();
+  }
+
+  @Test
   void exhaustingEitherSpeciesQuotaClosesSharedInterval() {
     // Verifies exhausting any quota-species closes the shared interval for that
     // fleet segment.
