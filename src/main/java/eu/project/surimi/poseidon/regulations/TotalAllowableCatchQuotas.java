@@ -179,6 +179,12 @@ public class TotalAllowableCatchQuotas
     );
   }
 
+  /**
+   * Registers accumulated catches at the simulation's current instant.
+   *
+   * @throws IllegalArgumentException if the step would register catches at an
+   *         instant earlier than the last catch registration
+   */
   @Override
   public void step(final SimState simState) {
     checkArgument(simState instanceof Simulation);
