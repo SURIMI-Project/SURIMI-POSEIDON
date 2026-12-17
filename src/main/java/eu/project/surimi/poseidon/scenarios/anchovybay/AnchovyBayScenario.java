@@ -583,7 +583,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     // Given different predicates, the check could fail at the departure, the
     // vessel would plan the same cell again with no wait and fail again at
     // the same instant, and the vessel would throw under the guard against
-    // cycles of its behaviour that take no time.
+    // behaviour cycles that take no time.
     final var tripPlanner = basicTripPlanner(
       initialDestination,
       departureDateTimeForCell
