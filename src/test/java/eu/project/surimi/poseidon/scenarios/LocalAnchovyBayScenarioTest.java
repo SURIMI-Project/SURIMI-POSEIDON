@@ -1399,18 +1399,20 @@ class LocalAnchovyBayScenarioTest {
     final var scope = SimulationScope.of(simulation);
     final Function<Vessel, RecordingTripPlanner> plannerOf = vessel ->
       resolve(recordingTripPlanner, AgentScope.of(scope, vessel)).get();
-    // A vessel waiting in port for a departure after the next quota step.
-    final RegisteredQuota registeredQuota =
-      registerQuotaClosingSegmentAtNextQuotaStep(
-        (vessel, nextQuotaStep) ->
-          vessel.isDockedAt(vessel.getHomePort().orElseThrow()) &&
-          plannerOf
-            .apply(vessel)
-            .getPlan()
-            .filter(plan -> plan.getDepartureDateTime().isAfter(nextQuotaStep))
-            .isPresent(),
-        sets
-      );
+    // Record catches during a planned port wait, regardless of whether the
+    // wait crosses the scheduled midnight quota step.
+    final RegisteredQuota registeredQuota = registerQuotaClosingSegment(
+      (vessel, closureDateTime) ->
+        vessel.isDockedAt(vessel.getHomePort().orElseThrow()) &&
+        plannerOf
+          .apply(vessel)
+          .getPlan()
+          .filter(plan -> plan.getDepartureDateTime().isAfter(closureDateTime))
+          .isPresent(),
+      sets,
+      Function.identity(),
+      simulation.getTemporalSchedule().now().plusDays(10)
+    );
     final Vessel vessel = registeredQuota.vessel();
     final RecordingTripPlanner planner = plannerOf.apply(vessel);
     final LocalDateTime plannedDeparture = planner
@@ -1424,7 +1426,8 @@ class LocalAnchovyBayScenarioTest {
 
     // The quota lasts a year, so the closure covers every candidate's
     // expected set.
-    assertClosedFromTheNextQuotaStep(registeredQuota);
+    simulation.getComponent(TotalAllowableCatchQuotas.class).step(simulation);
+    assertQuotaClosure(registeredQuota);
     simulation
       .getTemporalSchedule()
       .stepUntil(simulation, plannedDeparture.plusMinutes(1));
@@ -1559,31 +1562,28 @@ class LocalAnchovyBayScenarioTest {
   private record RegisteredQuota(
     Vessel vessel,
     FleetSegment fleetSegment,
-    LocalDateTime nextQuotaStep,
+    LocalDateTime closureDateTime,
     LocalDateTime quotaEnd
   ) {}
 
-  // Steps the simulation an hour at a time until a vessel meets the criterion,
-  // given the date-time of the quota component's next daily step, and its
-  // fleet segment has caught since the last one. Then registers a quota for
-  // that segment, of half its largest catch of one species since the last
-  // step, so that its recorded catch reaches the quota at the next step,
-  // whatever order the quota component adds the catches in. The quota lasts
-  // a year.
   private RegisteredQuota registerQuotaClosingSegmentAtNextQuotaStep(
     final BiPredicate<Vessel, LocalDateTime> vesselCriterion,
     final List<FishingActionEvent> sets
   ) {
-    return registerQuotaClosingSegmentAtNextQuotaStep(
+    return registerQuotaClosingSegment(
       vesselCriterion,
       sets,
+      now -> now.truncatedTo(DAYS).plusDays(1),
       simulation.getTemporalSchedule().now().plusDays(10)
     );
   }
 
-  private RegisteredQuota registerQuotaClosingSegmentAtNextQuotaStep(
+  // Search for a vessel whose segment has catch awaiting quota registration.
+  // A quota of half that catch closes the segment when the catch is recorded.
+  private RegisteredQuota registerQuotaClosingSegment(
     final BiPredicate<Vessel, LocalDateTime> vesselCriterion,
     final List<FishingActionEvent> sets,
+    final Function<LocalDateTime, LocalDateTime> closureDateTimeFor,
     final LocalDateTime searchDeadline
   ) {
     final var schedule = simulation.getTemporalSchedule();
@@ -1593,7 +1593,7 @@ class LocalAnchovyBayScenarioTest {
     schedule.stepFor(simulation, Duration.ofHours(1));
     final LocalDateTime now = schedule.now();
     final LocalDateTime lastQuotaStep = now.truncatedTo(DAYS);
-    final LocalDateTime nextQuotaStep = lastQuotaStep.plusDays(1);
+    final LocalDateTime closureDateTime = closureDateTimeFor.apply(now);
     final FleetSegmentMapper fleetSegmentMapper = simulation.getComponent(
       FleetSegmentMapper.class
     );
@@ -1606,7 +1606,7 @@ class LocalAnchovyBayScenarioTest {
       : vessels()
           .stream()
           .sorted(Comparator.comparing(Vessel::getId))
-          .filter(vessel -> vesselCriterion.test(vessel, nextQuotaStep))
+          .filter(vessel -> vesselCriterion.test(vessel, closureDateTime))
           .flatMap(vessel ->
             largestSpeciesCatchInKgSince(
               lastQuotaStep,
@@ -1637,14 +1637,15 @@ class LocalAnchovyBayScenarioTest {
         return new RegisteredQuota(
           vesselAndLargestSpeciesCatchInKg.getKey(),
           fleetSegment,
-          nextQuotaStep,
+          closureDateTime,
           quotaEnd
         );
       })
       .orElseGet(() ->
-        registerQuotaClosingSegmentAtNextQuotaStep(
+        registerQuotaClosingSegment(
           vesselCriterion,
           sets,
+          closureDateTimeFor,
           searchDeadline
         )
       );
@@ -1689,14 +1690,18 @@ class LocalAnchovyBayScenarioTest {
   ) {
     simulation
       .getTemporalSchedule()
-      .stepUntil(simulation, registeredQuota.nextQuotaStep().plusMinutes(1));
+      .stepUntil(simulation, registeredQuota.closureDateTime().plusMinutes(1));
+    assertQuotaClosure(registeredQuota);
+  }
+
+  private void assertQuotaClosure(final RegisteredQuota registeredQuota) {
     assertThat(
       simulation
         .getComponent(TotalAllowableCatchQuotas.class)
         .getEffectiveClosureIntervals(registeredQuota.fleetSegment())
     ).containsExactly(
       Interval.of(
-        registeredQuota.nextQuotaStep().toInstant(UTC),
+        registeredQuota.closureDateTime().toInstant(UTC),
         registeredQuota.quotaEnd().toInstant(UTC)
       )
     );
