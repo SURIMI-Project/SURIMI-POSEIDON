@@ -1583,7 +1583,7 @@ class LocalAnchovyBayScenarioTest {
   private RegisteredQuota registerQuotaClosingSegment(
     final BiPredicate<Vessel, LocalDateTime> vesselCriterion,
     final List<FishingActionEvent> sets,
-    final Function<LocalDateTime, LocalDateTime> closureDateTimeFor,
+    final Function<LocalDateTime, LocalDateTime> closureDateTimeFromSearchTime,
     final LocalDateTime searchDeadline
   ) {
     final var schedule = simulation.getTemporalSchedule();
@@ -1593,7 +1593,9 @@ class LocalAnchovyBayScenarioTest {
     schedule.stepFor(simulation, Duration.ofHours(1));
     final LocalDateTime now = schedule.now();
     final LocalDateTime lastQuotaStep = now.truncatedTo(DAYS);
-    final LocalDateTime closureDateTime = closureDateTimeFor.apply(now);
+    final LocalDateTime closureDateTime = closureDateTimeFromSearchTime.apply(
+      now
+    );
     final FleetSegmentMapper fleetSegmentMapper = simulation.getComponent(
       FleetSegmentMapper.class
     );
@@ -1645,7 +1647,7 @@ class LocalAnchovyBayScenarioTest {
         registerQuotaClosingSegment(
           vesselCriterion,
           sets,
-          closureDateTimeFor,
+          closureDateTimeFromSearchTime,
           searchDeadline
         )
       );
