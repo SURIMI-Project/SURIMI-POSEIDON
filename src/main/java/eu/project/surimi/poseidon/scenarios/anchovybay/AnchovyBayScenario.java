@@ -87,6 +87,7 @@ import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
+import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingEventDuration;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
@@ -107,13 +108,11 @@ import static uk.ac.ox.poseidon.io.paths.Factories.path;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
 import java.nio.file.Path;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Supplier;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
 
 /**
  * The SURIMI Anchovy Bay scenario, built from the pre-processing pipeline's
@@ -203,7 +202,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       stringFromRow("gear_code"),
       speedFromRow("cruising_speed_in_knots", KNOT)
     );
-    final var fishingSetDurations = mapFromTable(
+    final var fishingEventDurations = mapFromTable(
       fleetCharacteristics,
       stringFromRow("gear_code"),
       hoursFromRow("set_duration_in_hours")
@@ -298,7 +297,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           entry(
             gearCode,
             indexedBiomassCatchabilityGear(
-              mapEntry(fishingSetDurations, gearCode),
+              mapEntry(fishingEventDurations, gearCode),
               species,
               mapLookup(
                 multiStringKeyFromFunctions(
@@ -471,8 +470,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       engine,
       pathLengthCalculator
     );
-    final ComponentPropertyFactory<Duration> expectedFishingSetDuration =
-      componentProperty(gear, "expectedDuration");
+    final var expectedFishingEventDuration = expectedFishingEventDuration(gear);
     final var earliestArrivalAtCell = dateTimeAfter(now(), travelTimeToCell);
     // The wait from arriving at a cell until the fishing hours open: at the
     // cell when at sea, in port before a planned departure.
@@ -521,7 +519,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       condition(
         combinedDuration(
           travelTimeToCell,
-          expectedFishingSetDuration,
+          expectedFishingEventDuration,
           travelTimeHomeFromCell
         ),
         not(greaterThan(maximumTripDuration))
@@ -536,7 +534,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           durationBetween(currentTripStartDateTime(), now()),
           travelTimeToCell,
           fishingHoursDelayForCell,
-          expectedFishingSetDuration,
+          expectedFishingEventDuration,
           travelTimeHomeFromCell
         ),
         not(greaterThan(maximumTripDuration))

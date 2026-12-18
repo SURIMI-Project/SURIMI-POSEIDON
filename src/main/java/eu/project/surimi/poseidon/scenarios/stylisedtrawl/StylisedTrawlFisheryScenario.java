@@ -41,7 +41,6 @@ import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.timeIsBefore;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxInt;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minInt;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.randomPoisson;
@@ -82,6 +81,7 @@ import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
+import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingEventDuration;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
@@ -192,7 +192,6 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
   public Scenario get() {
     final var builder = Scenario.builder();
 
-    final var setDuration = hours(3);
     final var maximumTripDuration = hours(12);
     // The earliest time of day trawlers may depart: their departure check and
     // their wait between checks both read it, so they cannot drift apart.
@@ -261,7 +260,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     );
 
     final var gear = indexedBiomassCatchabilityGear(
-      setDuration,
+      hours(3),
       speciesList,
       mapLookup(speciesProperty("key"), catchabilities, 0.0),
       massOf(1, KILOGRAM)
@@ -412,9 +411,9 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     // How long it would take to travel to a cell, fish there once, and travel
     // back to port.
-    final var fishAndReturnDurationFunction = combinedDuration(
+    final var fishAndReturnDurationForCell = combinedDuration(
       travelTimeToCell,
-      constant(setDuration),
+      expectedFishingEventDuration(gear),
       travelTimeHomeFromCell
     );
 
@@ -422,12 +421,12 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     // departing: at departure, that is the whole of it.
     final var cellEligibilityCriteriaAtDeparture = allOf(
       isActiveWaterCell(bathymetricGrid),
-      condition(fishAndReturnDurationFunction, lessThan(maximumTripDuration)),
+      condition(fishAndReturnDurationForCell, lessThan(maximumTripDuration)),
       fishingCellLegalityChecker
     );
 
     final var fishAndReturnInTime = condition(
-      fishAndReturnDurationFunction,
+      fishAndReturnDurationForCell,
       lessThan(
         durationBetween(
           now(),

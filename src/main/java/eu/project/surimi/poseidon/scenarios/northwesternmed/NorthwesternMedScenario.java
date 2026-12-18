@@ -87,6 +87,7 @@ import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.accounts.Factories.fixedCostCollector;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
+import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingEventDuration;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
@@ -195,12 +196,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // its wait between checks both read it, so they cannot drift apart.
     final var purseSeinerDepartureTime = time(22, 0, 0);
     final var bottomTrawlerDepartureTime = time(7, 0, 0);
-    // How long a set lasts with each gear, for now always, so it is also the
-    // gear's expected duration, which the legality checks plan with. The checks
-    // that a set fits (before the return time, within the trip's length) plan
-    // with it too.
-    final var purseSeineSetDuration = hours(1);
-    final var bottomTrawlerSetDuration = hours(3);
     final var bottomTrawlerMaximumTripDuration = hours(12);
 
     final var inputPath = path(INPUT_PATH);
@@ -388,12 +383,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       )
     );
 
+    // Each gear fishes for a fixed duration. The legality and trip checks
+    // read that duration from the gear as its expected duration.
     final var gear = selectedBy(
       "main_fishing_gear",
       entry(
         PURSE_SEINE_GEAR_CODE,
         indexedBiomassCatchabilityGear(
-          purseSeineSetDuration,
+          hours(1),
           species,
           mapLookup(speciesProperty("key"), purseSeinerCatchabilities, 0.0),
           massOf(1, KILOGRAM)
@@ -402,7 +399,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       entry(
         BOTTOM_TRAWLER_GEAR_CODE,
         indexedBiomassCatchabilityGear(
-          bottomTrawlerSetDuration,
+          hours(3),
           species,
           mapLookup(speciesProperty("key"), bottomTrawlerCatchabilities, 0.0),
           massOf(1, KILOGRAM)
@@ -550,14 +547,9 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // back to port. The checkers below test it before the legality checker: it
     // is cheaper than the regulations, and late in a trip it turns down most
     // cells.
-    final var purseSeinerFishAndReturnDurationFunction = combinedDuration(
+    final var fishAndReturnDurationForCell = combinedDuration(
       travelTimeToCell,
-      constant(purseSeineSetDuration),
-      travelTimeHomeFromCell
-    );
-    final var bottomTrawlerFishAndReturnDurationFunction = combinedDuration(
-      travelTimeToCell,
-      constant(bottomTrawlerSetDuration),
+      expectedFishingEventDuration(gear),
       travelTimeHomeFromCell
     );
 
@@ -566,7 +558,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var cellEligibilityCriteriaForPurseSeinerAtDeparture = allOf(
       isActiveWaterCell(bathymetricGrid),
       condition(
-        purseSeinerFishAndReturnDurationFunction,
+        fishAndReturnDurationForCell,
         lessThan(
           durationBetween(
             now(),
@@ -581,7 +573,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // back in port by the first purse seiner return time after its trip
     // started.
     final var purseSeinerFishAndReturnInTime = condition(
-      purseSeinerFishAndReturnDurationFunction,
+      fishAndReturnDurationForCell,
       lessThan(
         durationBetween(
           now(),
@@ -604,7 +596,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var cellEligibilityCriteriaForBottomTrawlerAtDeparture = allOf(
       isActiveWaterCell(bathymetricGrid),
       condition(
-        bottomTrawlerFishAndReturnDurationFunction,
+        fishAndReturnDurationForCell,
         lessThan(bottomTrawlerMaximumTripDuration)
       ),
       bottomTrawlerFishingCellLegalityChecker
@@ -613,7 +605,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // Whether a vessel at sea could travel to a cell, fish there once, and be
     // back in port within its maximum trip duration of its trip's start.
     final var bottomTrawlerFishAndReturnInTime = condition(
-      bottomTrawlerFishAndReturnDurationFunction,
+      fishAndReturnDurationForCell,
       lessThan(
         durationBetween(
           now(),

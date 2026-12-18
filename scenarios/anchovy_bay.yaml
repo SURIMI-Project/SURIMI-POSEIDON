@@ -506,8 +506,8 @@ components:
                       subject: !!uk.ac.ox.poseidon.core.functions.CombinedDurationFactory
                         durations:
                         - *id024
-                        - &id055 !!uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory
-                          component: &id036 !!uk.ac.ox.poseidon.core.ComponentSelector
+                        - &id055 !!uk.ac.ox.poseidon.fishing.vessels.gears.ExpectedFishingEventDurationFactory
+                          gear: &id036 !!uk.ac.ox.poseidon.core.ComponentSelector
                             attribute: main_fishing_gear
                             entries:
                               LNB: !!uk.ac.ox.poseidon.fishing.vessels.gears.IndexedBiomassCatchabilityGearFactory
@@ -523,7 +523,7 @@ components:
                                         columnName: set_duration_in_hours,
                                         timeUnit: HOURS
                                       }
-                                expectedDuration: *id025
+                                expectedFishingEventDuration: *id025
                                 minimumCatchThreshold: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
                                   unitString: kg,
                                   value: 1.0
@@ -549,7 +549,7 @@ components:
                                   object: &id028 !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                                     key: MHI
                                     map: *id027
-                                expectedDuration: *id028
+                                expectedFishingEventDuration: *id028
                                 minimumCatchThreshold: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
                                   unitString: kg,
                                   value: 1.0
@@ -575,7 +575,7 @@ components:
                                   object: &id029 !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                                     key: OTB
                                     map: *id027
-                                expectedDuration: *id029
+                                expectedFishingEventDuration: *id029
                                 minimumCatchThreshold: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
                                   unitString: kg,
                                   value: 1.0
@@ -601,7 +601,7 @@ components:
                                   object: &id030 !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                                     key: PS
                                     map: *id027
-                                expectedDuration: *id030
+                                expectedFishingEventDuration: *id030
                                 minimumCatchThreshold: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
                                   unitString: kg,
                                   value: 1.0
@@ -627,7 +627,7 @@ components:
                                   object: &id031 !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                                     key: TBS
                                     map: *id027
-                                expectedDuration: *id031
+                                expectedFishingEventDuration: *id031
                                 minimumCatchThreshold: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
                                   unitString: kg,
                                   value: 1.0
@@ -648,7 +648,6 @@ components:
                                     }
                                   map: *id026
                                 species: *id007
-                          propertyPath: expectedDuration
                         - &id037 !!uk.ac.ox.poseidon.fishing.travel.TravelTimeHomeFromCellFactory
                           engine: *id032
                           pathLengthCalculator: *id033
