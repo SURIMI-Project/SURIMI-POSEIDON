@@ -60,7 +60,7 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
 
   private static final String GEAR_ADDRESS =
     "vesselSpecification.behaviour.entries(PS).children[0].children[1]" +
-    ".mainTask.children[0].predicate.predicates[0].actionFunction.gear";
+    ".mainTask.children[0].predicate.predicates[0].action.gear";
 
   private static final int WIDTH = 1090;
   private static final int HEIGHT = 820;

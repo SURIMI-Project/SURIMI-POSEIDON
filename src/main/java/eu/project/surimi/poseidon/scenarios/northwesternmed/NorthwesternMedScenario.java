@@ -69,7 +69,7 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
-import static uk.ac.ox.poseidon.fishing.regulations.actions.Factories.departNow;
+import static uk.ac.ox.poseidon.fishing.regulations.actions.Factories.departureNow;
 import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingCellLegalityChecker;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
@@ -630,7 +630,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var purseSeinerReadyForDeparture = checkThat(
       allOf(
-        isPermitted(departNow(gear), totalAllowableCatchQuotas),
+        isPermitted(departureNow(gear), totalAllowableCatchQuotas),
         condition(timeOfDay(), not(timeIsBefore(purseSeinerDepartureTime))),
         condition(
           dayOfWeek(),
@@ -654,7 +654,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // after 22:00.
     final var bottomTrawlerReadyForDeparture = checkThat(
       allOf(
-        isPermitted(departNow(gear), totalAllowableCatchQuotas),
+        isPermitted(departureNow(gear), totalAllowableCatchQuotas),
         condition(timeOfDay(), not(timeIsBefore(bottomTrawlerDepartureTime))),
         condition(
           dayOfWeek(),
@@ -674,7 +674,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // For every exploration picker below: a draw of zero gives an empty
     // neighbourhood because the centre is excluded, and the picker then widens
     // to the nearest ring: the radius searched is still at least 1.
-    final var purseSeinerFirstDestination = epsilonGreedyPicker(
+    final var purseSeinerInitialDestinationPicker = epsilonGreedyPicker(
       PURSE_SEINER_EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
@@ -700,7 +700,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       )
     );
 
-    final var bottomTrawlerFirstDestination = epsilonGreedyPicker(
+    final var bottomTrawlerInitialDestinationPicker = epsilonGreedyPicker(
       BOTTOM_TRAWLER_EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
@@ -819,7 +819,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           sequenceTask(
             purseSeinerReadyForDeparture,
             fishingTrip(
-              purseSeinerFirstDestination,
+              purseSeinerInitialDestinationPicker,
               timeAtSeaCost(hourlyCost),
               untilFail(
                 sequenceTask(
@@ -851,7 +851,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           sequenceTask(
             bottomTrawlerReadyForDeparture,
             fishingTrip(
-              bottomTrawlerFirstDestination,
+              bottomTrawlerInitialDestinationPicker,
               timeAtSeaCost(hourlyCost),
               untilFail(
                 sequenceTask(

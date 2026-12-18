@@ -1725,7 +1725,7 @@ class LocalAnchovyBayScenarioTest {
   private Object departurePicker() {
     return factoryInventory
       .onlyFactory(BasicTripPlannerFactory.class)
-      .getInitialDestination();
+      .getInitialDestinationSupplier();
   }
 
   private static boolean isTripLimit(final Object node) {

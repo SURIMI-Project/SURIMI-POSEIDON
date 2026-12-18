@@ -437,7 +437,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     );
     // A draw of zero gives an empty neighbourhood. The search excludes its
     // centre and widens to the nearest ring.
-    final var explorationRadius = randomPoisson(
+    final var explorationRadiusSampler = randomPoisson(
       mapLookup(vesselGearCode, meanExplorationRadii)
     );
     final var catchMemory = catchesByCellPartitionedBy(vesselGearCode);
@@ -541,12 +541,12 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       ),
       fishingAtCellIsPermitted
     );
-    final var initialDestination = epsilonGreedyPicker(
+    final var initialDestinationPicker = epsilonGreedyPicker(
       explorationProbability,
       nearbyCellPicker(
         pathFinder,
         cellIsEligibleAsInitialDestination,
-        explorationRadius,
+        explorationRadiusSampler,
         fallbackPicker(
           greedyPicker(cellValuesAfterTravelCosts),
           some(currentCell())
@@ -557,12 +557,12 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         cellIsEligibleAsInitialDestination
       )
     );
-    final var nextDestination = epsilonGreedyPicker(
+    final var nextDestinationPicker = epsilonGreedyPicker(
       explorationProbability,
       nearbyCellPicker(
         pathFinder,
         cellIsEligibleAsNextDestination,
-        explorationRadius,
+        explorationRadiusSampler,
         some(currentCell())
       ),
       greedyPicker(
@@ -583,7 +583,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     // the same instant, and the vessel would throw under the guard against
     // behaviour cycles that take no time.
     final var tripPlanner = basicTripPlanner(
-      initialDestination,
+      initialDestinationPicker,
       departureDateTimeForCell
     );
     final var earliestDepartureDateTime = dateTimeAfter(
@@ -651,7 +651,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
                 uniformDiscardMortality(0)
               ),
               checkThat(not(vesselHoldIsFull(hold))),
-              chooseNextDestination(nextDestination)
+              chooseNextDestination(nextDestinationPicker)
             )
           ),
           setDestinationToOrigin(),

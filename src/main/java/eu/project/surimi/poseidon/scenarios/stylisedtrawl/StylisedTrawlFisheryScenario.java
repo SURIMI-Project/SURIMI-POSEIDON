@@ -464,7 +464,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     // For every exploration picker below: a draw of zero gives an empty
     // neighbourhood because the centre is excluded, and the picker then widens
     // to the nearest ring: the radius searched is still at least 1.
-    final var firstDestination = epsilonGreedyPicker(
+    final var initialDestinationPicker = epsilonGreedyPicker(
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
@@ -520,7 +520,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
           sequenceTask(
             readyForDeparture,
             fishingTrip(
-              firstDestination,
+              initialDestinationPicker,
               timeAtSeaCost(hourlyCost),
               untilFail(
                 sequenceTask(
