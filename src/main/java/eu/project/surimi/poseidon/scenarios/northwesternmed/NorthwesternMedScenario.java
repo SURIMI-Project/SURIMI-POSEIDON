@@ -131,6 +131,7 @@ import uk.ac.ox.poseidon.core.Scenario;
  */
 public class NorthwesternMedScenario implements Supplier<Scenario> {
 
+  /** The start date of the Northwestern Mediterranean simulation. */
   public static final LocalDate START_DATE = LocalDate.of(2013, 1, 1);
   static final Path INPUT_PATH = Path.of("inputs", "northwestern_med");
   private static final double FIRST_HAND_LEARNING_ALPHA = 0.5;
