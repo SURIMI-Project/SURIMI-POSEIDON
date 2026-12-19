@@ -527,20 +527,23 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     );
 
     // Fishing starts on arrival: no fishing hours here, so no wait.
-    final var expectedFishingStart = dateTimeAfter(now(), travelTimeToCell);
+    final var expectedStartOfFishingAtCell = dateTimeAfter(
+      now(),
+      travelTimeToCell
+    );
 
     final var purseSeinerFishingCellLegalityChecker =
       fishingCellLegalityChecker(
         gear,
         allOf(purseSeinerRegulations, totalAllowableCatchQuotas),
-        expectedFishingStart
+        expectedStartOfFishingAtCell
       );
 
     final var bottomTrawlerFishingCellLegalityChecker =
       fishingCellLegalityChecker(
         gear,
         allOf(bottomTrawlerRegulations, totalAllowableCatchQuotas),
-        expectedFishingStart
+        expectedStartOfFishingAtCell
       );
 
     // How long it would take to travel to a cell, fish there once, and travel

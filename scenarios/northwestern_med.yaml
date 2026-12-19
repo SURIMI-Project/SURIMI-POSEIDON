@@ -664,7 +664,7 @@ components:
                                   }
                               - *id027
                               - &id039 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingCellLegalityCheckerFactory
-                                expectedFishingStart: &id049 !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
+                                expectedStartOfFishingAtCell: &id049 !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
                                   amountToAdd: *id028
                                   referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
                                     }
@@ -974,7 +974,7 @@ components:
                                   }
                               - *id048
                               - &id053 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingCellLegalityCheckerFactory
-                                expectedFishingStart: *id049
+                                expectedStartOfFishingAtCell: *id049
                                 gear: *id023
                                 regulations: !!uk.ac.ox.poseidon.regulations.AllOfRegulationsFactory
                                   regulations:

@@ -652,7 +652,7 @@ components:
                           engine: *id032
                           pathLengthCalculator: *id033
                     - &id056 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingCellLegalityCheckerFactory
-                      expectedFishingStart: !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
+                      expectedStartOfFishingAtCell: !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
                         amountToAdd: *id034
                         referenceDateTime: *id035
                       gear: *id036

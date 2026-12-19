@@ -478,14 +478,14 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       earliestArrivalAtCell,
       fishingHours
     );
-    final var expectedFishingStartAtCell = dateTimeAfter(
+    final var expectedStartOfFishingAtCell = dateTimeAfter(
       earliestArrivalAtCell,
       fishingHoursDelayForCell
     );
     final var fishingAtCellIsPermitted = fishingCellLegalityChecker(
       gear,
       totalAllowableCatchQuotas,
-      expectedFishingStartAtCell
+      expectedStartOfFishingAtCell
     );
     final var departureDateTimeForCell = dateTimeAfter(
       now(),
