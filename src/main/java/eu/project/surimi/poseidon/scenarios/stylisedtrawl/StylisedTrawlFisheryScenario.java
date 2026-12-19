@@ -213,23 +213,23 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       false
     );
 
-    // Over the rectangle's coordinates, unlike the others, which test cells
-    final var demonstrationMpa = allOf(
-      betweenDates(date(MPA_START_DATE), date(FAR_FUTURE)),
-      actionCoordinatePredicate(
-        inRectangularArea(
-          envelope(
-            MPA_MINIMUM_LONGITUDE,
-            MPA_MAXIMUM_LONGITUDE,
-            MPA_MINIMUM_LATITUDE,
-            MPA_MAXIMUM_LATITUDE
+    // The demonstration MPA is the only regulation. Over the rectangle's
+    // coordinates, unlike the others, which test cells.
+    final var bottomTrawlerRegulations = forbiddenIf(
+      allOf(
+        betweenDates(date(MPA_START_DATE), date(FAR_FUTURE)),
+        actionCoordinatePredicate(
+          inRectangularArea(
+            envelope(
+              MPA_MINIMUM_LONGITUDE,
+              MPA_MAXIMUM_LONGITUDE,
+              MPA_MINIMUM_LATITUDE,
+              MPA_MAXIMUM_LATITUDE
+            )
           )
         )
       )
     );
-
-    // The demonstration MPA is the only regulation
-    final var bottomTrawlerRegulations = forbiddenIf(demonstrationMpa);
 
     final var vesselField = vesselField(modelGrid);
 
@@ -419,13 +419,13 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     // Trawlers must be back in port within their maximum trip duration of
     // departing: at departure, that is the whole of it.
-    final var cellEligibilityCriteriaAtDeparture = allOf(
+    final var cellIsEligibleAsInitialDestination = allOf(
       isActiveWaterCell(bathymetricGrid),
       condition(fishAndReturnDurationForCell, lessThan(maximumTripDuration)),
       fishingCellLegalityChecker
     );
 
-    final var fishAndReturnInTime = condition(
+    final var cellLeavesTimeToFishAndReturn = condition(
       fishAndReturnDurationForCell,
       lessThan(
         durationBetween(
@@ -436,25 +436,23 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     );
 
     // At sea, a vessel does not fish the same cell twice in a trip
-    final var cellEligibilityCriteriaAtSea = allOf(
+    final var cellIsEligibleAsNextDestination = allOf(
       isActiveWaterCell(bathymetricGrid),
       not(cellWasFishedThisTrip()),
-      fishAndReturnInTime,
+      cellLeavesTimeToFishAndReturn,
       fishingCellLegalityChecker
     );
 
     final var hasStartedFishingTripToday = hasStartedFishingTripToday();
 
     // Trawlers depart in the morning and return the same day
-    final var readyForDeparture = checkThat(
-      allOf(
-        condition(timeOfDay(), not(timeIsBefore(departureTime))),
-        condition(
-          dayOfWeek(),
-          in(listOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY))
-        ),
-        not(hasStartedFishingTripToday)
-      )
+    final var vesselIsReadyForDeparture = allOf(
+      condition(timeOfDay(), not(timeIsBefore(departureTime))),
+      condition(
+        dayOfWeek(),
+        in(listOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY))
+      ),
+      not(hasStartedFishingTripToday)
     );
 
     final var waitUntilNextCheckpoint = waitFor(
@@ -468,12 +466,12 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
-        cellEligibilityCriteriaAtDeparture,
+        cellIsEligibleAsInitialDestination,
         randomPoisson(MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(greedyPicker(cellValues), some(currentCell()))
       ),
-      greedyPicker(cellValues, cellEligibilityCriteriaAtDeparture)
+      greedyPicker(cellValues, cellIsEligibleAsInitialDestination)
     );
 
     final var chooseNextDestination = chooseNextDestination(
@@ -481,12 +479,12 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
         EXPLORATION_PROBABILITY,
         nearbyCellPicker(
           pathFinder,
-          cellEligibilityCriteriaAtSea,
+          cellIsEligibleAsNextDestination,
           randomPoisson(MEAN_EXPLORATION_RADIUS),
           MAXIMUM_EXPLORATION_WIDENING,
           some(currentCell())
         ),
-        greedyPicker(cellValues, cellEligibilityCriteriaAtSea)
+        greedyPicker(cellValues, cellIsEligibleAsNextDestination)
       )
     );
 
@@ -518,7 +516,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
         checkThat(vesselIsDockedAt(homePort())),
         succeedOrWait(
           sequenceTask(
-            readyForDeparture,
+            checkThat(vesselIsReadyForDeparture),
             fishingTrip(
               initialDestinationPicker,
               timeAtSeaCost(hourlyCost),
@@ -529,7 +527,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
                   // No time to fish once more here and travel home: going via
                   // any other cell takes longer, so the trip ends without a
                   // search.
-                  checkThat(currentCell(), fishAndReturnInTime),
+                  checkThat(currentCell(), cellLeavesTimeToFishAndReturn),
                   chooseNextDestination
                 )
               ),

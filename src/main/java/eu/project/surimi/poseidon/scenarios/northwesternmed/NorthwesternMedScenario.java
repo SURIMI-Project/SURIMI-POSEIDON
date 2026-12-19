@@ -260,7 +260,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       "end_date"
     );
 
-    final var commonActionPredicate = anyOf(
+    final var actionIsForbiddenBySharedRules = anyOf(
       actionCellPredicate(
         modelGrid,
         in(cellSetFromGridFile(inputPath.plus("french_eez.asc"), modelGrid, 1))
@@ -297,7 +297,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
             greaterThan(PURSE_SEINER_MINIMUM_DEPTH_THRESHOLD)
           )
         ),
-        commonActionPredicate
+        actionIsForbiddenBySharedRules
       )
     );
 
@@ -317,7 +317,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
             lessThan(BOTTOM_TRAWLER_MAXIMUM_DEPTH_THRESHOLD)
           )
         ),
-        commonActionPredicate
+        actionIsForbiddenBySharedRules
       )
     );
 
@@ -558,7 +558,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     // Purse seiners must be back in port by the first purse seiner return time
     // after they depart: at departure, the trip would depart now.
-    final var cellEligibilityCriteriaForPurseSeinerAtDeparture = allOf(
+    final var cellIsEligibleAsInitialDestinationForPurseSeiner = allOf(
       isActiveWaterCell(bathymetricGrid),
       condition(
         fishAndReturnDurationForCell,
@@ -575,7 +575,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // Whether a vessel at sea could travel to a cell, fish there once, and be
     // back in port by the first purse seiner return time after its trip
     // started.
-    final var purseSeinerFishAndReturnInTime = condition(
+    final var cellLeavesTimeToFishAndReturnForPurseSeiner = condition(
       fishAndReturnDurationForCell,
       lessThan(
         durationBetween(
@@ -587,16 +587,16 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     // At sea, a vessel does not fish the same cell twice in a trip. This and
     // biological eligibility are checked before the checks that need a path.
-    final var cellEligibilityCriteriaForPurseSeinerAtSea = allOf(
+    final var cellIsEligibleAsNextDestinationForPurseSeiner = allOf(
       isActiveWaterCell(bathymetricGrid),
       not(cellWasFishedThisTrip()),
-      purseSeinerFishAndReturnInTime,
+      cellLeavesTimeToFishAndReturnForPurseSeiner,
       purseSeinerFishingCellLegalityChecker
     );
 
     // Bottom trawlers must be back in port within their maximum trip duration
     // of departing: at departure, that is the whole of it.
-    final var cellEligibilityCriteriaForBottomTrawlerAtDeparture = allOf(
+    final var cellIsEligibleAsInitialDestinationForBottomTrawler = allOf(
       isActiveWaterCell(bathymetricGrid),
       condition(
         fishAndReturnDurationForCell,
@@ -607,7 +607,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     // Whether a vessel at sea could travel to a cell, fish there once, and be
     // back in port within its maximum trip duration of its trip's start.
-    final var bottomTrawlerFishAndReturnInTime = condition(
+    final var cellLeavesTimeToFishAndReturnForBottomTrawler = condition(
       fishAndReturnDurationForCell,
       lessThan(
         durationBetween(
@@ -620,10 +620,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       )
     );
 
-    final var cellEligibilityCriteriaForBottomTrawlerAtSea = allOf(
+    final var cellIsEligibleAsNextDestinationForBottomTrawler = allOf(
       isActiveWaterCell(bathymetricGrid),
       not(cellWasFishedThisTrip()),
-      bottomTrawlerFishAndReturnInTime,
+      cellLeavesTimeToFishAndReturnForBottomTrawler,
       bottomTrawlerFishingCellLegalityChecker
     );
 
@@ -631,16 +631,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // gear changes reads the trips it started before the change.
     final var hasStartedFishingTripToday = hasStartedFishingTripToday();
 
-    final var purseSeinerReadyForDeparture = checkThat(
-      allOf(
-        isPermitted(departureNow(gear), totalAllowableCatchQuotas),
-        condition(timeOfDay(), not(timeIsBefore(purseSeinerDepartureTime))),
-        condition(
-          dayOfWeek(),
-          in(listOf(SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY))
-        ),
-        not(hasStartedFishingTripToday)
-      )
+    final var purseSeinerIsReadyForDeparture = allOf(
+      isPermitted(departureNow(gear), totalAllowableCatchQuotas),
+      condition(timeOfDay(), not(timeIsBefore(purseSeinerDepartureTime))),
+      condition(
+        dayOfWeek(),
+        in(listOf(SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY))
+      ),
+      not(hasStartedFishingTripToday)
     );
 
     final var purseSeinerWaitUntilNextCheckpoint = waitFor(
@@ -655,16 +653,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // overnight schedule above - this used to share the purse seiner's
     // 06:00/22:00 checkpoint pair, which made trawlers only eligible to depart
     // after 22:00.
-    final var bottomTrawlerReadyForDeparture = checkThat(
-      allOf(
-        isPermitted(departureNow(gear), totalAllowableCatchQuotas),
-        condition(timeOfDay(), not(timeIsBefore(bottomTrawlerDepartureTime))),
-        condition(
-          dayOfWeek(),
-          in(listOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY))
-        ),
-        not(hasStartedFishingTripToday)
-      )
+    final var bottomTrawlerIsReadyForDeparture = allOf(
+      isPermitted(departureNow(gear), totalAllowableCatchQuotas),
+      condition(timeOfDay(), not(timeIsBefore(bottomTrawlerDepartureTime))),
+      condition(
+        dayOfWeek(),
+        in(listOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY))
+      ),
+      not(hasStartedFishingTripToday)
     );
 
     final var bottomTrawlerWaitUntilNextCheckpoint = waitFor(
@@ -681,12 +677,12 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       PURSE_SEINER_EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
-        cellEligibilityCriteriaForPurseSeinerAtDeparture,
+        cellIsEligibleAsInitialDestinationForPurseSeiner,
         randomPoisson(PURSE_SEINER_MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(greedyPicker(cellValues), some(currentCell()))
       ),
-      greedyPicker(cellValues, cellEligibilityCriteriaForPurseSeinerAtDeparture)
+      greedyPicker(cellValues, cellIsEligibleAsInitialDestinationForPurseSeiner)
     );
 
     final var chooseNextPurseSeinerDestination = chooseNextDestination(
@@ -694,12 +690,12 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         PURSE_SEINER_EXPLORATION_PROBABILITY,
         nearbyCellPicker(
           pathFinder,
-          cellEligibilityCriteriaForPurseSeinerAtSea,
+          cellIsEligibleAsNextDestinationForPurseSeiner,
           randomPoisson(PURSE_SEINER_MEAN_EXPLORATION_RADIUS),
           MAXIMUM_EXPLORATION_WIDENING,
           some(currentCell())
         ),
-        greedyPicker(cellValues, cellEligibilityCriteriaForPurseSeinerAtSea)
+        greedyPicker(cellValues, cellIsEligibleAsNextDestinationForPurseSeiner)
       )
     );
 
@@ -707,14 +703,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       BOTTOM_TRAWLER_EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
-        cellEligibilityCriteriaForBottomTrawlerAtDeparture,
+        cellIsEligibleAsInitialDestinationForBottomTrawler,
         randomPoisson(BOTTOM_TRAWLER_MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(greedyPicker(cellValues), some(currentCell()))
       ),
       greedyPicker(
         cellValues,
-        cellEligibilityCriteriaForBottomTrawlerAtDeparture
+        cellIsEligibleAsInitialDestinationForBottomTrawler
       )
     );
 
@@ -723,12 +719,15 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         BOTTOM_TRAWLER_EXPLORATION_PROBABILITY,
         nearbyCellPicker(
           pathFinder,
-          cellEligibilityCriteriaForBottomTrawlerAtSea,
+          cellIsEligibleAsNextDestinationForBottomTrawler,
           randomPoisson(BOTTOM_TRAWLER_MEAN_EXPLORATION_RADIUS),
           MAXIMUM_EXPLORATION_WIDENING,
           some(currentCell())
         ),
-        greedyPicker(cellValues, cellEligibilityCriteriaForBottomTrawlerAtSea)
+        greedyPicker(
+          cellValues,
+          cellIsEligibleAsNextDestinationForBottomTrawler
+        )
       )
     );
 
@@ -820,7 +819,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         checkThat(vesselIsDockedAt(homePort())),
         succeedOrWait(
           sequenceTask(
-            purseSeinerReadyForDeparture,
+            checkThat(purseSeinerIsReadyForDeparture),
             fishingTrip(
               purseSeinerInitialDestinationPicker,
               timeAtSeaCost(hourlyCost),
@@ -831,7 +830,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
                   // No time to fish once more here and travel home: going via
                   // any other cell takes longer, so the trip ends without a
                   // search.
-                  checkThat(currentCell(), purseSeinerFishAndReturnInTime),
+                  checkThat(
+                    currentCell(),
+                    cellLeavesTimeToFishAndReturnForPurseSeiner
+                  ),
                   chooseNextPurseSeinerDestination
                 )
               ),
@@ -852,7 +854,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         checkThat(vesselIsDockedAt(homePort())),
         succeedOrWait(
           sequenceTask(
-            bottomTrawlerReadyForDeparture,
+            checkThat(bottomTrawlerIsReadyForDeparture),
             fishingTrip(
               bottomTrawlerInitialDestinationPicker,
               timeAtSeaCost(hourlyCost),
@@ -863,7 +865,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
                   // No time to fish once more here and travel home: going via
                   // any other cell takes longer, so the trip ends without a
                   // search.
-                  checkThat(currentCell(), bottomTrawlerFishAndReturnInTime),
+                  checkThat(
+                    currentCell(),
+                    cellLeavesTimeToFishAndReturnForBottomTrawler
+                  ),
                   chooseNextBottomTrawlerDestination
                 )
               ),
