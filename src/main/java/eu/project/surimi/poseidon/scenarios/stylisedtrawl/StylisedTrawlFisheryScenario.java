@@ -65,7 +65,7 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.price;
 import static uk.ac.ox.poseidon.fishing.market.Factories.priceEntry;
 import static uk.ac.ox.poseidon.fishing.market.Factories.uniformMarketPrices;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
-import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingCellLegalityChecker;
+import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
@@ -403,7 +403,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     );
 
     // Fishing starts on arrival: no fishing hours here, so no wait.
-    final var fishingCellLegalityChecker = fishingCellLegalityChecker(
+    final var fishingAtCellIsPermitted = fishingAtCellIsPermitted(
       gear,
       bottomTrawlerRegulations,
       dateTimeAfter(now(), travelTimeToCell)
@@ -422,7 +422,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     final var cellIsEligibleAsInitialDestination = allOf(
       isActiveWaterCell(bathymetricGrid),
       condition(fishAndReturnDurationForCell, lessThan(maximumTripDuration)),
-      fishingCellLegalityChecker
+      fishingAtCellIsPermitted
     );
 
     final var cellLeavesTimeToFishAndReturn = condition(
@@ -440,7 +440,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       isActiveWaterCell(bathymetricGrid),
       not(cellWasFishedThisTrip()),
       cellLeavesTimeToFishAndReturn,
-      fishingCellLegalityChecker
+      fishingAtCellIsPermitted
     );
 
     final var hasStartedFishingTripToday = hasStartedFishingTripToday();

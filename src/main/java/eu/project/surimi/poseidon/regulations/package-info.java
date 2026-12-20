@@ -25,9 +25,9 @@
  * quotas
  * ({@link eu.project.surimi.poseidon.regulations.TotalAllowableCatchQuotas}),
  * MPA closures
- * ({@link eu.project.surimi.poseidon.regulations.MpaClosurePredicate}), and
+ * ({@link eu.project.surimi.poseidon.regulations.ActionIsInClosedMpa}), and
  * port closures
- * ({@link eu.project.surimi.poseidon.regulations.PortClosurePredicate}). The
+ * ({@link eu.project.surimi.poseidon.regulations.ActionIsDuringPortClosure}). The
  * MPA and port closure predicates are built from tables via a
  * {@code *FromTableFactory} that groups rows into an {@code ImmutableMap} keyed
  * by the relevant IDs; see

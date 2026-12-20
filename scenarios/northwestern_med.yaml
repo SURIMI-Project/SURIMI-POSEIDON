@@ -238,7 +238,7 @@ components:
                   parent: *id001
                   path: french_eez.asc
           modelGrid: *id005
-        - !!eu.project.surimi.poseidon.regulations.MpaClosurePredicateFactory
+        - !!eu.project.surimi.poseidon.regulations.ActionIsInClosedMpaFactory
           countryCode: !!uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttributeFactory {
             name: country_of_registration
           }
@@ -274,7 +274,7 @@ components:
               ncFilePath: !!uk.ac.ox.poseidon.io.paths.RelativePathFactory
                 parent: *id001
                 path: mpa_grids.nc
-        - !!eu.project.surimi.poseidon.regulations.PortClosurePredicateFactory
+        - !!eu.project.surimi.poseidon.regulations.ActionIsDuringPortClosureFactory
           gearCode: !!uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttributeFactory {
             name: main_fishing_gear
           }
@@ -446,7 +446,7 @@ components:
                 - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
                   predicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                     predicates:
-                    - !!uk.ac.ox.poseidon.regulations.predicates.IsPermittedPredicateFactory
+                    - !!uk.ac.ox.poseidon.regulations.predicates.IsPermittedFactory
                       action: !!uk.ac.ox.poseidon.fishing.regulations.actions.DepartureNowFactory
                         gear: &id023 !!uk.ac.ox.poseidon.core.ComponentSelector
                           attribute: main_fishing_gear
@@ -655,7 +655,7 @@ components:
                               value: 0.2
                             }
                           exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                            optionEligibilityCriteria: &id034 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                            optionEligibilityCriterion: &id034 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                               predicates:
                               - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
                                 bathymetricGrid: *id004
@@ -663,7 +663,7 @@ components:
                                 predicate: !!uk.ac.ox.poseidon.fishing.trips.CellWasFishedThisTripFactory {
                                   }
                               - *id027
-                              - &id039 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingCellLegalityCheckerFactory
+                              - &id039 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory
                                 expectedStartOfFishingAtCell: &id049 !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
                                   amountToAdd: *id028
                                   referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
@@ -730,7 +730,7 @@ components:
                             rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                               }
                           explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                            cellEligibilityCriteria: *id034
+                            cellEligibilityCriterion: *id034
                             maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                               object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                                 value: 3
@@ -771,7 +771,7 @@ components:
                         value: 0.2
                       }
                     exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                      optionEligibilityCriteria: &id041 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                      optionEligibilityCriterion: &id041 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                         predicates:
                         - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
                           bathymetricGrid: *id004
@@ -791,7 +791,7 @@ components:
                       rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                         }
                     explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                      cellEligibilityCriteria: *id041
+                      cellEligibilityCriterion: *id041
                       maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                         object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                           value: 3
@@ -802,7 +802,7 @@ components:
                       searchCentreSupplier: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
                         pickers:
                         - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                          optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                          optionEligibilityCriterion: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                               value: true
                             }
@@ -866,7 +866,7 @@ components:
                 - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
                   predicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                     predicates:
-                    - !!uk.ac.ox.poseidon.regulations.predicates.IsPermittedPredicateFactory
+                    - !!uk.ac.ox.poseidon.regulations.predicates.IsPermittedFactory
                       action: !!uk.ac.ox.poseidon.fishing.regulations.actions.DepartureNowFactory
                         gear: *id023
                       regulations: *id019
@@ -965,7 +965,7 @@ components:
                               value: 0.2
                             }
                           exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                            optionEligibilityCriteria: &id051 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                            optionEligibilityCriterion: &id051 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                               predicates:
                               - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
                                 bathymetricGrid: *id004
@@ -973,7 +973,7 @@ components:
                                 predicate: !!uk.ac.ox.poseidon.fishing.trips.CellWasFishedThisTripFactory {
                                   }
                               - *id048
-                              - &id053 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingCellLegalityCheckerFactory
+                              - &id053 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory
                                 expectedStartOfFishingAtCell: *id049
                                 gear: *id023
                                 regulations: !!uk.ac.ox.poseidon.regulations.AllOfRegulationsFactory
@@ -984,7 +984,7 @@ components:
                             rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                               }
                           explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                            cellEligibilityCriteria: *id051
+                            cellEligibilityCriterion: *id051
                             maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                               object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                                 value: 3
@@ -1025,7 +1025,7 @@ components:
                         value: 0.2
                       }
                     exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                      optionEligibilityCriteria: &id054 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                      optionEligibilityCriterion: &id054 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                         predicates:
                         - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
                           bathymetricGrid: *id004
@@ -1039,7 +1039,7 @@ components:
                       rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                         }
                     explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                      cellEligibilityCriteria: *id054
+                      cellEligibilityCriterion: *id054
                       maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                         object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                           value: 3
@@ -1050,7 +1050,7 @@ components:
                       searchCentreSupplier: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
                         pickers:
                         - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                          optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                          optionEligibilityCriterion: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                               value: true
                             }

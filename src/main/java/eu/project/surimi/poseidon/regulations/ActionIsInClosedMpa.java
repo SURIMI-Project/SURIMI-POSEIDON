@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * The MPAs covering each cell are found once, when the predicate is built, so
  * the grids are read only then.
  */
-public class MpaClosurePredicate
+public class ActionIsInClosedMpa
   implements Reporter<Object, ExtendedFishingAction, Boolean>
 {
 
@@ -88,7 +88,7 @@ public class MpaClosurePredicate
    * @param countryCode          reads the country code from the attributes an
    *                             action recorded
    */
-  public MpaClosurePredicate(
+  public ActionIsInClosedMpa(
     @NonNull final ModelGrid modelGrid,
     @NonNull final ImmutableMap<String, DoubleGridWrapper> mpaGrids,
     @NonNull final ImmutableMap<String, ImmutableSet<Month>> mpaClosedMonths,

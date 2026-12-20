@@ -109,7 +109,7 @@ public class StylisedTrawlFisheryScenarioWithUI extends ScenarioWithUI {
                 .gear(gearOf(scenario))
                 .regulations(scenario.component("bottomTrawlerRegulations"))
                 .vesselField(scenario.component("vesselField"))
-                .fleet(
+                .vesselFilter(
                   condition(stringAttribute("main_fishing_gear"), equal("OTB"))
                 )
                 .bathymetric(scenario.component("bathymetricGrid"))

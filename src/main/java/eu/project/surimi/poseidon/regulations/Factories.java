@@ -100,11 +100,11 @@ public final class Factories {
    *                    recorded
    * @param countryCode the country code, read from the attributes an action
    *                    recorded
-   * @return a {@link MpaClosurePredicateFactory} combining MPA grids, closed
+   * @return a {@link ActionIsInClosedMpaFactory} combining MPA grids, closed
    *         months, and fleet restrictions into a single fishing-action
    *         predicate.
    */
-  public static <S extends Scope> MpaClosurePredicateFactory<S> mpaClosurePredicate(
+  public static <S extends Scope> ActionIsInClosedMpaFactory<S> actionIsInClosedMpa(
     final Factory<? super S, ? extends ModelGrid> modelGrid,
     final Factory<? super S, ImmutableMap<String, DoubleGridWrapper>> mpaGrids,
     final Factory<
@@ -128,7 +128,7 @@ public final class Factories {
       String
     > countryCode
   ) {
-    return new MpaClosurePredicateFactory<>(
+    return new ActionIsInClosedMpaFactory<>(
       modelGrid,
       mpaGrids,
       mpaClosedMonths,
@@ -164,10 +164,10 @@ public final class Factories {
    * @param portClosures each home port's closure windows, by gear and season
    * @param gearCode     the gear code, read from the attributes an action
    *                     recorded
-   * @return a {@link PortClosurePredicateFactory} turning port closure windows
+   * @return a {@link ActionIsDuringPortClosureFactory} turning port closure windows
    *         into a fishing-action predicate.
    */
-  public static <S extends Scope> PortClosurePredicateFactory<S> portClosurePredicate(
+  public static <S extends Scope> ActionIsDuringPortClosureFactory<S> actionIsDuringPortClosure(
     final Factory<
       ? super S,
       ImmutableMap<
@@ -185,6 +185,6 @@ public final class Factories {
       String
     > gearCode
   ) {
-    return new PortClosurePredicateFactory<>(portClosures, gearCode);
+    return new ActionIsDuringPortClosureFactory<>(portClosures, gearCode);
   }
 }

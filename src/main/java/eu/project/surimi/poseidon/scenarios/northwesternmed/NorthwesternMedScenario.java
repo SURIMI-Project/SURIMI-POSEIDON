@@ -70,7 +70,7 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
 import static uk.ac.ox.poseidon.fishing.regulations.actions.Factories.departureNow;
-import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingCellLegalityChecker;
+import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
@@ -265,7 +265,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         modelGrid,
         in(cellSetFromGridFile(inputPath.plus("french_eez.asc"), modelGrid, 1))
       ),
-      mpaClosurePredicate(
+      actionIsInClosedMpa(
         modelGrid,
         mpaGrids,
         mpaClosedMonths,
@@ -273,7 +273,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         stringAttribute("main_fishing_gear"),
         stringAttribute("country_of_registration")
       ),
-      portClosurePredicate(portClosures, stringAttribute("main_fishing_gear")),
+      actionIsDuringPortClosure(
+        portClosures,
+        stringAttribute("main_fishing_gear")
+      ),
       actionCellPredicate(
         modelGrid,
         condition(gridReading(rockGrid), greaterThan(0.0))
@@ -532,15 +535,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       travelTimeToCell
     );
 
-    final var purseSeinerFishingCellLegalityChecker =
-      fishingCellLegalityChecker(
-        gear,
-        allOf(purseSeinerRegulations, totalAllowableCatchQuotas),
-        expectedStartOfFishingAtCell
-      );
+    final var fishingAtCellIsPermittedForPurseSeiner = fishingAtCellIsPermitted(
+      gear,
+      allOf(purseSeinerRegulations, totalAllowableCatchQuotas),
+      expectedStartOfFishingAtCell
+    );
 
-    final var bottomTrawlerFishingCellLegalityChecker =
-      fishingCellLegalityChecker(
+    final var fishingAtCellIsPermittedForBottomTrawler =
+      fishingAtCellIsPermitted(
         gear,
         allOf(bottomTrawlerRegulations, totalAllowableCatchQuotas),
         expectedStartOfFishingAtCell
@@ -569,7 +571,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           )
         )
       ),
-      purseSeinerFishingCellLegalityChecker
+      fishingAtCellIsPermittedForPurseSeiner
     );
 
     // Whether a vessel at sea could travel to a cell, fish there once, and be
@@ -591,7 +593,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       isActiveWaterCell(bathymetricGrid),
       not(cellWasFishedThisTrip()),
       cellLeavesTimeToFishAndReturnForPurseSeiner,
-      purseSeinerFishingCellLegalityChecker
+      fishingAtCellIsPermittedForPurseSeiner
     );
 
     // Bottom trawlers must be back in port within their maximum trip duration
@@ -602,7 +604,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         fishAndReturnDurationForCell,
         lessThan(bottomTrawlerMaximumTripDuration)
       ),
-      bottomTrawlerFishingCellLegalityChecker
+      fishingAtCellIsPermittedForBottomTrawler
     );
 
     // Whether a vessel at sea could travel to a cell, fish there once, and be
@@ -624,7 +626,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       isActiveWaterCell(bathymetricGrid),
       not(cellWasFishedThisTrip()),
       cellLeavesTimeToFishAndReturnForBottomTrawler,
-      bottomTrawlerFishingCellLegalityChecker
+      fishingAtCellIsPermittedForBottomTrawler
     );
 
     // One record per vessel, shared by both gears' behaviours: a vessel whose

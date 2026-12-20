@@ -121,7 +121,7 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
                 .gear(gearOf(scenario))
                 .regulations(scenario.component("purseSeinerRegulations"))
                 .vesselField(scenario.component("vesselField"))
-                .fleet(
+                .vesselFilter(
                   condition(
                     stringAttribute("main_fishing_gear"),
                     equal(PURSE_SEINE_GEAR_CODE)
@@ -139,7 +139,7 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
                 .gear(gearOf(scenario))
                 .regulations(scenario.component("bottomTrawlerRegulations"))
                 .vesselField(scenario.component("vesselField"))
-                .fleet(
+                .vesselFilter(
                   condition(
                     stringAttribute("main_fishing_gear"),
                     equal(BOTTOM_TRAWLER_GEAR_CODE)

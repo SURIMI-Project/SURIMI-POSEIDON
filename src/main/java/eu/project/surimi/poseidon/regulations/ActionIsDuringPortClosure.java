@@ -60,7 +60,7 @@ import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
  * Each port/gear pair's date ranges are prepared once, when the predicate is
  * built.
  */
-public class PortClosurePredicate
+public class ActionIsDuringPortClosure
   implements Reporter<Object, ExtendedFishingAction, Boolean>
 {
 
@@ -84,7 +84,7 @@ public class PortClosurePredicate
    * @param gearCode     reads the gear code from the attributes an action
    *                     recorded
    */
-  public PortClosurePredicate(
+  public ActionIsDuringPortClosure(
     @NonNull final ImmutableMap<
       String,
       ImmutableMap<
@@ -151,7 +151,7 @@ public class PortClosurePredicate
           .values()
           .stream()
           .flatMap(ImmutableSet::stream)
-          .map(PortClosurePredicate::betweenDates)
+          .map(ActionIsDuringPortClosure::betweenDates)
           .collect(toImmutableList()),
         Iterables.getLast(seasons.values(), ImmutableSet.of())
       );

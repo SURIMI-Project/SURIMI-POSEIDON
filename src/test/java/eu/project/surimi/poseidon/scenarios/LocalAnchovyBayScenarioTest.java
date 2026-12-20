@@ -409,8 +409,8 @@ class LocalAnchovyBayScenarioTest {
           ?,
           ?,
           ?
-        >) explorer.getCellEligibilityCriteria();
-        assertThat(exploiter.getOptionEligibilityCriteria()).isSameAs(
+        >) explorer.getCellEligibilityCriterion();
+        assertThat(exploiter.getOptionEligibilityCriterion()).isSameAs(
           cellEligibility
         );
         final var cellIsFishable = (AllOfFactory<?, ?, ?>) cellEligibility
@@ -1307,7 +1307,7 @@ class LocalAnchovyBayScenarioTest {
       );
     final var eligibilityFactory = (AllOfFactory<?, ?, ?>) exploiterOf(
       departurePicker()
-    ).getOptionEligibilityCriteria();
+    ).getOptionEligibilityCriterion();
     final var fishabilityFactory = eligibilityFactory
       .getPredicates()
       .getFirst();

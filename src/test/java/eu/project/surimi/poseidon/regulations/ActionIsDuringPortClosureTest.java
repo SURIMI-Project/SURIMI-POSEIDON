@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttribute;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
-class PortClosurePredicateTest {
+class ActionIsDuringPortClosureTest {
 
   private static final String PORT_CODE = "ESBCN";
 
@@ -161,10 +161,10 @@ class PortClosurePredicateTest {
   }
 
   /** Puts each window in the season labelled by its end date's year. */
-  private static PortClosurePredicate predicate(
+  private static ActionIsDuringPortClosure predicate(
     final PortClosureWindow... windows
   ) {
-    return new PortClosurePredicate(
+    return new ActionIsDuringPortClosure(
       ImmutableMap.of(
         PORT_CODE,
         ImmutableMap.of(

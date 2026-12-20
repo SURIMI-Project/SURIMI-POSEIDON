@@ -69,7 +69,7 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
-import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingCellLegalityChecker;
+import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
@@ -482,7 +482,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       earliestArrivalAtCell,
       fishingHoursDelayForCell
     );
-    final var fishingAtCellIsPermitted = fishingCellLegalityChecker(
+    final var fishingAtCellIsPermitted = fishingAtCellIsPermitted(
       gear,
       totalAllowableCatchQuotas,
       expectedStartOfFishingAtCell

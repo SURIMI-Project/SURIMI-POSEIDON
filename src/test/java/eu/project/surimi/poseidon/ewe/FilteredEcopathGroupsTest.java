@@ -63,18 +63,22 @@ class FilteredEcopathGroupsTest {
 
   // Cod is landed and Shrimp only discarded; Whales has a row with no catch,
   // and Detritus no row at all
-  private static final CaughtInEcopathFactory<Scope> CAUGHT = caughtInEcopath(
-    ecopathCatchesFromTable(
-      tableFromCsvString(
-        "GroupID,FleetID,Landing,Discards\n2,1,0.5,0\n3,1,0,0.1\n4,1,0,0\n"
+  private static final CaughtInEcopathFactory<Scope> GROUP_IS_CAUGHT_IN_ECOPATH =
+    caughtInEcopath(
+      ecopathCatchesFromTable(
+        tableFromCsvString(
+          "GroupID,FleetID,Landing,Discards\n2,1,0.5,0\n3,1,0,0.1\n4,1,0,0\n"
+        )
       )
-    )
-  );
+    );
 
   @Test
   void keepsTheGroupsCaughtInEcopathInTheirOrder() {
     assertThat(
-      resolve(filteredEcopathGroups(GROUPS, CAUGHT), simulationScope).get()
+      resolve(
+        filteredEcopathGroups(GROUPS, GROUP_IS_CAUGHT_IN_ECOPATH),
+        simulationScope
+      ).get()
     )
       .extracting(EcopathGroup::getName)
       .containsExactly("Shrimp", "Cod");
@@ -83,7 +87,10 @@ class FilteredEcopathGroupsTest {
   @Test
   void takesAnyPredicate() {
     assertThat(
-      resolve(filteredEcopathGroups(GROUPS, not(CAUGHT)), simulationScope).get()
+      resolve(
+        filteredEcopathGroups(GROUPS, not(GROUP_IS_CAUGHT_IN_ECOPATH)),
+        simulationScope
+      ).get()
     )
       .extracting(EcopathGroup::getName)
       .containsExactly("Detritus", "Whales");
@@ -126,7 +133,7 @@ class FilteredEcopathGroupsTest {
         filteredEcopathGroups(
           GROUPS,
           anyOf(
-            CAUGHT,
+            GROUP_IS_CAUGHT_IN_ECOPATH,
             condition(ecopathGroupProperty("name"), in(listOf("Whales")))
           )
         ),
@@ -143,7 +150,10 @@ class FilteredEcopathGroupsTest {
       tableFromCsvString("GroupID,GroupName\n1,Detritus\n")
     );
     assertThatThrownBy(() ->
-      resolve(filteredEcopathGroups(groups, CAUGHT), simulationScope).get()
+      resolve(
+        filteredEcopathGroups(groups, GROUP_IS_CAUGHT_IN_ECOPATH),
+        simulationScope
+      ).get()
     )
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("None of the groups");

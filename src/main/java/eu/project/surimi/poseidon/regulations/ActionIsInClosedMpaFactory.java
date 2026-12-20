@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGridWrapper;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * Factory for {@link MpaClosurePredicate}, combining MPA grids, closed months,
+ * Factory for {@link ActionIsInClosedMpa}, combining MPA grids, closed months,
  * and fleet restrictions, with the gear and country codes read from the
  * attributes an action recorded.
  */
@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MpaClosurePredicateFactory<S extends Scope>
+public class ActionIsInClosedMpaFactory<S extends Scope>
   extends DerivedLevelFactory<
     S,
     Reporter<Object, ExtendedFishingAction, Boolean>
@@ -90,7 +90,7 @@ public class MpaClosurePredicateFactory<S extends Scope>
   protected Reporter<Object, ExtendedFishingAction, Boolean> newInstance(
     final S scope
   ) {
-    return new MpaClosurePredicate(
+    return new ActionIsInClosedMpa(
       resolve(modelGrid, scope).get(),
       resolve(mpaGrids, scope).get(),
       resolve(mpaClosedMonths, scope).get(),

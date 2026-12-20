@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.DoubleGridWrapper;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
-class MpaClosurePredicateTest {
+class ActionIsInClosedMpaTest {
 
   private static final Coordinate COORDINATE = new Coordinate(1.0, 2.0);
   private static final Cell CELL = new Cell(3, 4);
@@ -133,7 +133,7 @@ class MpaClosurePredicateTest {
     ).isTrue();
   }
 
-  private static MpaClosurePredicate predicate(
+  private static ActionIsInClosedMpa predicate(
     final ImmutableMap<String, DoubleGridWrapper> mpaGrids,
     final ImmutableMap<String, ImmutableSet<Month>> mpaClosedMonths,
     final ImmutableMap<String, ImmutableSet<GearCountry>> mpaFleetRestrictions
@@ -141,7 +141,7 @@ class MpaClosurePredicateTest {
     final ModelGrid modelGrid = mock(ModelGrid.class);
     when(modelGrid.toCell(COORDINATE)).thenReturn(CELL);
     when(modelGrid.getAllCells()).thenAnswer(invocation -> Stream.of(CELL));
-    return new MpaClosurePredicate(
+    return new ActionIsInClosedMpa(
       modelGrid,
       mpaGrids,
       mpaClosedMonths,

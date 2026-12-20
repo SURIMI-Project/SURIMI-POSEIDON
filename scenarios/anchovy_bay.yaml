@@ -365,7 +365,7 @@ components:
                   key: *id010
                   map: *id020
                 exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                  optionEligibilityCriteria: &id040 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                  optionEligibilityCriterion: &id040 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                     predicates:
                     - &id053 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                       predicates:
@@ -651,7 +651,7 @@ components:
                         - &id037 !!uk.ac.ox.poseidon.fishing.travel.TravelTimeHomeFromCellFactory
                           engine: *id032
                           pathLengthCalculator: *id033
-                    - &id056 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingCellLegalityCheckerFactory
+                    - &id056 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory
                       expectedStartOfFishingAtCell: !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
                         amountToAdd: *id034
                         referenceDateTime: *id035
@@ -738,7 +738,7 @@ components:
                   rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                     }
                 explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                  cellEligibilityCriteria: *id040
+                  cellEligibilityCriterion: *id040
                   maximumWidening: null
                   pathFinder: *id041
                   rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
@@ -746,7 +746,7 @@ components:
                   searchCentreSupplier: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
                     pickers:
                     - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                      optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                      optionEligibilityCriterion: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                         object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                           value: true
                         }
@@ -874,7 +874,7 @@ components:
                 destinationSupplier: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
                   epsilon: *id052
                   exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                    optionEligibilityCriteria: &id059 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                    optionEligibilityCriterion: &id059 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                       predicates:
                       - *id053
                       - !!uk.ac.ox.poseidon.core.predicates.logical.NotFactory
@@ -908,7 +908,7 @@ components:
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                   explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                    cellEligibilityCriteria: *id059
+                    cellEligibilityCriterion: *id059
                     maximumWidening: null
                     pathFinder: *id041
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {

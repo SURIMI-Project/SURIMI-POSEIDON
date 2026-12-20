@@ -42,15 +42,15 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link PortClosurePredicate},
- * built via {@link Factories#portClosurePredicate(Factory, ReporterFactory)}.
+ * A {@link DerivedLevelFactory} counterpart of {@link ActionIsDuringPortClosure},
+ * built via {@link Factories#actionIsDuringPortClosure(Factory, ReporterFactory)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PortClosurePredicateFactory<S extends Scope>
+public class ActionIsDuringPortClosureFactory<S extends Scope>
   extends DerivedLevelFactory<
     S,
     Reporter<Object, ExtendedFishingAction, Boolean>
@@ -79,7 +79,7 @@ public class PortClosurePredicateFactory<S extends Scope>
   protected Reporter<Object, ExtendedFishingAction, Boolean> newInstance(
     final S scope
   ) {
-    return new PortClosurePredicate(
+    return new ActionIsDuringPortClosure(
       resolve(portClosures, scope).get(),
       resolve(gearCode, scope).get()
     );
