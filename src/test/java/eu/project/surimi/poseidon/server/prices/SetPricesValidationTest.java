@@ -23,6 +23,7 @@
 package eu.project.surimi.poseidon.server.prices;
 
 import static eu.project.surimi.poseidon.server.prices.UpdateSpeciesPricesRequestHandler.getMarketsById;
+import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static tech.units.indriya.unit.Units.KILOGRAM;
@@ -34,6 +35,11 @@ import eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario;
 import eu.project.surimi.poseidon.server.ServiceTest;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +51,7 @@ import uk.ac.ox.poseidon.fishing.market.Price;
 class SetPricesValidationTest extends ServiceTest {
 
   private static final String MARKET_CODE = "M1";
+  private static final String OTHER_MARKET_CODE = "M2";
   private static final String GEAR_CODE = "G1";
   private static final String SPECIES_CODE = "A";
   // No price in the scenario, generic or staged.
@@ -102,6 +109,144 @@ class SetPricesValidationTest extends ServiceTest {
       assertThat(error.getStatus().getCode()).isEqualTo(
         Status.Code.INVALID_ARGUMENT
       )
+    );
+  }
+
+  @Test
+  void requestWithAWrongCurrencyLeavesEarlierPricesUnapplied() {
+    final BiomassMarket market = market(MARKET_CODE);
+    final Map<Species, Price> pricesBefore = Map.copyOf(
+      market.getPrices().get(new CatchCategory(GEAR_CODE))
+    );
+    final Optional<LocalDateTime> changeBefore =
+      market.getLastPriceChangeDateTime();
+
+    assertInvalidArgument(
+      speciesPrice(MARKET_CODE, SPECIES_CODE, null, 5.0, "GBP"),
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, null, 3.0, "EUR")
+    );
+
+    assertThat(market.getPrices().get(new CatchCategory(GEAR_CODE))).isEqualTo(
+      pricesBefore
+    );
+    assertThat(market.getLastPriceChangeDateTime()).isEqualTo(changeBefore);
+  }
+
+  @Test
+  void requestWithAWrongCurrencyAtAnotherMarketLeavesTheFirstMarketUnchanged() {
+    final BiomassMarket market = market(MARKET_CODE);
+    final Map<Species, Price> pricesBefore = Map.copyOf(
+      market.getPrices().get(new CatchCategory(GEAR_CODE))
+    );
+
+    assertInvalidArgument(
+      speciesPrice(MARKET_CODE, SPECIES_CODE, null, 5.0, "GBP"),
+      speciesPrice(OTHER_MARKET_CODE, SPECIES_CODE, null, 5.0, "EUR")
+    );
+
+    assertThat(market.getPrices().get(new CatchCategory(GEAR_CODE))).isEqualTo(
+      pricesBefore
+    );
+  }
+
+  @Test
+  void stagedThenGenericPriceInOneRequestRejectedAndNeitherApplied() {
+    assertInvalidArgument(
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, "juvenile", 1.0, "GBP"),
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, null, 2.0, "GBP")
+    );
+
+    assertThat(pricedSpeciesCodes(market(MARKET_CODE))).doesNotContain(
+      UNPRICED_SPECIES_CODE
+    );
+  }
+
+  @Test
+  void genericThenStagedPriceInOneRequestRejectedAndNeitherApplied() {
+    assertInvalidArgument(
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, null, 2.0, "GBP"),
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, "juvenile", 1.0, "GBP")
+    );
+
+    assertThat(pricedSpeciesCodes(market(MARKET_CODE))).doesNotContain(
+      UNPRICED_SPECIES_CODE
+    );
+  }
+
+  @Test
+  void twoPricesForOneMarketCategoryAndSpeciesRejectedAndNeitherApplied() {
+    assertInvalidArgument(
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, null, 1.0, "GBP"),
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, null, 2.0, "GBP")
+    );
+
+    assertThat(pricedSpeciesCodes(market(MARKET_CODE))).doesNotContain(
+      UNPRICED_SPECIES_CODE
+    );
+  }
+
+  @Test
+  void pricesForUnknownMarketsAreIgnored() {
+    updatePrices(
+      speciesPrice("NO_SUCH_MARKET", UNPRICED_SPECIES_CODE, null, 1.0, "EUR"),
+      speciesPrice(MARKET_CODE, UNPRICED_SPECIES_CODE, null, 2.0, "GBP")
+    );
+
+    assertThat(pricedSpeciesCodes(market(MARKET_CODE))).contains(
+      UNPRICED_SPECIES_CODE
+    );
+  }
+
+  private BiomassMarket market(final String marketCode) {
+    return getMarketsById(simulationManager.getSimulation(simulationId)).get(
+      marketCode
+    );
+  }
+
+  private static Set<String> pricedSpeciesCodes(final BiomassMarket market) {
+    return market
+      .getPrices()
+      .values()
+      .stream()
+      .flatMap(prices -> prices.keySet().stream())
+      .map(Species::getCode)
+      .collect(toSet());
+  }
+
+  private void assertInvalidArgument(final SpeciesPrice... prices) {
+    assertThatThrownBy(() -> updatePrices(prices)).isInstanceOfSatisfying(
+      StatusRuntimeException.class,
+      error ->
+        assertThat(error.getStatus().getCode()).isEqualTo(
+          Status.Code.INVALID_ARGUMENT
+        )
+    );
+  }
+
+  private SpeciesPrice speciesPrice(
+    final String marketCode,
+    final String speciesCode,
+    final String lifeStage,
+    final double price,
+    final String currencyCode
+  ) {
+    return SpeciesPrice.newBuilder()
+      .setMarketCode(marketCode)
+      .setCurrencyCode(currencyCode)
+      .setCategoryCode(GEAR_CODE)
+      .setSpecies(toProtoSpecies(speciesCode, lifeStage))
+      .setPrice(price)
+      .build();
+  }
+
+  private void updatePrices(final SpeciesPrice... prices) {
+    speciesPriceConsumerStub.updateSpeciesPrices(
+      UpdateSpeciesPricesRequest.newBuilder()
+        .setSimulationId(simulationId)
+        .setSpeciesPriceSummary(
+          SpeciesPriceSummary.newBuilder().addAllSpeciesPrices(List.of(prices))
+        )
+        .build()
     );
   }
 
