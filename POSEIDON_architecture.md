@@ -307,8 +307,11 @@ The `TrailerInterceptor` adds a `protocol-version` metadata entry to all
 responses. The controller can detect incompatibilities without an explicit
 handshake call.
 
-**Outputs restricted to the contract**  
-POSEIDON scenarios may model more species and fleets than the ensemble exchanges
+**The contract permits exchange, it does not dictate the model**  
+Listing an item in the contract permits the models to exchange information about
+it, so POSEIDON expects to receive information about any contract item. It does
+not require POSEIDON to model the item: a scenario may lack items the contract
+lists, and may model more species and fleets than the ensemble exchanges
 information about. Rather than requiring scenario and contract to match exactly,
 outputs are filtered to the contract and vessels are reported under the contract
 fleet segment covering them, so a scenario can be reused under different

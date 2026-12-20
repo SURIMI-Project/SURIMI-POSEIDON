@@ -12,10 +12,13 @@
   `SimulationManager.SimulationProperties`.
 - `InitialiseSimulation` delivers the **contract**: the species, markets,
   currencies, price categories, fleet segments, and units the models in the
-  ensemble exchange information about. `SimulationProperties` holds what
-  POSEIDON keeps of it. Invariants every handler upholds:
-  - Outputs only mention contract items. POSEIDON may model more; anything else
-    is skipped.
+  ensemble may exchange information about. Listing an item permits that
+  exchange, so expect information about any contract item, including one the
+  scenario lacks. The contract neither requires POSEIDON to model an item nor
+  bars it from modelling more. `SimulationProperties` holds what POSEIDON keeps
+  of it. Invariants every handler upholds:
+  - Outputs only mention contract items; anything else POSEIDON models is
+    skipped.
   - Fleet segments: only those with `model` equal to `Server.MODEL_NAME` count;
     there must be at least one and no two may overlap. Blank segment fields are
     wildcards (`FleetSegment.covers` / `overlaps`). Each vessel is reported
