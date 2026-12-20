@@ -22,14 +22,24 @@
 
 package eu.project.surimi.poseidon.scenarios;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import build.buf.gen.surimi.v1.Currency;
 import build.buf.gen.surimi.v1.FinaliseSimulationRequest;
+import build.buf.gen.surimi.v1.Items;
+import build.buf.gen.surimi.v1.Market;
 import eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario;
+import eu.project.surimi.poseidon.server.MarketLookup;
 import eu.project.surimi.poseidon.server.ServiceTest;
 import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -47,6 +57,56 @@ class NorthwesternMedScenarioTest extends ServiceTest {
         .getSimulation(simulationId)
         .getComponent(FleetSegmentMapper.class)
     ).doesNotThrowAnyException();
+  }
+
+  @Test
+  void acceptsContractListingEveryMarketWithTheScenarioCurrency() {
+    assertThatCode(() ->
+      initialiseSimulation(
+        UUID.randomUUID().toString(),
+        NorthwesternMedScenario.class.getSimpleName(),
+        contractListingScenarioMarkets("EUR")
+      )
+    ).doesNotThrowAnyException();
+  }
+
+  @Test
+  void rejectsContractListingScenarioMarketsButNotTheirCurrency() {
+    assertThatThrownBy(() ->
+      initialiseSimulation(
+        UUID.randomUUID().toString(),
+        NorthwesternMedScenario.class.getSimpleName(),
+        contractListingScenarioMarkets("USD")
+      )
+    ).isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
+      assertThat(error.getStatus().getCode()).isEqualTo(
+        Status.Code.FAILED_PRECONDITION
+      );
+      assertThat(error.getStatus().getDescription())
+        .contains("EUR")
+        .contains("USD");
+    });
+  }
+
+  /**
+   * @return the default contract, with every market the NW Med scenario builds
+   *         and {@code currencyCode} as its only currency.
+   */
+  private Items contractListingScenarioMarkets(final String currencyCode) {
+    final Set<String> marketCodes = MarketLookup.biomassMarketsByCode(
+      simulationManager.getSimulation(initialiseSimulation())
+    ).keySet();
+    return contractItems()
+      .clearMarkets()
+      .addAllMarkets(
+        marketCodes
+          .stream()
+          .map(code -> Market.newBuilder().setMarketCode(code).build())
+          .toList()
+      )
+      .clearCurrencies()
+      .addCurrencies(Currency.newBuilder().setCurrencyCode(currencyCode))
+      .build();
   }
 
   @SuppressWarnings("ResultOfMethodCallIgnored")
