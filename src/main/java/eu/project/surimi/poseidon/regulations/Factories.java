@@ -164,8 +164,8 @@ public final class Factories {
    * @param portClosures each home port's closure windows, by gear and season
    * @param gearCode     the gear code, read from the attributes an action
    *                     recorded
-   * @return a {@link ActionIsDuringPortClosureFactory} turning port closure windows
-   *         into a fishing-action predicate.
+   * @return a {@link ActionIsDuringPortClosureFactory} turning port closure
+   *         windows into a fishing-action predicate.
    */
   public static <S extends Scope> ActionIsDuringPortClosureFactory<S> actionIsDuringPortClosure(
     final Factory<

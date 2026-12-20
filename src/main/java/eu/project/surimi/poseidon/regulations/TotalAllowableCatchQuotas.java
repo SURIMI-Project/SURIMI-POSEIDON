@@ -154,6 +154,11 @@ public class TotalAllowableCatchQuotas
    */
   private final Map<QuotaKey, Instant> closureInstants = new LinkedHashMap<>();
 
+  /**
+   * The instant of the last catch registration, or {@code null} before the
+   * first. Catches must be registered in time order, so a registration at an
+   * earlier instant is rejected.
+   */
   private @Nullable Instant lastCatchRegistrationInstant;
 
   /**
