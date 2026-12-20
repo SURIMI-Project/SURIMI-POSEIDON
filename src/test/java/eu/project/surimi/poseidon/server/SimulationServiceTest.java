@@ -154,6 +154,70 @@ class SimulationServiceTest extends ServiceTest {
   }
 
   @Test
+  void rejectsContractWhoseCurrenciesOmitAMarketCurrency() {
+    assertThatThrownBy(() ->
+      initialiseSimulation(
+        UUID.randomUUID().toString(),
+        MinimalScenario.class.getSimpleName(),
+        contractItems()
+          .clearCurrencies()
+          .addCurrencies(Currency.newBuilder().setCurrencyCode("USD"))
+          .build()
+      )
+    ).isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
+      assertThat(error.getStatus().getCode()).isEqualTo(
+        Status.Code.FAILED_PRECONDITION
+      );
+      assertThat(error.getStatus().getDescription())
+        .contains("GBP")
+        .contains("USD")
+        .containsAnyOf("'M1'", "'M2'");
+    });
+  }
+
+  @Test
+  void rejectsContractWithoutCurrencies() {
+    assertThatThrownBy(() ->
+      initialiseSimulation(
+        UUID.randomUUID().toString(),
+        MinimalScenario.class.getSimpleName(),
+        contractItems().clearCurrencies().build()
+      )
+    ).isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
+      assertThat(error.getStatus().getCode()).isEqualTo(
+        Status.Code.FAILED_PRECONDITION
+      );
+      assertThat(error.getStatus().getDescription()).contains(
+        "lists no currencies"
+      );
+    });
+  }
+
+  @Test
+  void acceptsContractListingMarketCurrencyAmongOthers() {
+    assertThatCode(() ->
+      initialiseSimulation(
+        UUID.randomUUID().toString(),
+        MinimalScenario.class.getSimpleName(),
+        contractItems()
+          .addCurrencies(Currency.newBuilder().setCurrencyCode("USD"))
+          .build()
+      )
+    ).doesNotThrowAnyException();
+  }
+
+  @Test
+  void ignoresCurrenciesOfMarketsOutsideTheContract() {
+    assertThatCode(() ->
+      initialiseSimulation(
+        UUID.randomUUID().toString(),
+        MinimalScenario.class.getSimpleName(),
+        contractItems().clearCurrencies().clearMarkets().build()
+      )
+    ).doesNotThrowAnyException();
+  }
+
+  @Test
   void rejectsContractWithoutPoseidonFleetSegments() {
     assertThatThrownBy(() ->
       initialiseSimulation(

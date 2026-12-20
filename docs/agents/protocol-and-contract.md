@@ -10,10 +10,10 @@
   `FisheryService`. Handlers that need a live simulation extend
   `WithSimulationRequestHandler` and receive its
   `SimulationManager.SimulationProperties`.
-- `InitialiseSimulation` delivers the **contract**: the species, markets, price
-  categories, fleet segments, and units the models in the ensemble exchange
-  information about. `SimulationProperties` holds what POSEIDON keeps of it.
-  Invariants every handler upholds:
+- `InitialiseSimulation` delivers the **contract**: the species, markets,
+  currencies, price categories, fleet segments, and units the models in the
+  ensemble exchange information about. `SimulationProperties` holds what
+  POSEIDON keeps of it. Invariants every handler upholds:
   - Outputs only mention contract items. POSEIDON may model more; anything else
     is skipped.
   - Fleet segments: only those with `model` equal to `Server.MODEL_NAME` count;
@@ -23,6 +23,10 @@
     (`SimulationProperties.findContractFleetSegment`, with the vessel's segment
     from the scenario's `FleetSegmentMapper` component); uncovered vessels are
     skipped.
+  - Currencies: every scenario market the contract lists trades in one of the
+    contract's currencies, or `InitialiseSimulation` fails with
+    `FAILED_PRECONDITION`. Markets outside the contract go unchecked.
+    `MarketLookup` lists the scenario's markets.
   - Masses cross the wire in the contract's mass unit. Convert with
     `SimulationProperties.convertKgToStandardMassUnit` /
     `convertMassInStandardUnitToKg`; parse unit strings with POSEIDON's

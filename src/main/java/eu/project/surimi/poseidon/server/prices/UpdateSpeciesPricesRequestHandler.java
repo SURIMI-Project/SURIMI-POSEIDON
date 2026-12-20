@@ -22,13 +22,12 @@
 
 package eu.project.surimi.poseidon.server.prices;
 
+import static eu.project.surimi.poseidon.server.MarketLookup.biomassMarketsByCode;
 import static eu.project.surimi.poseidon.server.mappers.SpeciesMapper.toPoseidonSpecies;
 import static io.grpc.Status.FAILED_PRECONDITION;
 import static io.grpc.Status.INVALID_ARGUMENT;
 import static java.lang.System.Logger.Level.DEBUG;
 import static java.lang.System.Logger.Level.INFO;
-import static java.util.function.UnaryOperator.identity;
-import static java.util.stream.Collectors.toMap;
 
 import build.buf.gen.surimi.v1.SpeciesPrice;
 import build.buf.gen.surimi.v1.UpdateSpeciesPricesRequest;
@@ -56,7 +55,6 @@ import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.market.MarketPrice;
 import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.PriceEntry;
-import uk.ac.ox.poseidon.geography.grids.ObjectGrid;
 
 /**
  * Handles {@code UpdateSpeciesPrices}: sets each requested species price on the
@@ -252,33 +250,21 @@ public class UpdateSpeciesPricesRequestHandler
   }
 
   /**
-   * @return the simulation's {@link MarketGrid} components, or throws {@code
-   * FAILED_PRECONDITION} if none are configured.
-   */
-  static Set<MarketGrid> getMarketGrids(final Simulation simulation) {
-    final Set<MarketGrid> marketGrids = simulation.getComponents(
-      MarketGrid.class
-    );
-    if (marketGrids.isEmpty()) {
-      throw FAILED_PRECONDITION.withDescription(
-        "No market grids defined in simulation."
-      ).asRuntimeException();
-    }
-    return marketGrids;
-  }
-
-  /**
    * @return every {@link BiomassMarket} across all of the simulation's
-   *         {@link MarketGrid}s, keyed by market code.
+   *         {@link MarketGrid}s, keyed by market code, or throws {@code
+   *         FAILED_PRECONDITION} if there are none.
    */
   static Map<String, BiomassMarket> getMarketsById(
     final Simulation simulation
   ) {
-    return getMarketGrids(simulation)
-      .stream()
-      .flatMap(ObjectGrid::stream)
-      .filter(BiomassMarket.class::isInstance)
-      .map(BiomassMarket.class::cast)
-      .collect(toMap(BiomassMarket::getCode, identity()));
+    final Map<String, BiomassMarket> marketsById = biomassMarketsByCode(
+      simulation
+    );
+    if (marketsById.isEmpty()) {
+      throw FAILED_PRECONDITION.withDescription(
+        "No biomass markets defined in simulation."
+      ).asRuntimeException();
+    }
+    return marketsById;
   }
 }

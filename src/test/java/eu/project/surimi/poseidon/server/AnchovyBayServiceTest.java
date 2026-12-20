@@ -179,6 +179,7 @@ class AnchovyBayServiceTest extends ServiceTest {
     final Table fleetCharacteristics
   ) {
     return Items.newBuilder()
+      .addCurrencies(Currency.newBuilder().setCurrencyCode("EUR"))
       .addAllMarkets(
         table("ports.csv")
           .stringColumn("port_code")

@@ -88,9 +88,9 @@ other service.
 ### Simulation contract
 
 `InitialiseSimulation` carries the simulation contract: the species, markets,
-price categories, fleet segments, and units that the models in the ensemble
-exchange information about. POSEIDON may model more than the contract lists, but
-its outputs only ever mention contract items:
+currencies, price categories, fleet segments, and units that the models in the
+ensemble exchange information about. POSEIDON may model more than the contract
+lists, but its outputs only ever mention contract items:
 
 - `GetCatchDisposition` and `GetSales` skip species not in the contract;
   `GetSales` also skips markets and price categories not in the contract.
@@ -99,6 +99,9 @@ its outputs only ever mention contract items:
   fields match any value), otherwise `InitialiseSimulation` fails with
   `INVALID_ARGUMENT`. Each vessel's catches and sales are reported under the
   contract segment covering it; vessels no segment covers are not reported.
+- Currencies: each scenario market the contract lists must trade in one of the
+  contract's currencies, otherwise `InitialiseSimulation` fails with
+  `FAILED_PRECONDITION`. Markets outside the contract are not checked.
 - Masses (biomass, quotas, catches, sales) are exchanged in the contract's mass
   unit and converted to and from kilograms internally.
 
@@ -616,24 +619,24 @@ LFS so they do not bloat its history.
 Tests are written with **JUnit 5**, **jqwik** (property-based), **AssertJ**, and
 **Mockito** and run via `./gradlew test`.
 
-| Test class                                                                                                                                                     | What is tested                                                                                                                       |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `SimulationServiceTest`                                                                                                                                        | Lifecycle (initialise → step → finalise) using the `MinimalScenario`, including contract validation (fleet segments, scenario names) |
-| `SimulationPropertiesTest`                                                                                                                                     | Mass conversion between kilograms and the contract's mass unit                                                                       |
-| `NorthwesternMedScenarioTest`                                                                                                                                  | The production `NorthwesternMedScenario` runs for a year, in parallel simulations                                                    |
-| `CatchProviderServiceTest`                                                                                                                                     | `GetCatchDisposition` results, restricted to contract species and fleet segments                                                     |
-| `SalesProviderServiceTest`                                                                                                                                     | `GetSales` results, restricted to contract fleet segments and in the contract's mass unit                                            |
-| `SetPricesTest` (`server/prices/`)                                                                                                                             | `UpdateSpeciesPrices` propagates prices into the market grid                                                                         |
-| `SetPricesValidationTest` (`server/prices/`)                                                                                                                   | `UpdateSpeciesPrices` proto constraint violations are rejected with `INVALID_ARGUMENT`                                               |
-| `EcologyConsumerServiceTest` (`server/ecology/`)                                                                                                               | `UpdateBiomass` applies incoming biomass grids to a live simulation                                                                  |
-| `UpdateRegulationsTacQuotasTest`                                                                                                                               | TAC quota bookkeeping across multiple steps using `TacOnlyScenario`                                                                  |
-| `UpdateRegulationsValidationTest`                                                                                                                              | Proto constraint violations are rejected with `INVALID_ARGUMENT`                                                                     |
-| `GetFishingActivityTest`                                                                                                                                       | Fishing-activity ratio reporting against known TAC state                                                                             |
-| `TotalAllowableCatchQuotasTest`, `TotalAllowableCatchQuotasFactoryTest`                                                                                        | Quota accumulation and closure logic; factory wiring                                                                                 |
-| `ActionIsInClosedMpaTest`, `MpaClosedMonthsFromTableFactoryTest`, `MpaFleetRestrictionsFromTableFactoryTest`, `ActionIsDuringPortClosureTest` (`regulations/`) | MPA and port closure rules and the tables they are read from                                                                         |
-| `ProtocolVersionExtractorTest`                                                                                                                                 | Protocol version is non-null and non-empty                                                                                           |
-| `FleetSegmentTest`, `FleetSegmentMapperTest`, `FleetSegmentMapperFactoryTest`, `FactoriesTest` (`server/fleet/`)                                               | Fleet-segment model, its mapper, and the mapper factory                                                                              |
-| `SpeciesMapperTest`, `FleetSegmentProtoMapperTest` (`server/mappers/`)                                                                                         | Proto ↔ domain object mapping for species and fleet segments                                                                         |
+| Test class                                                                                                                                                     | What is tested                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SimulationServiceTest`                                                                                                                                        | Lifecycle (initialise → step → finalise) using the `MinimalScenario`, including contract validation (fleet segments, scenario names, market currencies) |
+| `SimulationPropertiesTest`                                                                                                                                     | Mass conversion between kilograms and the contract's mass unit                                                                                          |
+| `NorthwesternMedScenarioTest`                                                                                                                                  | The production `NorthwesternMedScenario` runs for a year, in parallel simulations                                                                       |
+| `CatchProviderServiceTest`                                                                                                                                     | `GetCatchDisposition` results, restricted to contract species and fleet segments                                                                        |
+| `SalesProviderServiceTest`                                                                                                                                     | `GetSales` results, restricted to contract fleet segments and in the contract's mass unit                                                               |
+| `SetPricesTest` (`server/prices/`)                                                                                                                             | `UpdateSpeciesPrices` propagates prices into the market grid                                                                                            |
+| `SetPricesValidationTest` (`server/prices/`)                                                                                                                   | `UpdateSpeciesPrices` proto constraint violations are rejected with `INVALID_ARGUMENT`                                                                  |
+| `EcologyConsumerServiceTest` (`server/ecology/`)                                                                                                               | `UpdateBiomass` applies incoming biomass grids to a live simulation                                                                                     |
+| `UpdateRegulationsTacQuotasTest`                                                                                                                               | TAC quota bookkeeping across multiple steps using `TacOnlyScenario`                                                                                     |
+| `UpdateRegulationsValidationTest`                                                                                                                              | Proto constraint violations are rejected with `INVALID_ARGUMENT`                                                                                        |
+| `GetFishingActivityTest`                                                                                                                                       | Fishing-activity ratio reporting against known TAC state                                                                                                |
+| `TotalAllowableCatchQuotasTest`, `TotalAllowableCatchQuotasFactoryTest`                                                                                        | Quota accumulation and closure logic; factory wiring                                                                                                    |
+| `ActionIsInClosedMpaTest`, `MpaClosedMonthsFromTableFactoryTest`, `MpaFleetRestrictionsFromTableFactoryTest`, `ActionIsDuringPortClosureTest` (`regulations/`) | MPA and port closure rules and the tables they are read from                                                                                            |
+| `ProtocolVersionExtractorTest`                                                                                                                                 | Protocol version is non-null and non-empty                                                                                                              |
+| `FleetSegmentTest`, `FleetSegmentMapperTest`, `FleetSegmentMapperFactoryTest`, `FactoriesTest` (`server/fleet/`)                                               | Fleet-segment model, its mapper, and the mapper factory                                                                                                 |
+| `SpeciesMapperTest`, `FleetSegmentProtoMapperTest` (`server/mappers/`)                                                                                         | Proto ↔ domain object mapping for species and fleet segments                                                                                            |
 
 This table is a snapshot, not generated from the test tree — check
 `src/test/java/eu/project/surimi/poseidon/` directly if it matters which tests
@@ -661,8 +664,8 @@ file:
    `simulation` contract with: `time_step` (`"P1M"`), `start_date_time`, a
    `mass` unit under `standards.measurements` (e.g. `"kg"`),
    `geography.raster_cell_origin` set to centroid, and `items` listing the
-   species, markets, price categories, and at least one fleet segment with
-   `model: "POSEIDON"`.
+   species, markets, their currency (`"EUR"`), price categories, and at least
+   one fleet segment with `model: "POSEIDON"`.
 5. Use `UpdateBiomass`, `UpdateRegulations`, and `UpdateSpeciesPrices` to prime
    the state, then `SimulateStep` to advance, and query with
    `GetCatchDisposition` / `GetSales` / `GetFishingActivity`.

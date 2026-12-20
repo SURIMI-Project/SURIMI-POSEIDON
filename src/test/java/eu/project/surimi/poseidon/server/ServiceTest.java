@@ -165,6 +165,7 @@ public abstract class ServiceTest {
    */
   protected static Items.Builder contractItems() {
     return Items.newBuilder()
+      .addCurrencies(Currency.newBuilder().setCurrencyCode("GBP"))
       .addAllMarkets(
         MinimalScenario.MARKET_CODES.stream()
           .map(marketCode ->

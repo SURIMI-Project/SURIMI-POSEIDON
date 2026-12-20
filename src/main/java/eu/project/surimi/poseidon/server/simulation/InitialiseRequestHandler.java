@@ -24,10 +24,12 @@ package eu.project.surimi.poseidon.server.simulation;
 
 import static build.buf.gen.surimi.v1.RasterCellOrigin.RASTER_CELL_ORIGIN_CENTROID;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
+import static eu.project.surimi.poseidon.server.MarketLookup.biomassMarketsByCode;
 import static eu.project.surimi.poseidon.server.Server.toLocalDateTime;
 import static io.grpc.Status.*;
 import static java.lang.System.Logger.Level.INFO;
 
+import build.buf.gen.surimi.v1.Currency;
 import build.buf.gen.surimi.v1.InitialiseSimulationRequest;
 import build.buf.gen.surimi.v1.InitialiseSimulationResponse;
 import build.buf.gen.surimi.v1.Market;
@@ -67,9 +69,10 @@ import uk.ac.ox.poseidon.io.ScenarioLoader;
  * {@link SimulationManager}. Rejects a request whose simulation ID is already
  * registered, whose scenario name doesn't match {@link #SCENARIO_NAME_PATTERN},
  * whose raster cell origin isn't centroid-based (the only origin this service
- * currently supports), or whose contract lists no fleet segments simulated by
- * POSEIDON, or two that overlap. Fleet segments belonging to other models are
- * ignored.
+ * currently supports), whose contract lists no fleet segments simulated by
+ * POSEIDON or two that overlap, or whose contract lists a scenario market
+ * without listing that market's currency. Fleet segments belonging to other
+ * models are ignored.
  */
 @RequiredArgsConstructor
 public class InitialiseRequestHandler
@@ -168,6 +171,7 @@ public class InitialiseRequestHandler
         )
       )
       .startNewSimulation(System.currentTimeMillis(), simulationId);
+    validateMarketCurrencies(request, simulation, marketCodes);
     log(INFO, simulation, "Simulation started");
     logMemoryUsage(simulation);
     simulationManager.put(
@@ -231,6 +235,47 @@ public class InitialiseRequestHandler
         }
       }
     }
+  }
+
+  /**
+   * Requires the currency of every scenario market listed in the contract to be
+   * one of the contract's currencies, so that the model's outputs only mention
+   * currencies the contract lists.
+   */
+  private static void validateMarketCurrencies(
+    final InitialiseSimulationRequest request,
+    final Simulation simulation,
+    final ImmutableSet<String> contractMarketCodes
+  ) {
+    final ImmutableSet<String> contractCurrencyCodes = request
+      .getSimulation()
+      .getItems()
+      .getCurrenciesList()
+      .stream()
+      .map(Currency::getCurrencyCode)
+      .collect(toImmutableSet());
+    biomassMarketsByCode(simulation)
+      .values()
+      .stream()
+      .filter(market -> contractMarketCodes.contains(market.getCode()))
+      .filter(
+        market ->
+          !contractCurrencyCodes.contains(market.getCurrencyUnit().getCode())
+      )
+      .findFirst()
+      .ifPresent(market -> {
+        throw FAILED_PRECONDITION.withDescription(
+          "Market '%s' trades in %s, which the contract does not list. %s".formatted(
+            market.getCode(),
+            market.getCurrencyUnit().getCode(),
+            contractCurrencyCodes.isEmpty()
+              ? "The contract lists no currencies."
+              : "The contract lists: " +
+                  String.join(", ", contractCurrencyCodes) +
+                  "."
+          )
+        ).asRuntimeException();
+      });
   }
 
   private static Unit<Mass> getMassUnit(
