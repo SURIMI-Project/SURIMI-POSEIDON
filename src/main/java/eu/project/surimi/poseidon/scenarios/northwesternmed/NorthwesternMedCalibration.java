@@ -210,9 +210,9 @@ public class NorthwesternMedCalibration {
   /**
    * @return real-world landings targets, in the order of the rows of a CSV
    *         with columns {@code year}, {@code gear_code},
-   *         {@code species_code}, {@code life_stage}, {@code landings_kg}
+   *         {@code species_code}, {@code life_stage}, {@code landings_in_kg}
    */
-  private static Map<LandingsAccumulator.Key, Double> readTargetLandings(
+  static Map<LandingsAccumulator.Key, Double> readTargetLandings(
     final Path path
   ) {
     return Table.read()
@@ -229,7 +229,7 @@ public class NorthwesternMedCalibration {
                 row.getString("life_stage")
               )
             ),
-          row -> row.getDouble("landings_kg")
+          row -> row.getDouble("landings_in_kg")
         )
       );
   }

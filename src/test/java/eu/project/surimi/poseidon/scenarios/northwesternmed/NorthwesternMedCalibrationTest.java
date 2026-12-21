@@ -23,8 +23,12 @@
 package eu.project.surimi.poseidon.scenarios.northwesternmed;
 
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedCalibration.catchabilityParameterRanges;
+import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedCalibration.readTargetLandings;
+import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario.INPUT_PATH;
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
 
+import eu.project.surimi.poseidon.calibration.LandingsAccumulator;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -32,6 +36,22 @@ import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 
 class NorthwesternMedCalibrationTest {
+
+  @Test
+  void readsTargetLandingsInKilogramsFromScenarioInputs() {
+    final var targetLandingsInKg = readTargetLandings(
+      INPUT_PATH.resolve("target_landings.csv")
+    );
+
+    assertThat(targetLandingsInKg).containsEntry(
+      new LandingsAccumulator.Key(
+        2013,
+        "OTB",
+        multiStringKey("ANE", "juvenile")
+      ),
+      1294.1495659797888
+    );
+  }
 
   // An address that named no catchability would be written as a new entry,
   // which no gear reads: the calibration would vary nothing

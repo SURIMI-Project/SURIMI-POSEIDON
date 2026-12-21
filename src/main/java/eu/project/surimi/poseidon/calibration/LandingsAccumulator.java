@@ -128,19 +128,21 @@ public final class LandingsAccumulator
 
   /**
    * @return the accumulated landings as a table with columns {@code year},
-   *         {@code gear_code}, {@code species_code}, {@code landings_kg}.
+   *         {@code gear_code}, {@code species_code}, {@code landings_in_kg}.
    */
   public Table asTable() {
     final IntColumn year = ColumnType.INTEGER.create("year");
     final StringColumn gearCode = ColumnType.STRING.create("gear_code");
     final StringColumn speciesCode = ColumnType.STRING.create("species_code");
-    final DoubleColumn landingsKg = ColumnType.DOUBLE.create("landings_kg");
+    final DoubleColumn landingsInKg = ColumnType.DOUBLE.create(
+      "landings_in_kg"
+    );
     landings.forEach((key, value) -> {
       year.append(key.year);
       gearCode.append(key.gearCode);
       speciesCode.append(key.speciesKey);
-      landingsKg.append(value);
+      landingsInKg.append(value);
     });
-    return Table.create(year, gearCode, speciesCode, landingsKg);
+    return Table.create(year, gearCode, speciesCode, landingsInKg);
   }
 }
