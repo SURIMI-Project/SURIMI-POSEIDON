@@ -284,6 +284,9 @@ tasks.withType<Javadoc>().configureEach {
     }
 }
 
+// Javadoc errors otherwise surface only in CI
+tasks.named("check") { dependsOn(tasks.withType<Javadoc>()) }
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()

@@ -55,12 +55,16 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build with Gradle Wrapper and check the Javadoc
+      # Runs first so that a Javadoc error fails the job in minutes, not after the tests.
+      - name: Check the Javadoc
+        run: ./gradlew javadoc
+
+      - name: Build with Gradle Wrapper
         env:
           # For S3InputsIntegrationTest, which is skipped when they are absent (e.g. on forks)
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        run: ./gradlew build javadoc
+        run: ./gradlew build
 
       - name: Install GitVersion
         if: github.event_name == 'push'
