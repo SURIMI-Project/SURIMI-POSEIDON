@@ -120,7 +120,7 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripPlan;
 import uk.ac.ox.poseidon.fishing.trips.TripPlanner;
-import uk.ac.ox.poseidon.fishing.vessels.PortStayStartEvent;
+import uk.ac.ox.poseidon.fishing.vessels.DockingEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselSpecification;
@@ -492,7 +492,7 @@ class LocalAnchovyBayScenarioTest {
     simulation
       .getEventManager()
       .addListener(
-        new SimpleListener<>(PortStayStartEvent.class, event ->
+        new SimpleListener<>(DockingEvent.class, event ->
           portStayStarts.put(event.getVessel().getId(), event.getDateTime())
         )
       );
@@ -912,7 +912,7 @@ class LocalAnchovyBayScenarioTest {
     final List<FishingActionEvent> sets = new ArrayList<>();
     final var eventManager = simulation.getEventManager();
     eventManager.addListener(
-      new SimpleListener<>(PortStayStartEvent.class, event ->
+      new SimpleListener<>(DockingEvent.class, event ->
         portStayStarts.put(event.getVessel().getId(), event.getDateTime())
       )
     );
