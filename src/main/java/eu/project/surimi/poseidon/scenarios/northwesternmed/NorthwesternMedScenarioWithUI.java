@@ -59,8 +59,8 @@ import uk.ac.ox.poseidon.gui.portrayals.VesselFieldPortrayalFactory;
 public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
 
   private static final String GEAR_ADDRESS =
-    "vesselSpecification.behaviour.entries(PS).children[0].children[1]" +
-    ".mainTask.children[0].predicate.predicates[0].action.gear";
+    "vesselSpecification.behaviour.entries(PS).children[1].children[0]" +
+    ".predicate.predicates[0].action.gear";
 
   private static final int WIDTH = 1090;
   private static final int HEIGHT = 820;

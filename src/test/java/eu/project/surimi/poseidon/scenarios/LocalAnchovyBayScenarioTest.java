@@ -118,6 +118,7 @@ import uk.ac.ox.poseidon.fishing.travel.TravelTimeToCellFactory;
 import uk.ac.ox.poseidon.fishing.trips.BasicTripPlannerFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
+import uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory;
 import uk.ac.ox.poseidon.fishing.trips.TripPlan;
 import uk.ac.ox.poseidon.fishing.trips.TripPlanner;
 import uk.ac.ox.poseidon.fishing.vessels.DockingEvent;
@@ -433,6 +434,24 @@ class LocalAnchovyBayScenarioTest {
             .toList()
         );
       });
+  }
+
+  // Given different predicates, a vessel could plan a cell that the check
+  // after its wait in port then rejects, and lose a day at each attempt.
+  @Test
+  void thePlannedCellIsCheckedWithThePredicateItWasPickedWith() {
+    final ConditionFactory<?, ?, ?, ?> plannedCellCheck = factoryInventory
+      .factoriesOfClass(ConditionFactory.class)
+      .map(condition -> (ConditionFactory<?, ?, ?, ?>) condition)
+      .filter(
+        condition ->
+          condition.getSubject() instanceof PlannedInitialDestinationFactory
+      )
+      .collect(onlyElement());
+
+    assertThat(plannedCellCheck.getPredicate()).isSameAs(
+      exploiterOf(departurePicker()).getOptionEligibilityCriterion()
+    );
   }
 
   private static Tuple habitatAndGridLayer(final AllOfFactory<?, ?, ?> branch) {
@@ -1378,7 +1397,7 @@ class LocalAnchovyBayScenarioTest {
   }
 
   @Test
-  void aVesselWhoseSegmentClosesDuringItsWaitInPortPlansAgainAtOnceAndWaitsADay() {
+  void aVesselWhoseSegmentClosesDuringItsWaitInPortPlansAgainADayAfterItsPlannedDeparture() {
     final Scenario scenario = new LocalAnchovyBayScenario()
       .get()
       .withComponent("factoryInventory", factoryInventory);
@@ -1430,10 +1449,6 @@ class LocalAnchovyBayScenarioTest {
     assertQuotaClosure(registeredQuota);
     simulation
       .getTemporalSchedule()
-      .stepUntil(simulation, plannedDeparture.plusMinutes(1));
-    assertThat(planner.getPlan()).isEmpty();
-    simulation
-      .getTemporalSchedule()
       .stepUntil(simulation, plannedDeparture.plusDays(1).plusMinutes(1));
 
     assertThat(
@@ -1449,7 +1464,7 @@ class LocalAnchovyBayScenarioTest {
       planner.getPlanningDateTimes();
     assertThat(
       planningDateTimes.subList(earlierPlanningCount, planningDateTimes.size())
-    ).containsExactly(plannedDeparture, plannedDeparture.plusDays(1));
+    ).containsExactly(plannedDeparture.plusDays(1));
     assertThat(planner.getPlan()).isEmpty();
     assertThat(vessel.isDockedAt(vessel.getHomePort().orElseThrow())).isTrue();
   }

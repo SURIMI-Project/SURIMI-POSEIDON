@@ -577,11 +577,10 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     // counted from that departure, fits the trip limit with that set. After
     // the wait in port, the planned cell is checked again with the same
     // predicate the picker used, which catches a closure of the vessel's fleet
-    // segment that began during the wait: the vessel then plans again at once.
-    // Given different predicates, the check could fail at the departure, the
-    // vessel would plan the same cell again with no wait and fail again at
-    // the same instant, and the vessel would throw under the guard against
-    // behaviour cycles that take no time.
+    // segment that began during the wait: the vessel then waits a day and plans
+    // again. Given different predicates, the check could reject a cell the
+    // picker accepts, and the vessel would lose a day in port each time it
+    // planned one, without an error.
     final var tripPlanner = basicTripPlanner(
       initialDestinationPicker,
       departureDateTimeForCell
@@ -602,20 +601,23 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       checkThat(not(vesselIsDockedAt(homePort()))),
       trip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
+    // In order of priority: each of these may rely on the ones above it not
+    // having applied. The day's wait also follows a planned trip that falls
+    // through after the wait in port.
     final var behaviour = fallbackTask(
+      travelHome,
       sequenceTask(
-        checkThat(vesselIsDockedAt(homePort())),
-        succeedOrWait(
-          checkThat(
-            condition(now(), not(dateTimeIsBefore(earliestDepartureDateTime)))
-          ),
-          waitFor(durationBetween(now(), earliestDepartureDateTime))
+        checkThat(
+          condition(now(), dateTimeIsBefore(earliestDepartureDateTime))
         ),
-        succeedOrWait(
-          checkThat(now(), withinTimeWindow(season)),
-          waitFor(durationUntilTimeWindowOpens(now(), season))
-        ),
-        succeedOrWait(planTrip(tripPlanner), waitFor(days(1))),
+        waitFor(durationBetween(now(), earliestDepartureDateTime))
+      ),
+      sequenceTask(
+        checkThat(now(), not(withinTimeWindow(season))),
+        waitFor(durationUntilTimeWindowOpens(now(), season))
+      ),
+      sequenceTask(
+        planTrip(tripPlanner),
         waitFor(durationBetween(now(), plannedDepartureDateTime(tripPlanner))),
         checkThat(
           plannedInitialDestination(tripPlanner),
@@ -630,10 +632,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           untilFail(
             sequenceTask(
               travelToTripDestination,
-              fallbackTask(
-                checkThat(now(), withinTimeWindow(fishingHours)),
-                waitFor(durationUntilTimeWindowOpens(now(), fishingHours))
-              ),
+              waitFor(durationUntilTimeWindowOpens(now(), fishingHours)),
               // Judges each set as it starts. A failure means the quotas
               // closed the vessel's fleet segment, so the vessel heads home.
               checkIfFishingHereAndNowIsLegal(gear, totalAllowableCatchQuotas),
@@ -660,7 +659,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           landCatches(hold, hours(1), marketGrid)
         )
       ),
-      travelHome
+      waitFor(days(1))
     );
 
     final var vesselField = vesselField(modelGrid);

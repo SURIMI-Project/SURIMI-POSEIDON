@@ -807,83 +807,75 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       currentTripEventManager()
     );
 
-    // Each behaviour cycle either, docked at the home port, makes a
-    // fishing trip or waits, or, anywhere else, makes a trip to the home port.
-    // A change to the vessel takes effect between behaviour cycles, so a vessel
-    // given a new home port travels there and then departs from it.
+    // Each behaviour cycle, a vessel not docked at its home port makes a trip
+    // there. Otherwise, it makes a fishing trip or waits. Both behaviours below
+    // list these in order of priority: each may rely on the ones above it not
+    // having applied. A change to the vessel takes effect between behaviour
+    // cycles, so a vessel given a new home port travels there and then departs
+    // from it.
     final var travelHome = sequenceTask(
       checkThat(not(vesselIsDockedAt(homePort()))),
       trip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
 
     final var purseSeinerBehaviour = fallbackTask(
+      travelHome,
       sequenceTask(
-        checkThat(vesselIsDockedAt(homePort())),
-        succeedOrWait(
-          sequenceTask(
-            checkThat(purseSeinerIsReadyForDeparture),
-            fishingTrip(
-              purseSeinerInitialDestinationPicker,
-              timeAtSeaCost(hourlyCost),
-              untilFail(
-                sequenceTask(
-                  travelToTripDestination,
-                  purseSeinerFishingTask,
-                  // No time to fish once more here and travel home: going via
-                  // any other cell takes longer, so the trip ends without a
-                  // search.
-                  checkThat(
-                    currentCell(),
-                    cellLeavesTimeToFishAndReturnForPurseSeiner
-                  ),
-                  chooseNextPurseSeinerDestination
-                )
-              ),
-              setDestinationToOrigin(),
+        checkThat(purseSeinerIsReadyForDeparture),
+        fishingTrip(
+          purseSeinerInitialDestinationPicker,
+          timeAtSeaCost(hourlyCost),
+          untilFail(
+            sequenceTask(
               travelToTripDestination,
-              dockAtDestination(),
-              landCatches(hold, hours(1), marketGrid)
+              purseSeinerFishingTask,
+              // No time to fish once more here and travel home: going via
+              // any other cell takes longer, so the trip ends without a
+              // search.
+              checkThat(
+                currentCell(),
+                cellLeavesTimeToFishAndReturnForPurseSeiner
+              ),
+              chooseNextPurseSeinerDestination
             )
           ),
-          purseSeinerWaitUntilNextCheckpoint
+          setDestinationToOrigin(),
+          travelToTripDestination,
+          dockAtDestination(),
+          landCatches(hold, hours(1), marketGrid)
         )
       ),
-      travelHome
+      purseSeinerWaitUntilNextCheckpoint
     );
 
     final var bottomTrawlerBehaviour = fallbackTask(
+      travelHome,
       sequenceTask(
-        checkThat(vesselIsDockedAt(homePort())),
-        succeedOrWait(
-          sequenceTask(
-            checkThat(bottomTrawlerIsReadyForDeparture),
-            fishingTrip(
-              bottomTrawlerInitialDestinationPicker,
-              timeAtSeaCost(hourlyCost),
-              untilFail(
-                sequenceTask(
-                  travelToTripDestination,
-                  bottomTrawlerFishingTask,
-                  // No time to fish once more here and travel home: going via
-                  // any other cell takes longer, so the trip ends without a
-                  // search.
-                  checkThat(
-                    currentCell(),
-                    cellLeavesTimeToFishAndReturnForBottomTrawler
-                  ),
-                  chooseNextBottomTrawlerDestination
-                )
-              ),
-              setDestinationToOrigin(),
+        checkThat(bottomTrawlerIsReadyForDeparture),
+        fishingTrip(
+          bottomTrawlerInitialDestinationPicker,
+          timeAtSeaCost(hourlyCost),
+          untilFail(
+            sequenceTask(
               travelToTripDestination,
-              dockAtDestination(),
-              landCatches(hold, hours(1), marketGrid)
+              bottomTrawlerFishingTask,
+              // No time to fish once more here and travel home: going via
+              // any other cell takes longer, so the trip ends without a
+              // search.
+              checkThat(
+                currentCell(),
+                cellLeavesTimeToFishAndReturnForBottomTrawler
+              ),
+              chooseNextBottomTrawlerDestination
             )
           ),
-          bottomTrawlerWaitUntilNextCheckpoint
+          setDestinationToOrigin(),
+          travelToTripDestination,
+          dockAtDestination(),
+          landCatches(hold, hours(1), marketGrid)
         )
       ),
-      travelHome
+      bottomTrawlerWaitUntilNextCheckpoint
     );
 
     // A vessel with a gear other than these two has no behaviour, so it is

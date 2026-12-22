@@ -56,8 +56,8 @@ import uk.ac.ox.poseidon.gui.portrayals.VesselFieldPortrayalFactory;
 public class StylisedTrawlFisheryScenarioWithUI extends ScenarioWithUI {
 
   private static final String GEAR_ADDRESS =
-    "vesselSpecification.behaviour.children[0].children[1].mainTask" +
-    ".children[1].children[0].child.children[1].gear";
+    "vesselSpecification.behaviour.children[1].children[1]" +
+    ".children[0].child.children[1].gear";
 
   private static final int WIDTH = 1090;
   private static final int HEIGHT = 820;

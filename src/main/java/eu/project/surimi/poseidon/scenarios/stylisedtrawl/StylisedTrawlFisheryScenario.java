@@ -511,36 +511,33 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       trip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
 
+    // In order of priority: each of these may rely on the ones above it not
+    // having applied.
     final var bottomTrawlerBehaviour = fallbackTask(
+      travelHome,
       sequenceTask(
-        checkThat(vesselIsDockedAt(homePort())),
-        succeedOrWait(
-          sequenceTask(
-            checkThat(vesselIsReadyForDeparture),
-            fishingTrip(
-              initialDestinationPicker,
-              timeAtSeaCost(hourlyCost),
-              untilFail(
-                sequenceTask(
-                  travelToTripDestination,
-                  fishingTask,
-                  // No time to fish once more here and travel home: going via
-                  // any other cell takes longer, so the trip ends without a
-                  // search.
-                  checkThat(currentCell(), cellLeavesTimeToFishAndReturn),
-                  chooseNextDestination
-                )
-              ),
-              setDestinationToOrigin(),
+        checkThat(vesselIsReadyForDeparture),
+        fishingTrip(
+          initialDestinationPicker,
+          timeAtSeaCost(hourlyCost),
+          untilFail(
+            sequenceTask(
               travelToTripDestination,
-              dockAtDestination(),
-              landCatches(hold, hours(1), marketGrid)
+              fishingTask,
+              // No time to fish once more here and travel home: going via
+              // any other cell takes longer, so the trip ends without a
+              // search.
+              checkThat(currentCell(), cellLeavesTimeToFishAndReturn),
+              chooseNextDestination
             )
           ),
-          waitUntilNextCheckpoint
+          setDestinationToOrigin(),
+          travelToTripDestination,
+          dockAtDestination(),
+          landCatches(hold, hours(1), marketGrid)
         )
       ),
-      travelHome
+      waitUntilNextCheckpoint
     );
 
     final var fleet = fleet(vesselField, portGrid);
