@@ -74,12 +74,12 @@ public class AnchovyBayScenarioWithUI extends ScenarioWithUI {
               ),
               false
             ),
-            new SimpleFieldPortrayalFactory<>(
+            new SimpleFieldPortrayalFactory(
               "Ports",
               new PortGridPortrayalFactory(scenario.component("portGrid")),
               true
             ),
-            new SimpleFieldPortrayalFactory<>(
+            new SimpleFieldPortrayalFactory(
               "Coordinates",
               new CoordinatesPortrayalFactory(
                 scenario.component("modelGrid"),

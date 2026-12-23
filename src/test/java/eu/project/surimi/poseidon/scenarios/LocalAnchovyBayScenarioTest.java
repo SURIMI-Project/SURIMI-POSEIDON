@@ -1205,13 +1205,20 @@ class LocalAnchovyBayScenarioTest {
       .factoriesOfClass(EpsilonGreedyPickerFactory.class)
       .filter(picker -> picker != departurePicker)
       .collect(onlyElement());
+    final Object departureExploiterValues = exploiterOf(
+      departurePicker
+    ).getOptionValues();
+    final Object atSeaExploiterValues = exploiterOf(
+      atSeaPicker
+    ).getOptionValues();
     final var departureValuesFactory = (NetOptionValuesFactory<
       ?,
       ?
-    >) exploiterOf(departurePicker).getOptionValues();
-    final var atSeaValuesFactory = (NetOptionValuesFactory<?, ?>) exploiterOf(
-      atSeaPicker
-    ).getOptionValues();
+    >) departureExploiterValues;
+    final var atSeaValuesFactory = (NetOptionValuesFactory<
+      ?,
+      ?
+    >) atSeaExploiterValues;
     assertThat(atSeaValuesFactory.getOptionValues()).isSameAs(
       departureValuesFactory.getOptionValues()
     );

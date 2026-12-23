@@ -139,7 +139,7 @@ class GearInRegulationOverlayTest {
     return ((List<?>) portrayals.get(display))
       .stream()
       .filter(SimpleFieldPortrayalFactory.class::isInstance)
-      .map(factory -> ((SimpleFieldPortrayalFactory<?>) factory).getPortrayal())
+      .map(factory -> ((SimpleFieldPortrayalFactory) factory).getPortrayal())
       .filter(RegulationGridPortrayalFactory.class::isInstance)
       .map(RegulationGridPortrayalFactory.class::cast)
       .findFirst()
