@@ -86,6 +86,7 @@ import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.basicTripPlanner;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.lastFishingTripStart;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedInitialDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.accounts.Factories.fixedCostCollector;
@@ -636,9 +637,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       fishingAtCellIsPermittedForBottomTrawler
     );
 
-    // One record per vessel, shared by both gears' behaviours: a vessel whose
-    // gear changes reads the trips it started before the change.
-    final var hasStartedFishingTripToday = hasStartedFishingTripToday();
+    // The vessel specification lists it, so that each vessel has it from its
+    // creation: a vessel whose gear changes reads the trips it started before
+    // the change.
+    final var lastFishingTripStart = lastFishingTripStart();
+
+    final var hasStartedFishingTripToday = hasStartedFishingTripToday(
+      lastFishingTripStart
+    );
 
     final var purseSeinerIsReadyForDeparture = allOf(
       isPermitted(departureNow(gear), totalAllowableCatchQuotas),
@@ -924,7 +930,8 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       fleet,
       behaviour,
       ownCatchRecorder,
-      sharedCatchRecorder
+      sharedCatchRecorder,
+      lastFishingTripStart
     );
 
     final var vesselRegister = scheduledByDateTime(
