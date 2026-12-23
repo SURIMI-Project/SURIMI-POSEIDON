@@ -29,15 +29,21 @@ import static java.util.Objects.requireNonNull;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.uniformCarryingCapacityGrid;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
+import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import java.util.List;
 import org.apache.commons.beanutils.PropertyUtils;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
+import uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.gui.DisplayWrapper2D;
@@ -50,6 +56,7 @@ import uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SimpleFieldPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SpeciesBiomassFieldsPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.VesselFieldPortrayalFactory;
+import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
  * GUI wrapper for {@link NorthwesternMedScenario}: displays bathymetry, species
@@ -118,8 +125,12 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
             new SimpleFieldPortrayalFactory(
               "Purse seiner regulations",
               RegulationGridPortrayalFactory.builder()
-                .gear(gearOf(scenario))
-                .regulations(scenario.component("purseSeinerRegulations"))
+                .legalityCriterion(
+                  fishingAtCellIsPermittedNow(
+                    scenario,
+                    "purseSeinerRegulations"
+                  )
+                )
                 .vesselField(scenario.component("vesselField"))
                 .vesselFilter(
                   condition(
@@ -136,8 +147,12 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
             new SimpleFieldPortrayalFactory(
               "Bottom trawler regulations",
               RegulationGridPortrayalFactory.builder()
-                .gear(gearOf(scenario))
-                .regulations(scenario.component("bottomTrawlerRegulations"))
+                .legalityCriterion(
+                  fishingAtCellIsPermittedNow(
+                    scenario,
+                    "bottomTrawlerRegulations"
+                  )
+                )
                 .vesselField(scenario.component("vesselField"))
                 .vesselFilter(
                   condition(
@@ -168,8 +183,26 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
     );
   }
 
-  // Temporary counterpart to the overlay's reflected component read. The
-  // supplied scenario can be derived, so follow its own behaviour to its gear.
+  @SuppressWarnings("unchecked")
+  private static FishingAtCellIsPermittedFactory fishingAtCellIsPermittedNow(
+    final Scenario scenario,
+    final String regulationsName
+  ) {
+    // Scenario.component types every factory as needing SimulationScope<Void>;
+    // regulations are built the same way in any simulation scope.
+    final Factory<?, ?> regulations = scenario.component(regulationsName);
+    return fishingAtCellIsPermitted(
+      gearOf(scenario),
+      (Factory<
+        SimulationScope<?>,
+        Regulations<? super ExtendedFishingAction>
+      >) regulations,
+      now()
+    );
+  }
+
+  // A vessel's gear is found by its source, so the source must be the supplied
+  // scenario's own: a derived scenario has other factories.
   @SuppressWarnings("unchecked")
   private static ComponentSource<
     ? super AgentScope<Vessel>,

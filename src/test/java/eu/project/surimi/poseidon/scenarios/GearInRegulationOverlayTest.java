@@ -31,21 +31,26 @@ import eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScena
 import eu.project.surimi.poseidon.scenarios.stylisedtrawl.StylisedTrawlFisheryScenario;
 import eu.project.surimi.poseidon.scenarios.stylisedtrawl.StylisedTrawlFisheryScenarioWithUI;
 import java.lang.reflect.Field;
+import java.time.Duration;
 import java.time.Period;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
+import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.gears.IndexedBiomassCatchabilityGear;
 import uk.ac.ox.poseidon.gui.DisplayWrapper2D;
 import uk.ac.ox.poseidon.gui.ScenarioWithUI;
 import uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SimpleFieldPortrayalFactory;
+import uk.ac.ox.poseidon.regulations.Regulations;
 
 class GearInRegulationOverlayTest {
 
@@ -60,54 +65,76 @@ class GearInRegulationOverlayTest {
       .keySet()
       .stream()
       .collect(ImmutableMap.toImmutableMap(key -> key, _ -> 0.25));
-    final var derived = original.with(
-      "purseSeinerCatchabilities.value",
-      changedCatchabilities
-    );
-    final var overlay = overlayOf(new NorthwesternMedScenarioWithUI(derived));
+    final var derived = original
+      .with("purseSeinerCatchabilities.value", changedCatchabilities)
+      .with(
+        "purseSeinerRegulations",
+        permittingGear(
+          gear ->
+            gear instanceof final IndexedBiomassCatchabilityGear indexedGear &&
+            Double.compare(indexedGear.getProportions().getDouble(0), 0.25) == 0
+        )
+      )
+      .with(
+        "bottomTrawlerRegulations",
+        permittingGear(gear ->
+          gear.getExpectedFishingEventDuration().equals(Duration.ofHours(3))
+        )
+      );
+    final var ui = new NorthwesternMedScenarioWithUI(derived);
     final var simulation = derived.startNewSimulation(1);
     try {
       simulation.getTemporalSchedule().stepFor(simulation, Period.ofDays(1));
-      final var vessel = presentVesselWithGear(simulation, "PS");
-      final var gear = (IndexedBiomassCatchabilityGear) gearInOverlay(
-        overlay,
-        simulation,
-        vessel
-      );
+      final var seiner = presentVesselWithGear(simulation, "PS");
+      final var trawler = presentVesselWithGear(simulation, "OTB");
 
-      assertThat(gear).isSameAs(
-        resolve(
-          overlay.getGear(),
-          AgentScope.of(SimulationScope.of(simulation), vessel)
-        ).get()
-      );
-      assertThat(gear.getProportions().getDouble(0)).isEqualTo(0.25);
+      assertThat(
+        overlayPermits(ui, "Purse seiner regulations", simulation, seiner)
+      ).isTrue();
+      assertThat(
+        overlayPermits(ui, "Bottom trawler regulations", simulation, trawler)
+      ).isTrue();
     } finally {
       simulation.finish();
     }
   }
 
   @Test
-  void theStylisedTrawlOverlayReadsTheFixedGearBuiltForEachVessel()
+  void theStylisedTrawlOverlayReadsTheVesselsGear()
     throws ReflectiveOperationException {
-    final var scenario = new StylisedTrawlFisheryScenario().get();
-    final var overlay = overlayOf(
-      new StylisedTrawlFisheryScenarioWithUI(scenario)
-    );
+    final var scenario = new StylisedTrawlFisheryScenario()
+      .get()
+      .with(
+        "bottomTrawlerRegulations",
+        permittingGear(gear ->
+          gear.getExpectedFishingEventDuration().equals(Duration.ofHours(3))
+        )
+      );
+    final var ui = new StylisedTrawlFisheryScenarioWithUI(scenario);
     final var simulation = scenario.startNewSimulation(1);
     try {
       simulation.getTemporalSchedule().stepFor(simulation, Period.ofDays(1));
       final var vessel = presentVesselWithGear(simulation, "OTB");
 
-      assertThat(gearInOverlay(overlay, simulation, vessel)).isSameAs(
-        resolve(
-          overlay.getGear(),
-          AgentScope.of(SimulationScope.of(simulation), vessel)
-        ).get()
-      );
+      assertThat(
+        overlayPermits(ui, "Bottom trawler regulations", simulation, vessel)
+      ).isTrue();
     } finally {
       simulation.finish();
     }
+  }
+
+  private static SimulationLevelFactory<
+    Regulations<ExtendedFishingAction>
+  > permittingGear(final Predicate<Gear> gearIsPermitted) {
+    return new SimulationLevelFactory<>() {
+      @Override
+      protected Regulations<ExtendedFishingAction> newInstance(
+        final SimulationScope<Void> scope
+      ) {
+        return action -> gearIsPermitted.test(action.getGear());
+      }
+    };
   }
 
   private static Vessel presentVesselWithGear(
@@ -127,7 +154,8 @@ class GearInRegulationOverlayTest {
   }
 
   private static RegulationGridPortrayalFactory overlayOf(
-    final ScenarioWithUI ui
+    final ScenarioWithUI ui,
+    final String name
   ) throws ReflectiveOperationException {
     final Field displays = ScenarioWithUI.class.getDeclaredField("displays");
     displays.setAccessible(true);
@@ -139,26 +167,26 @@ class GearInRegulationOverlayTest {
     return ((List<?>) portrayals.get(display))
       .stream()
       .filter(SimpleFieldPortrayalFactory.class::isInstance)
-      .map(factory -> ((SimpleFieldPortrayalFactory) factory).getPortrayal())
+      .map(SimpleFieldPortrayalFactory.class::cast)
+      .filter(factory -> factory.getName().equals(name))
+      .map(SimpleFieldPortrayalFactory::getPortrayal)
       .filter(RegulationGridPortrayalFactory.class::isInstance)
       .map(RegulationGridPortrayalFactory.class::cast)
       .findFirst()
       .orElseThrow();
   }
 
-  private static Object gearInOverlay(
-    final RegulationGridPortrayalFactory overlay,
+  private static boolean overlayPermits(
+    final ScenarioWithUI ui,
+    final String overlayName,
     final Simulation simulation,
     final Vessel vessel
   ) throws ReflectiveOperationException {
-    final var portrayal = resolve(
-      overlay,
+    final var overlay = overlayOf(ui, overlayName);
+    final var legalityCriterion = resolve(
+      overlay.getLegalityCriterion(),
       SimulationScope.of(simulation)
     ).get();
-    final var readGear = portrayal
-      .getClass()
-      .getDeclaredMethod("gearOf", Vessel.class);
-    readGear.setAccessible(true);
-    return readGear.invoke(portrayal, vessel);
+    return legalityCriterion.apply(vessel, vessel.getCell());
   }
 }
