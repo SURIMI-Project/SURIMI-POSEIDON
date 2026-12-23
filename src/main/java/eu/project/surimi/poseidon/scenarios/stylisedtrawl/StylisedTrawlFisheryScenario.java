@@ -71,6 +71,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
+import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
@@ -78,7 +79,9 @@ import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.timeCost;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.basicTripPlanner;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedInitialDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingEventDuration;
@@ -466,10 +469,12 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
         cellIsEligibleAsInitialDestination,
         randomPoisson(MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
-        fallbackPicker(greedyPicker(cellValues), some(currentCell()))
+        fallbackPicker(greedyPicker(cellValues), alwaysPick(currentCell()))
       ),
       greedyPicker(cellValues, cellIsEligibleAsInitialDestination)
     );
+
+    final var tripPlanner = basicTripPlanner(initialDestinationPicker, now());
 
     final var chooseNextDestination = chooseNextDestination(
       epsilonGreedyPicker(
@@ -479,7 +484,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
           cellIsEligibleAsNextDestination,
           randomPoisson(MEAN_EXPLORATION_RADIUS),
           MAXIMUM_EXPLORATION_WIDENING,
-          some(currentCell())
+          alwaysPick(currentCell())
         ),
         greedyPicker(cellValues, cellIsEligibleAsNextDestination)
       )
@@ -505,7 +510,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
-      makeTrip(some(homePort()), travelToTripDestination, dockAtDestination())
+      makeTrip(homePort(), travelToTripDestination, dockAtDestination())
     );
 
     // In order of priority: each of these may rely on the ones above it not
@@ -514,8 +519,9 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       travelHome,
       doSequence(
         checkThat(vesselIsReadyForDeparture),
+        planTrip(tripPlanner),
         makeFishingTrip(
-          initialDestinationPicker,
+          plannedInitialDestination(tripPlanner),
           timeAtSeaCost(hourlyCost),
           repeatUntilFailure(
             doSequence(

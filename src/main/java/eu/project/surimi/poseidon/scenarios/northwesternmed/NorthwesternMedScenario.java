@@ -76,6 +76,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
+import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
@@ -83,7 +84,9 @@ import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.timeCost;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.basicTripPlanner;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedInitialDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.accounts.Factories.fixedCostCollector;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
@@ -680,9 +683,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         cellIsEligibleAsInitialDestinationForPurseSeiner,
         randomPoisson(PURSE_SEINER_MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
-        fallbackPicker(greedyPicker(cellValues), some(currentCell()))
+        fallbackPicker(greedyPicker(cellValues), alwaysPick(currentCell()))
       ),
       greedyPicker(cellValues, cellIsEligibleAsInitialDestinationForPurseSeiner)
+    );
+
+    final var purseSeinerTripPlanner = basicTripPlanner(
+      purseSeinerInitialDestinationPicker,
+      now()
     );
 
     final var chooseNextPurseSeinerDestination = chooseNextDestination(
@@ -693,7 +701,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           cellIsEligibleAsNextDestinationForPurseSeiner,
           randomPoisson(PURSE_SEINER_MEAN_EXPLORATION_RADIUS),
           MAXIMUM_EXPLORATION_WIDENING,
-          some(currentCell())
+          alwaysPick(currentCell())
         ),
         greedyPicker(cellValues, cellIsEligibleAsNextDestinationForPurseSeiner)
       )
@@ -706,12 +714,17 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         cellIsEligibleAsInitialDestinationForBottomTrawler,
         randomPoisson(BOTTOM_TRAWLER_MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
-        fallbackPicker(greedyPicker(cellValues), some(currentCell()))
+        fallbackPicker(greedyPicker(cellValues), alwaysPick(currentCell()))
       ),
       greedyPicker(
         cellValues,
         cellIsEligibleAsInitialDestinationForBottomTrawler
       )
+    );
+
+    final var bottomTrawlerTripPlanner = basicTripPlanner(
+      bottomTrawlerInitialDestinationPicker,
+      now()
     );
 
     final var chooseNextBottomTrawlerDestination = chooseNextDestination(
@@ -722,7 +735,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           cellIsEligibleAsNextDestinationForBottomTrawler,
           randomPoisson(BOTTOM_TRAWLER_MEAN_EXPLORATION_RADIUS),
           MAXIMUM_EXPLORATION_WIDENING,
-          some(currentCell())
+          alwaysPick(currentCell())
         ),
         greedyPicker(
           cellValues,
@@ -805,15 +818,16 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // from it.
     final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
-      makeTrip(some(homePort()), travelToTripDestination, dockAtDestination())
+      makeTrip(homePort(), travelToTripDestination, dockAtDestination())
     );
 
     final var purseSeinerBehaviour = doFallback(
       travelHome,
       doSequence(
         checkThat(purseSeinerIsReadyForDeparture),
+        planTrip(purseSeinerTripPlanner),
         makeFishingTrip(
-          purseSeinerInitialDestinationPicker,
+          plannedInitialDestination(purseSeinerTripPlanner),
           timeAtSeaCost(hourlyCost),
           repeatUntilFailure(
             doSequence(
@@ -842,8 +856,9 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       travelHome,
       doSequence(
         checkThat(bottomTrawlerIsReadyForDeparture),
+        planTrip(bottomTrawlerTripPlanner),
         makeFishingTrip(
-          bottomTrawlerInitialDestinationPicker,
+          plannedInitialDestination(bottomTrawlerTripPlanner),
           timeAtSeaCost(hourlyCost),
           repeatUntilFailure(
             doSequence(

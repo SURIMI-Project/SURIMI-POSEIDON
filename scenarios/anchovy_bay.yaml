@@ -276,9 +276,8 @@ components:
               portGrid: *id006
           - !!uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestinationFactory {
             }
-          initialDestinationSupplier: !!uk.ac.ox.poseidon.core.functions.SomeFactory
-            delegate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.HomePortFactory {
-              }
+          initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.vessels.reporters.HomePortFactory {
+            }
           tripCosts: [
             ]
       - !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
@@ -383,7 +382,7 @@ components:
                       }
               referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
                 }
-            initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
+            initialDestinationPicker: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
               epsilon: &id053 !!uk.ac.ox.poseidon.core.functions.MapLookupFactory
                 defaultValue: null
                 key: *id010
@@ -767,7 +766,7 @@ components:
                 pathFinder: *id021
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }
-                searchCentreSupplier: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
+                searchCentrePicker: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
                   pickers:
                   - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
                     optionEligibilityCriterion: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
@@ -777,8 +776,8 @@ components:
                     optionValues: *id042
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
-                  - !!uk.ac.ox.poseidon.core.functions.SomeFactory
-                    delegate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
+                  - !!uk.ac.ox.poseidon.fishing.choices.AlwaysPickFactory
+                    optionSupplier: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
                       }
                 searchRadiusSupplier: &id061 !!uk.ac.ox.poseidon.core.providers.random.RandomPoissonFactory
                   mean: !!uk.ac.ox.poseidon.core.functions.MapLookupFactory
@@ -870,7 +869,7 @@ components:
                         value: 1.0
                       }
               - !!uk.ac.ox.poseidon.fishing.tasks.destinations.ChooseNextDestinationFactory
-                destinationSupplier: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
+                nextDestinationPicker: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
                   epsilon: *id053
                   exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
                     optionEligibilityCriterion: &id060 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
@@ -912,8 +911,8 @@ components:
                     pathFinder: *id021
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
-                    searchCentreSupplier: !!uk.ac.ox.poseidon.core.functions.SomeFactory
-                      delegate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
+                    searchCentrePicker: !!uk.ac.ox.poseidon.fishing.choices.AlwaysPickFactory
+                      optionSupplier: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentCellFactory {
                         }
                     searchRadiusSupplier: *id061
                   rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
@@ -933,9 +932,8 @@ components:
               }
             hold: *id052
             marketGrid: *id040
-          initialDestinationSupplier: !!uk.ac.ox.poseidon.core.functions.SomeFactory
-            delegate: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
-              tripPlanner: *id044
+          initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
+            tripPlanner: *id044
           tripCosts:
           - !!uk.ac.ox.poseidon.fishing.vessels.reporters.TimeCostFactory
             hourlyRate: *id058

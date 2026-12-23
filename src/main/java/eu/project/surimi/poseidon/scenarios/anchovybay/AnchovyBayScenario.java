@@ -553,7 +553,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         explorationRadiusSampler,
         fallbackPicker(
           greedyPicker(cellValuesAfterTravelCosts),
-          some(currentCell())
+          alwaysPick(currentCell())
         )
       ),
       greedyPicker(
@@ -567,7 +567,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         pathFinder,
         cellIsEligibleAsNextDestination,
         explorationRadiusSampler,
-        some(currentCell())
+        alwaysPick(currentCell())
       ),
       greedyPicker(
         cellValuesAfterTravelAndWaitCosts,
@@ -603,7 +603,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     );
     final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
-      makeTrip(some(homePort()), travelToTripDestination, dockAtDestination())
+      makeTrip(homePort(), travelToTripDestination, dockAtDestination())
     );
     // In order of priority: each of these may rely on the ones above it not
     // having applied. The day's wait also follows a planned trip that falls
@@ -628,7 +628,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           cellIsEligibleAsInitialDestination
         ),
         makeFishingTrip(
-          some(plannedInitialDestination(tripPlanner)),
+          plannedInitialDestination(tripPlanner),
           List.of(
             timeAtSeaCost(costPerHourAtSea),
             timeFishedCost(costPerHourFishing)
