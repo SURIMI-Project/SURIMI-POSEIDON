@@ -72,9 +72,9 @@ import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
 import static uk.ac.ox.poseidon.fishing.regulations.actions.Factories.departureNow;
 import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
@@ -813,20 +813,20 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // having applied. A change to the vessel takes effect between behaviour
     // cycles, so a vessel given a new home port travels there and then departs
     // from it.
-    final var travelHome = sequenceTask(
+    final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
       trip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
 
-    final var purseSeinerBehaviour = fallbackTask(
+    final var purseSeinerBehaviour = doFallback(
       travelHome,
-      sequenceTask(
+      doSequence(
         checkThat(purseSeinerIsReadyForDeparture),
         fishingTrip(
           purseSeinerInitialDestinationPicker,
           timeAtSeaCost(hourlyCost),
-          untilFailure(
-            sequenceTask(
+          repeatUntilFailure(
+            doSequence(
               travelToTripDestination,
               purseSeinerFishingTask,
               // No time to fish once more here and travel home: going via
@@ -848,15 +848,15 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       purseSeinerWaitUntilNextCheckpoint
     );
 
-    final var bottomTrawlerBehaviour = fallbackTask(
+    final var bottomTrawlerBehaviour = doFallback(
       travelHome,
-      sequenceTask(
+      doSequence(
         checkThat(bottomTrawlerIsReadyForDeparture),
         fishingTrip(
           bottomTrawlerInitialDestinationPicker,
           timeAtSeaCost(hourlyCost),
-          untilFailure(
-            sequenceTask(
+          repeatUntilFailure(
+            doSequence(
               travelToTripDestination,
               bottomTrawlerFishingTask,
               // No time to fish once more here and travel home: going via

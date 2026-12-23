@@ -67,9 +67,9 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.uniformMarketPrices;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
 import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
@@ -506,22 +506,22 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       currentTripEventManager()
     );
 
-    final var travelHome = sequenceTask(
+    final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
       trip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
 
     // In order of priority: each of these may rely on the ones above it not
     // having applied.
-    final var bottomTrawlerBehaviour = fallbackTask(
+    final var bottomTrawlerBehaviour = doFallback(
       travelHome,
-      sequenceTask(
+      doSequence(
         checkThat(vesselIsReadyForDeparture),
         fishingTrip(
           initialDestinationPicker,
           timeAtSeaCost(hourlyCost),
-          untilFailure(
-            sequenceTask(
+          repeatUntilFailure(
+            doSequence(
               travelToTripDestination,
               fishingTask,
               // No time to fish once more here and travel home: going via

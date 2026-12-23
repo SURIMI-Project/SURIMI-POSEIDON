@@ -71,9 +71,9 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
 import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.checkIfFishingHereAndNowIsLegal;
@@ -597,26 +597,26 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       currentTripDestination(),
       currentTripEventManager()
     );
-    final var travelHome = sequenceTask(
+    final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
       trip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
     // In order of priority: each of these may rely on the ones above it not
     // having applied. The day's wait also follows a planned trip that falls
     // through after the wait in port.
-    final var behaviour = fallbackTask(
+    final var behaviour = doFallback(
       travelHome,
-      sequenceTask(
+      doSequence(
         checkThat(
           condition(now(), dateTimeIsBefore(earliestDepartureDateTime))
         ),
         waitFor(durationBetween(now(), earliestDepartureDateTime))
       ),
-      sequenceTask(
+      doSequence(
         checkThat(now(), not(withinTimeWindow(season))),
         waitFor(durationUntilTimeWindowOpens(now(), season))
       ),
-      sequenceTask(
+      doSequence(
         planTrip(tripPlanner),
         waitFor(durationBetween(now(), plannedDepartureDateTime(tripPlanner))),
         checkThat(
@@ -629,8 +629,8 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
             timeAtSeaCost(costPerHourAtSea),
             timeFishedCost(costPerHourFishing)
           ),
-          untilFailure(
-            sequenceTask(
+          repeatUntilFailure(
+            doSequence(
               travelToTripDestination,
               waitFor(durationUntilTimeWindowOpens(now(), fishingHours)),
               // Judges each set as it starts. A failure means the quotas

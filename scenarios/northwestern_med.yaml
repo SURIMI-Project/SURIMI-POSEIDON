@@ -432,9 +432,9 @@ components:
     behaviour: !!uk.ac.ox.poseidon.core.ComponentSelector
       attribute: main_fishing_gear
       entries:
-        PS: !!uk.ac.ox.poseidon.fishing.tasks.branches.FallbackTaskFactory
+        PS: !!uk.ac.ox.poseidon.fishing.tasks.branches.DoFallbackFactory
           children:
-          - &id044 !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+          - &id044 !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
             children:
             - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
               predicate: !!uk.ac.ox.poseidon.core.predicates.logical.NotFactory
@@ -490,7 +490,7 @@ components:
                   }
               tripCosts: [
                 ]
-          - !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+          - !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
             children:
             - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
               predicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
@@ -573,8 +573,8 @@ components:
                     }
             - !!uk.ac.ox.poseidon.fishing.vessels.FishingTripBlockFactory
               children:
-              - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailureFactory
-                child: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+              - !!uk.ac.ox.poseidon.fishing.tasks.decorators.RepeatUntilFailureFactory
+                child: !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
                   children:
                   - *id021
                   - !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingFactory
@@ -845,10 +845,10 @@ components:
                 - *id043
               startDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
                 }
-        OTB: !!uk.ac.ox.poseidon.fishing.tasks.branches.FallbackTaskFactory
+        OTB: !!uk.ac.ox.poseidon.fishing.tasks.branches.DoFallbackFactory
           children:
           - *id044
-          - !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+          - !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
             children:
             - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
               predicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
@@ -888,8 +888,8 @@ components:
                   predicate: *id045
             - !!uk.ac.ox.poseidon.fishing.vessels.FishingTripBlockFactory
               children:
-              - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailureFactory
-                child: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+              - !!uk.ac.ox.poseidon.fishing.tasks.decorators.RepeatUntilFailureFactory
+                child: !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
                   children:
                   - *id021
                   - !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingFactory
