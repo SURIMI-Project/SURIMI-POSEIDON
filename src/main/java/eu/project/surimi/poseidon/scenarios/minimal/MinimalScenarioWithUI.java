@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.utils.ListFactory;
+import uk.ac.ox.poseidon.core.utils.ListOfFactory;
 import uk.ac.ox.poseidon.gui.DisplayWrapper2D;
 import uk.ac.ox.poseidon.gui.ScenarioWithUI;
 import uk.ac.ox.poseidon.gui.portrayals.*;
@@ -98,7 +98,7 @@ public class MinimalScenarioWithUI extends ScenarioWithUI {
 
   // Every species shares the one carrying capacity grid, which the portrayal
   // pairs with each species' biomass grid in turn
-  private static ListFactory<
+  private static ListOfFactory<
     SimulationScope<Void>,
     CarryingCapacityGrid
   > carryingCapacityGridPerSpecies(final Scenario scenario) {

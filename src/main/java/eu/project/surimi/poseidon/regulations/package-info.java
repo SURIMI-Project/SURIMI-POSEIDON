@@ -28,9 +28,8 @@
  * ({@link eu.project.surimi.poseidon.regulations.ActionIsInClosedMpa}), and
  * port closures
  * ({@link eu.project.surimi.poseidon.regulations.ActionIsDuringPortClosure}). The
- * MPA and port closure predicates are built from tables via a
- * {@code *FromTableFactory} that groups rows into an {@code ImmutableMap} keyed
- * by the relevant IDs; see
+ * MPA and port closure predicates are built from tables, whose rows a factory
+ * groups into an {@code ImmutableMap} keyed by the relevant IDs; see
  * {@link eu.project.surimi.poseidon.regulations.Factories} for the YAML-facing
  * entry points.
  */

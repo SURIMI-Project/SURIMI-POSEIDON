@@ -34,7 +34,6 @@ import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.in;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.anyOf;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
-import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import org.junit.jupiter.api.Test;
@@ -102,7 +101,7 @@ class FilteredEcopathGroupsTest {
       resolve(
         filteredEcopathGroups(
           GROUPS,
-          condition(ecopathGroupProperty("name"), in(listOf("Cod", "Whales")))
+          condition(ecopathGroupProperty("name"), in("Cod", "Whales"))
         ),
         simulationScope
       ).get()
@@ -117,7 +116,7 @@ class FilteredEcopathGroupsTest {
       resolve(
         filteredEcopathGroups(
           GROUPS,
-          condition(ecopathGroupProperty("id"), in(listOf(1, 3)))
+          condition(ecopathGroupProperty("id"), in(1, 3))
         ),
         simulationScope
       ).get()
@@ -134,7 +133,7 @@ class FilteredEcopathGroupsTest {
           GROUPS,
           anyOf(
             GROUP_IS_CAUGHT_IN_ECOPATH,
-            condition(ecopathGroupProperty("name"), in(listOf("Whales")))
+            condition(ecopathGroupProperty("name"), in("Whales"))
           )
         ),
         simulationScope

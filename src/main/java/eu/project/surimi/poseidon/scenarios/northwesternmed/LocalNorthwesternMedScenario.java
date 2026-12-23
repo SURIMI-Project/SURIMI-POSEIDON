@@ -64,7 +64,7 @@ public class LocalNorthwesternMedScenario implements Supplier<Scenario> {
             timeIndexedBiomassGridsFromNetCdf(
               northwesternMedScenario.component("modelGrid"),
               northwesternMedScenario.component("species"),
-              inputPath.plus("biomass_grids.nc")
+              path(inputPath, "biomass_grids.nc")
             )
           )
         )
@@ -73,7 +73,7 @@ public class LocalNorthwesternMedScenario implements Supplier<Scenario> {
         "priceUpdates",
         scheduledByDateTime(
           priceUpdatesFromTable(
-            tableFromCsvFile(inputPath.plus("prices.csv")),
+            tableFromCsvFile(path(inputPath, "prices.csv")),
             "date",
             "market_code",
             "species_code",

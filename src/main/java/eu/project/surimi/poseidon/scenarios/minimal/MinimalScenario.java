@@ -38,7 +38,7 @@ import static uk.ac.ox.poseidon.biology.species.Factories.speciesByCode;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.quantities.Factories.*;
-import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
+import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateOfFactory.LITRE_PER_HOUR;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 import static uk.ac.ox.poseidon.core.time.Factories.startOf;
@@ -63,7 +63,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTripD
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTripEventManager;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
-import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullTank;
+import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationValues;
 import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
@@ -245,7 +245,7 @@ public class MinimalScenario implements Supplier<Scenario> {
       volumeOf(0, LITRE) // don't consume any fuel
     );
 
-    final var fuelTank = fullTank(volumeOf(100000, LITRE));
+    final var fuelTank = fullFuelTank(volumeOf(100000, LITRE));
 
     final var travelToTripDestination = travelAlongPathTo(
       engine,
@@ -257,7 +257,7 @@ public class MinimalScenario implements Supplier<Scenario> {
     );
 
     // Each vessel fishes at its favourite spot, a coordinate of the register
-    final var behaviour = fishingTrip(
+    final var behaviour = makeFishingTrip(
       destinationAtCoordinate(
         modelGrid,
         doubleAttribute("fav_lon"),
@@ -270,7 +270,7 @@ public class MinimalScenario implements Supplier<Scenario> {
         fuelTank,
         currentCellFisheable(fisheableBiomassGrids(biomassGrids)),
         selectedSpeciesRetention(
-          speciesByCode(object(RETAINED_SPECIES_CODES), species)
+          speciesByCode(RETAINED_SPECIES_CODES, species)
         ),
         uniformDiscardMortality(0.1)
       ),

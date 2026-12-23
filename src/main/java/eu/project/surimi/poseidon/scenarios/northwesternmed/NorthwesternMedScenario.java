@@ -93,7 +93,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassH
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
-import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteTank;
+import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
@@ -200,12 +200,16 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var inputPath = path(INPUT_PATH);
     final var outputPath = simulationFolder(path("outputs"));
-    final var bathymetricGridPath = inputPath.plus("bathymetry_grid.asc");
+    final var bathymetricGridPath = path(inputPath, "bathymetry_grid.asc");
 
     final var allCellsGrid = modelGridFromGridFile(bathymetricGridPath);
     final var modelGrid = modelGridWithActiveCells(
       allCellsGrid,
-      cellSetFromGridFile(inputPath.plus("exclusion_grid.asc"), allCellsGrid, 0)
+      cellSetFromGridFile(
+        path(inputPath, "exclusion_grid.asc"),
+        allCellsGrid,
+        0
+      )
     );
 
     final var bathymetricGrid = bathymetricGridFromGridFile(
@@ -218,7 +222,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var mpaGrids = staticGridsFromNetCdf(
       modelGrid,
       staticNetCdfGridReader(
-        inputPath.plus("mpa_grids.nc"),
+        path(inputPath, "mpa_grids.nc"),
         "latitude",
         "longitude"
       )
@@ -227,7 +231,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var habitatGrids = staticGridsFromNetCdf(
       modelGrid,
       staticNetCdfGridReader(
-        inputPath.plus("habitat_grids.nc"),
+        path(inputPath, "habitat_grids.nc"),
         "latitude",
         "longitude"
       )
@@ -238,21 +242,21 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var cymodoceaGrid = mapEntry(habitatGrids, "cymodocea");
 
     final var mpaClosedMonths = mpaClosedMonths(
-      tableFromCsvFile(inputPath.plus("mpa_months.csv")),
+      tableFromCsvFile(path(inputPath, "mpa_months.csv")),
       "mpa_id",
       "month",
       "closed"
     );
 
     final var mpaFleetRestrictions = mpaFleetRestrictions(
-      tableFromCsvFile(inputPath.plus("mpa_fleet_restrictions.csv")),
+      tableFromCsvFile(path(inputPath, "mpa_fleet_restrictions.csv")),
       "mpa_id",
       "gear_code",
       "country_code"
     );
 
     final var portClosures = portClosures(
-      tableFromCsvFile(inputPath.plus("port_closures.csv")),
+      tableFromCsvFile(path(inputPath, "port_closures.csv")),
       "port_code",
       "gear_code",
       "year",
@@ -263,7 +267,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var actionIsForbiddenBySharedRules = anyOf(
       actionCellPredicate(
         modelGrid,
-        in(cellSetFromGridFile(inputPath.plus("french_eez.asc"), modelGrid, 1))
+        in(cellSetFromGridFile(path(inputPath, "french_eez.asc"), modelGrid, 1))
       ),
       actionIsInClosedMpa(
         modelGrid,
@@ -330,7 +334,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var portGrid = portGrid(
       portsFromTable(
-        tableFromCsvFile(inputPath.plus("ports.csv")),
+        tableFromCsvFile(path(inputPath, "ports.csv")),
         "port_code",
         "port_name",
         "lon",
@@ -347,7 +351,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var pathLengthCalculator = pathLengthCalculator(pathFinder, distance);
 
     final var species = speciesFromData(
-      tableFromCsvFile(inputPath.plus("species.csv")),
+      tableFromCsvFile(path(inputPath, "species.csv")),
       "species_code",
       "species_name",
       "life_stage"
@@ -416,19 +420,19 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         PURSE_SEINE_GEAR_CODE,
         simpleEngine(
           speedOf(PURSE_SEINER_VESSEL_SPEED_IN_KNOTS, KNOT),
-          volumeOf(0, LITRE) // we don't consume fuel from our infinite tank
+          volumeOf(0, LITRE) // no fuel is consumed from our infinite fuel tank
         )
       ),
       entry(
         BOTTOM_TRAWLER_GEAR_CODE,
         simpleEngine(
           speedOf(BOTTOM_TRAWLER_CRUISING_SPEED_IN_KNOTS, KNOT),
-          volumeOf(0, LITRE) // we don't consume fuel from our infinite tank
+          volumeOf(0, LITRE) // no fuel is consumed from our infinite fuel tank
         )
       )
     );
 
-    final var fuelTank = infiniteTank();
+    final var fuelTank = infiniteFuelTank();
 
     // How long a vessel would travel to fish at a cell, and from there back to
     // its home port: one definition of each leg for the fishing-location
@@ -460,7 +464,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     );
 
     final var hourlyCostsMap = mapFromTable(
-      tableFromCsvFile(inputPath.plus("operating_costs.csv")),
+      tableFromCsvFile(path(inputPath, "operating_costs.csv")),
       costsKeyFromRow,
       moneyFromRow("cost_per_hour_at_sea", "currency")
     );
@@ -636,10 +640,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var purseSeinerIsReadyForDeparture = allOf(
       isPermitted(departureNow(gear), totalAllowableCatchQuotas),
       condition(timeOfDay(), not(timeIsBefore(purseSeinerDepartureTime))),
-      condition(
-        dayOfWeek(),
-        in(listOf(SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY))
-      ),
+      condition(dayOfWeek(), in(SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY)),
       not(hasStartedFishingTripToday)
     );
 
@@ -658,10 +659,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var bottomTrawlerIsReadyForDeparture = allOf(
       isPermitted(departureNow(gear), totalAllowableCatchQuotas),
       condition(timeOfDay(), not(timeIsBefore(bottomTrawlerDepartureTime))),
-      condition(
-        dayOfWeek(),
-        in(listOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY))
-      ),
+      condition(dayOfWeek(), in(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)),
       not(hasStartedFishingTripToday)
     );
 
@@ -734,7 +732,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     );
 
     final var discardRatiosTable = tableFromCsvFile(
-      inputPath.plus("discard_ratios.csv")
+      path(inputPath, "discard_ratios.csv")
     );
     final var discardRatiosKeyFromRow = multiStringKeyFromRow(
       "species_code",
@@ -764,14 +762,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       doubleFromRow("discard_ratio"),
       0.0
     );
-    final var purseSeineDiscardRates = discardRates(
-      species,
-      purseSeineDiscardRatioBySpecies
-    );
-    final var bottomTrawlerDiscardRates = discardRates(
-      species,
-      bottomTrawlerDiscardRatioBySpecies
-    );
 
     final var discardMortality = uniformDiscardMortality(1);
 
@@ -781,7 +771,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       fuelTank,
       currentCellFisheable(fisheableBiomassGrids),
       compositeCatchSorting(
-        purseSeineDiscardRates,
+        fixedRateDiscarding(species, purseSeineDiscardRatioBySpecies),
         proportionallyLimitingBiomassToHold()
       ),
       discardMortality
@@ -792,7 +782,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       fuelTank,
       currentCellFisheable(fisheableBiomassGrids),
       compositeCatchSorting(
-        bottomTrawlerDiscardRates,
+        fixedRateDiscarding(species, bottomTrawlerDiscardRatioBySpecies),
         proportionallyLimitingBiomassToHold()
       ),
       discardMortality
@@ -815,14 +805,14 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // from it.
     final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
-      trip(some(homePort()), travelToTripDestination, dockAtDestination())
+      makeTrip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
 
     final var purseSeinerBehaviour = doFallback(
       travelHome,
       doSequence(
         checkThat(purseSeinerIsReadyForDeparture),
-        fishingTrip(
+        makeFishingTrip(
           purseSeinerInitialDestinationPicker,
           timeAtSeaCost(hourlyCost),
           repeatUntilFailure(
@@ -852,7 +842,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       travelHome,
       doSequence(
         checkThat(bottomTrawlerIsReadyForDeparture),
-        fishingTrip(
+        makeFishingTrip(
           bottomTrawlerInitialDestinationPicker,
           timeAtSeaCost(hourlyCost),
           repeatUntilFailure(
@@ -924,7 +914,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var vesselRegister = scheduledByDateTime(
       euFleetRegister(
-        tableFromCsvFile(inputPath.plus("fleet_register.csv")),
+        tableFromCsvFile(path(inputPath, "fleet_register.csv")),
         vesselSpecification,
 
         List.of("main_fishing_gear", "country_of_registration", "loa")
@@ -937,7 +927,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         fleet,
         tableLookup(
           costsKeyFromVessel,
-          tableFromCsvFile(inputPath.plus("operating_costs.csv")),
+          tableFromCsvFile(path(inputPath, "operating_costs.csv")),
           costsKeyFromRow,
           moneyFromRow("fixed_cost_per_day", "currency")
         )

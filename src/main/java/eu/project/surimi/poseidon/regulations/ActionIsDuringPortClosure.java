@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
  * action's date. The home port and gear codes are those the acting vessel had
  * when it took the action: its recorded home port and gear-code attribute. A
  * port/gear pair missing from {@code portClosures} is treated as never closed,
- * matching {@link PortClosuresFromTableFactory}'s absence semantics.
+ * matching {@link PortClosuresFactory}'s absence semantics.
  * <p>
  * {@code portClosures} gives each port/gear pair's windows season by season,
  * for the seasons the source data was built for. Within those seasons, only

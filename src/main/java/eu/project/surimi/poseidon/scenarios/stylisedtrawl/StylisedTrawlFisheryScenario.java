@@ -87,7 +87,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassH
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
-import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteTank;
+import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.envelope;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
@@ -198,7 +198,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     final var departureTime = time(7, 0, 0);
 
     final var inputPath = path(INPUT_PATH);
-    final var bathymetricGridPath = inputPath.plus("bathymetry_grid.asc");
+    final var bathymetricGridPath = path(inputPath, "bathymetry_grid.asc");
 
     final var allCellsGrid = modelGridFromGridFile(bathymetricGridPath);
     final var modelGrid = modelGridWithActiveCells(
@@ -237,7 +237,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var portGrid = portGrid(
       portsFromTable(
-        tableFromCsvFile(inputPath.plus("ports.csv")),
+        tableFromCsvFile(path(inputPath, "ports.csv")),
         "port_code",
         "port_name",
         "lon",
@@ -268,10 +268,10 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var engine = simpleEngine(
       speedOf(CRUISING_SPEED_IN_KNOTS, KNOT),
-      volumeOf(0, LITRE) // we don't consume fuel from our infinite tank
+      volumeOf(0, LITRE) // we don't consume fuel from our infinite fuel tank
     );
 
-    final var fuelTank = infiniteTank();
+    final var fuelTank = infiniteFuelTank();
 
     final var travelTimeToCell = travelTimeToCell(engine, pathLengthCalculator);
     final var travelTimeHomeFromCell = travelTimeHomeFromCell(
@@ -336,7 +336,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     );
 
     final var hourlyCostsMap = mapFromTable(
-      tableFromCsvFile(inputPath.plus("operating_costs.csv")),
+      tableFromCsvFile(path(inputPath, "operating_costs.csv")),
       costsKeyFromRow,
       moneyFromRow("cost_per_hour_at_sea", "currency")
     );
@@ -448,10 +448,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     // Trawlers depart in the morning and return the same day
     final var vesselIsReadyForDeparture = allOf(
       condition(timeOfDay(), not(timeIsBefore(departureTime))),
-      condition(
-        dayOfWeek(),
-        in(listOf(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY))
-      ),
+      condition(dayOfWeek(), in(MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY)),
       not(hasStartedFishingTripToday)
     );
 
@@ -508,7 +505,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
-      trip(some(homePort()), travelToTripDestination, dockAtDestination())
+      makeTrip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
 
     // In order of priority: each of these may rely on the ones above it not
@@ -517,7 +514,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       travelHome,
       doSequence(
         checkThat(vesselIsReadyForDeparture),
-        fishingTrip(
+        makeFishingTrip(
           initialDestinationPicker,
           timeAtSeaCost(hourlyCost),
           repeatUntilFailure(

@@ -92,7 +92,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCa
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
-import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteTank;
+import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
@@ -147,11 +147,15 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
   @Override
   public Scenario get() {
     final var inputPath = path(INPUT_PATH);
-    final var bathymetricGridPath = inputPath.plus("bathymetry_grid.asc");
+    final var bathymetricGridPath = path(inputPath, "bathymetry_grid.asc");
     final var allCellsGrid = modelGridFromGridFile(bathymetricGridPath);
     final var modelGrid = modelGridWithActiveCells(
       allCellsGrid,
-      cellSetFromGridFile(inputPath.plus("exclusion_grid.asc"), allCellsGrid, 0)
+      cellSetFromGridFile(
+        path(inputPath, "exclusion_grid.asc"),
+        allCellsGrid,
+        0
+      )
     );
     final var bathymetricGrid = bathymetricGridFromGridFile(
       bathymetricGridPath,
@@ -162,7 +166,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     final var distanceCalculator = haversineDistanceCalculator(modelGrid);
     final var portGrid = portGrid(
       portsFromTable(
-        tableFromCsvFile(inputPath.plus("ports.csv")),
+        tableFromCsvFile(path(inputPath, "ports.csv")),
         "port_code",
         "port_name",
         "lon",
@@ -176,7 +180,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       oneBiomassMarketPerPort(portGrid, "EUR")
     );
     final var species = speciesFromData(
-      tableFromCsvFile(inputPath.plus("species.csv")),
+      tableFromCsvFile(path(inputPath, "species.csv")),
       "species_code",
       "species_name",
       "life_stage"
@@ -195,7 +199,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     final var gearCodes = List.of("LNB", "MHI", "OTB", "PS", "TBS");
     final var vesselGearCode = stringAttribute("main_fishing_gear");
     final var fleetCharacteristics = tableFromCsvFile(
-      inputPath.plus("fleet_characteristics.csv")
+      path(inputPath, "fleet_characteristics.csv")
     );
     final var cruisingSpeeds = mapFromTable(
       fleetCharacteristics,
@@ -260,7 +264,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         monthDayFromRow("season_end")
       )
     );
-    final var fleetCosts = tableFromCsvFile(inputPath.plus("fleet_costs.csv"));
+    final var fleetCosts = tableFromCsvFile(path(inputPath, "fleet_costs.csv"));
     final var costPerHourAtSea = tableLookup(
       vesselGearCode,
       fleetCosts,
@@ -354,18 +358,18 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
         )
         .toList()
     );
-    final var fuelTank = infiniteTank();
+    final var fuelTank = infiniteFuelTank();
 
     final var habitatGrids = staticGridsFromNetCdf(
       modelGrid,
       staticNetCdfGridReader(
-        inputPath.plus("habitat_grids.nc"),
+        path(inputPath, "habitat_grids.nc"),
         "latitude",
         "longitude"
       )
     );
     final var fishingHabitatRestrictions = tableFromCsvFile(
-      inputPath.plus("fishing_habitat_restrictions.csv")
+      path(inputPath, "fishing_habitat_restrictions.csv")
     );
     final var fishingHabitatsByGearCode = collect(
       fishingHabitatRestrictions,
@@ -599,7 +603,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     );
     final var travelHome = doSequence(
       checkThat(not(vesselIsDockedAt(homePort()))),
-      trip(some(homePort()), travelToTripDestination, dockAtDestination())
+      makeTrip(some(homePort()), travelToTripDestination, dockAtDestination())
     );
     // In order of priority: each of these may rely on the ones above it not
     // having applied. The day's wait also follows a planned trip that falls
@@ -623,7 +627,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           plannedInitialDestination(tripPlanner),
           cellIsEligibleAsInitialDestination
         ),
-        fishingTrip(
+        makeFishingTrip(
           some(plannedInitialDestination(tripPlanner)),
           List.of(
             timeAtSeaCost(costPerHourAtSea),
@@ -699,7 +703,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     );
     final var vesselRegister = scheduledByDateTime(
       euFleetRegister(
-        tableFromCsvFile(inputPath.plus("fleet_register.csv")),
+        tableFromCsvFile(path(inputPath, "fleet_register.csv")),
         vesselSpecification,
         List.of("main_fishing_gear", "country_of_registration")
       )

@@ -22,44 +22,43 @@
 
 package eu.project.surimi.poseidon.regulations;
 
-import static eu.project.surimi.poseidon.regulations.Factories.mpaClosedMonths;
+import static eu.project.surimi.poseidon.regulations.Factories.mpaFleetRestrictions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
-import java.time.Month;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-class MpaClosedMonthsFromTableFactoryTest {
+class MpaFleetRestrictionsFactoryTest {
 
   private static final String DATA = """
-  mpa_id,month,closed
-  mpa_4,1,TRUE
-  mpa_4,2,TRUE
-  mpa_4,3,
-  mpa_15,1,FALSE
-  mpa_15,5,TRUE
-  mpa_15,6,TRUE
-  mpa_99,1,FALSE
-  mpa_99,2,FALSE
+  mpa_id,gear_code,country_code
+  mpa_4,OTB,ESP
+  mpa_4,PS,ESP
+  mpa_15,PS,ESP
   """;
 
   @Test
-  void groupsClosedMonthsByMpaAndOmitsMpasWithNoClosures() {
-    final Map<String, ?> closedMonths = resolve(
-      mpaClosedMonths(tableFromCsvString(DATA), "mpa_id", "month", "closed"),
+  void groupsRestrictedFleetsByMpaAndOmitsMpasWithNoRestrictions() {
+    final Map<String, ?> restrictions = resolve(
+      mpaFleetRestrictions(
+        tableFromCsvString(DATA),
+        "mpa_id",
+        "gear_code",
+        "country_code"
+      ),
       GLOBAL_SCOPE
     ).get();
 
-    assertThat(closedMonths).containsOnlyKeys("mpa_4", "mpa_15");
-    assertThat(closedMonths.get("mpa_4")).isEqualTo(
-      Set.of(Month.JANUARY, Month.FEBRUARY)
+    assertThat(restrictions).containsOnlyKeys("mpa_4", "mpa_15");
+    assertThat(restrictions.get("mpa_4")).isEqualTo(
+      Set.of(new GearCountry("OTB", "ESP"), new GearCountry("PS", "ESP"))
     );
-    assertThat(closedMonths.get("mpa_15")).isEqualTo(
-      Set.of(Month.MAY, Month.JUNE)
+    assertThat(restrictions.get("mpa_15")).isEqualTo(
+      Set.of(new GearCountry("PS", "ESP"))
     );
   }
 }

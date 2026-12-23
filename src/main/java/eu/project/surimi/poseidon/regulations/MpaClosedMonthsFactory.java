@@ -57,7 +57,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MpaClosedMonthsFromTableFactory<S extends Scope> extends DerivedLevelFactory<
+public class MpaClosedMonthsFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ImmutableMap<String, ImmutableSet<Month>>
 > {

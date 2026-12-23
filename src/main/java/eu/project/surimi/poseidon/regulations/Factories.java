@@ -60,16 +60,16 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link MpaClosedMonthsFromTableFactory} reading the given table
+   * @return a {@link MpaClosedMonthsFactory} reading the given table
    *         columns.
    */
-  public static <S extends Scope> MpaClosedMonthsFromTableFactory<S> mpaClosedMonths(
+  public static <S extends Scope> MpaClosedMonthsFactory<S> mpaClosedMonths(
     final Factory<? super S, Table> table,
     final String mpaIdColumnName,
     final String monthColumnName,
     final String closedColumnName
   ) {
-    return new MpaClosedMonthsFromTableFactory<>(
+    return new MpaClosedMonthsFactory<>(
       table,
       mpaIdColumnName,
       monthColumnName,
@@ -78,16 +78,16 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link MpaFleetRestrictionsFromTableFactory} reading the given
+   * @return a {@link MpaFleetRestrictionsFactory} reading the given
    *         table columns.
    */
-  public static <S extends Scope> MpaFleetRestrictionsFromTableFactory<S> mpaFleetRestrictions(
+  public static <S extends Scope> MpaFleetRestrictionsFactory<S> mpaFleetRestrictions(
     final Factory<? super S, Table> table,
     final String mpaIdColumnName,
     final String gearCodeColumnName,
     final String countryCodeColumnName
   ) {
-    return new MpaFleetRestrictionsFromTableFactory<>(
+    return new MpaFleetRestrictionsFactory<>(
       table,
       mpaIdColumnName,
       gearCodeColumnName,
@@ -139,10 +139,10 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link PortClosuresFromTableFactory} reading the given table
+   * @return a {@link PortClosuresFactory} reading the given table
    *         columns.
    */
-  public static <S extends Scope> PortClosuresFromTableFactory<S> portClosures(
+  public static <S extends Scope> PortClosuresFactory<S> portClosures(
     final Factory<? super S, Table> table,
     final String portCodeColumnName,
     final String gearCodeColumnName,
@@ -150,7 +150,7 @@ public final class Factories {
     final String startDateColumnName,
     final String endDateColumnName
   ) {
-    return new PortClosuresFromTableFactory<>(
+    return new PortClosuresFactory<>(
       table,
       portCodeColumnName,
       gearCodeColumnName,
