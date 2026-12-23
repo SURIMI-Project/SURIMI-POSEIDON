@@ -801,7 +801,7 @@ components:
               tripPlanner: *id044
         - !!uk.ac.ox.poseidon.fishing.vessels.FishingTripBlockFactory
           children:
-          - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailTaskFactory
+          - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailureFactory
             child: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
               children:
               - *id045

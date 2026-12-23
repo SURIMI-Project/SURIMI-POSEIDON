@@ -73,7 +73,7 @@ import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishing
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.checkIfFishingHereAndNowIsLegal;
@@ -629,7 +629,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
             timeAtSeaCost(costPerHourAtSea),
             timeFishedCost(costPerHourFishing)
           ),
-          untilFail(
+          untilFailure(
             sequenceTask(
               travelToTripDestination,
               waitFor(durationUntilTimeWindowOpens(now(), fishingHours)),

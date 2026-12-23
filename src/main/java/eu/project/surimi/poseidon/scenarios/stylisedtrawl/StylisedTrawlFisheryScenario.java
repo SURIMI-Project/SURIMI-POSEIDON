@@ -69,7 +69,7 @@ import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishing
 import static uk.ac.ox.poseidon.fishing.social.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
@@ -520,7 +520,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
         fishingTrip(
           initialDestinationPicker,
           timeAtSeaCost(hourlyCost),
-          untilFail(
+          untilFailure(
             sequenceTask(
               travelToTripDestination,
               fishingTask,
