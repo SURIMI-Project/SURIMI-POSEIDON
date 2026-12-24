@@ -99,11 +99,11 @@ public class MinimalScenarioWithUI extends ScenarioWithUI {
   // Every species shares the one carrying capacity grid, which the portrayal
   // pairs with each species' biomass grid in turn
   private static ListOfFactory<
-    SimulationScope<Void>,
+    SimulationScope<?>,
     CarryingCapacityGrid
   > carryingCapacityGridPerSpecies(final Scenario scenario) {
     final Factory<
-      SimulationScope<Void>,
+      SimulationScope<?>,
       CarryingCapacityGrid
     > carryingCapacityGrid = scenario.component("carryingCapacityGrid");
     return listOf(

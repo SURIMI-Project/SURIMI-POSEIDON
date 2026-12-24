@@ -300,13 +300,15 @@ components:
                     }
                 referenceDateTime: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTimeFactory {
                   }
-            subject: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            subject: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
         - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
           duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
             endDateTime: *id018
-            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
       - !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
         children:
         - !!uk.ac.ox.poseidon.fishing.tasks.general.CheckThatFactory
@@ -336,12 +338,14 @@ components:
                       valueBuilder: !!uk.ac.ox.poseidon.io.tables.MonthDayFromRowFactory {
                         columnName: season_start
                       }
-            subject: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            subject: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
         - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
           duration: !!uk.ac.ox.poseidon.core.time.windows.DurationUntilTimeWindowOpensFactory
-            dateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            dateTime: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
             timeWindow: *id019
       - !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
         children:
@@ -355,8 +359,9 @@ components:
                     pathLengthCalculator: &id034 !!uk.ac.ox.poseidon.geography.paths.PathLengthCalculatorFactory
                       distance: *id015
                       pathFinder: *id021
-                  referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-                    }
+                  referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                    clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                      }
                 timeWindow: &id046 !!uk.ac.ox.poseidon.core.time.windows.DailyTimeWindowFactory
                   endTime: !!uk.ac.ox.poseidon.core.functions.MapLookupFactory
                     defaultValue: null
@@ -380,8 +385,9 @@ components:
                       valueBuilder: !!uk.ac.ox.poseidon.io.tables.TimeOfDayFromRowFactory {
                         columnName: fishing_start_time
                       }
-              referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-                }
+              referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                  }
             initialDestinationPicker: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
               epsilon: &id053 !!uk.ac.ox.poseidon.core.functions.MapLookupFactory
                 defaultValue: null
@@ -792,8 +798,9 @@ components:
           duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
             endDateTime: !!uk.ac.ox.poseidon.fishing.trips.PlannedDepartureDateTimeFactory
               tripPlanner: *id044
-            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
         - !!uk.ac.ox.poseidon.fishing.tasks.general.CheckThatFactory
           predicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
             predicate: *id041
@@ -807,8 +814,9 @@ components:
               - *id045
               - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
                 duration: !!uk.ac.ox.poseidon.core.time.windows.DurationUntilTimeWindowOpensFactory
-                  dateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-                    }
+                  dateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                    clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                      }
                   timeWindow: *id046
               - !!uk.ac.ox.poseidon.fishing.tasks.fishing.CheckIfFishingHereAndNowIsLegalFactory
                 gear: *id037
@@ -885,8 +893,9 @@ components:
                         subject: !!uk.ac.ox.poseidon.core.functions.CombinedDurationFactory
                           durations:
                           - !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
-                            endDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-                              }
+                            endDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                                }
                             startDateTime: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripStartDateTimeFactory {
                               }
                           - *id026

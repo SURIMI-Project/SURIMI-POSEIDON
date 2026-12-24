@@ -22,8 +22,6 @@
 
 package eu.project.surimi.poseidon.ewe;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,6 +32,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link CaughtInEcopath}, built
@@ -44,15 +43,19 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CaughtInEcopathFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, EcopathGroup, Boolean>>
-  implements ReporterFactory<S, Object, EcopathGroup, Boolean>
+public class CaughtInEcopathFactory
+  extends ReporterFactory<Object, EcopathGroup, Boolean>
 {
 
-  private final Factory<? super S, ? extends EcopathCatches> ecopathCatches;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends EcopathCatches
+  > ecopathCatches;
 
   @Override
-  protected Reporter<Object, EcopathGroup, Boolean> newInstance(final S scope) {
+  protected Reporter<Object, EcopathGroup, Boolean> newInstance(
+    final Scope scope
+  ) {
     return new CaughtInEcopath(resolve(ecopathCatches, scope).get());
   }
 }

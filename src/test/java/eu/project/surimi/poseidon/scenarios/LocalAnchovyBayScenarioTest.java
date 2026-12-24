@@ -408,16 +408,15 @@ class LocalAnchovyBayScenarioTest {
         final var exploiter = (GreedyPickerFactory<?, ?>) picker.getExploiter();
         final var cellEligibility = (AllOfFactory<
           ?,
-          ?,
           ?
         >) explorer.getCellEligibilityCriterion();
         assertThat(exploiter.getOptionEligibilityCriterion()).isSameAs(
           cellEligibility
         );
-        final var cellIsFishable = (AllOfFactory<?, ?, ?>) cellEligibility
+        final var cellIsFishable = (AllOfFactory<?, ?>) cellEligibility
           .getPredicates()
           .getFirst();
-        final var habitatAccess = (AnyOfFactory<?, ?, ?>) cellIsFishable
+        final var habitatAccess = (AnyOfFactory<?, ?>) cellIsFishable
           .getPredicates()
           .getLast();
         assertThat(
@@ -425,7 +424,7 @@ class LocalAnchovyBayScenarioTest {
             .getPredicates()
             .stream()
             .skip(1)
-            .map(branch -> habitatAndGridLayer((AllOfFactory<?, ?, ?>) branch))
+            .map(branch -> habitatAndGridLayer((AllOfFactory<?, ?>) branch))
             .toList()
         ).containsExactlyInAnyOrderElementsOf(
           habitats
@@ -440,9 +439,9 @@ class LocalAnchovyBayScenarioTest {
   // after its wait in port then rejects, and lose a day at each attempt.
   @Test
   void thePlannedCellIsCheckedWithThePredicateItWasPickedWith() {
-    final ConditionFactory<?, ?, ?, ?> plannedCellCheck = factoryInventory
+    final ConditionFactory<?, ?, ?> plannedCellCheck = factoryInventory
       .factoriesOfClass(ConditionFactory.class)
-      .map(condition -> (ConditionFactory<?, ?, ?, ?>) condition)
+      .map(condition -> (ConditionFactory<?, ?, ?>) condition)
       .filter(
         condition ->
           condition.getSubject() instanceof PlannedInitialDestinationFactory
@@ -454,26 +453,22 @@ class LocalAnchovyBayScenarioTest {
     );
   }
 
-  private static Tuple habitatAndGridLayer(final AllOfFactory<?, ?, ?> branch) {
-    final var membership = (ConditionFactory<?, ?, ?, ?>) branch
+  private static Tuple habitatAndGridLayer(final AllOfFactory<?, ?> branch) {
+    final var membership = (ConditionFactory<?, ?, ?>) branch
       .getPredicates()
       .getFirst();
     final var containsFactory = (ContainsFactory<
       ?,
-      ?,
       ?
     >) membership.getPredicate();
-    final var constantFactory = (ConstantFactory<
-      ?,
-      ?
-    >) containsFactory.getValue();
+    final var constantFactory = (ConstantFactory<?>) containsFactory.getValue();
     final var habitat = (
       (ObjectFactory<?>) constantFactory.getObject()
     ).getValue();
-    final var positiveShare = (ConditionFactory<?, ?, ?, ?>) branch
+    final var positiveShare = (ConditionFactory<?, ?, ?>) branch
       .getPredicates()
       .getLast();
-    final var reading = (GridReadingFactory<?>) positiveShare.getSubject();
+    final var reading = (GridReadingFactory) positiveShare.getSubject();
     final var gridEntry = (MapEntryFactory<?, ?, ?>) reading.getGrid();
     return tuple(habitat, gridEntry.getKey());
   }
@@ -1331,7 +1326,7 @@ class LocalAnchovyBayScenarioTest {
           row -> durationFromHoursColumn(row, "set_duration_in_hours")
         )
       );
-    final var eligibilityFactory = (AllOfFactory<?, ?, ?>) exploiterOf(
+    final var eligibilityFactory = (AllOfFactory<?, ?>) exploiterOf(
       departurePicker()
     ).getOptionEligibilityCriterion();
     final var fishabilityFactory = eligibilityFactory
@@ -1752,7 +1747,7 @@ class LocalAnchovyBayScenarioTest {
 
   private static boolean isTripLimit(final Object node) {
     return (
-      node instanceof final MapLookupFactory<?, ?, ?, ?, ?> lookup &&
+      node instanceof final MapLookupFactory<?, ?, ?, ?> lookup &&
       lookup.getMap() instanceof final MapFromTableFactory<?, ?, ?> map &&
       map.getValueBuilder() instanceof final DurationFromRowFactory<?> column &&
       column.getColumnName().equals("trip_limit_in_hours")

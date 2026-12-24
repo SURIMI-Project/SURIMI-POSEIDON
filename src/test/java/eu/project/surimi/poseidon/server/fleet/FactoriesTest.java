@@ -32,7 +32,6 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.d
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Scope;
 
 class FactoriesTest {
 
@@ -44,7 +43,7 @@ class FactoriesTest {
       doubleAttribute("loa"),
       entry("VL1218", 12.0)
     );
-    final FleetSegmentMapperFactory<Scope> factory = fleetSegmentMapper(
+    final FleetSegmentMapperFactory factory = fleetSegmentMapper(
       gearCode,
       countryCode,
       vesselLengthClass,

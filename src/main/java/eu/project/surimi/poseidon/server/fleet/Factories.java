@@ -24,7 +24,6 @@ package eu.project.surimi.poseidon.server.fleet;
 
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * Static entry points for building this package's factories, mirroring the YAML
@@ -41,21 +40,15 @@ public final class Factories {
    *         class or scale
    * @see FleetSegmentMapper
    */
-  public static <S extends Scope> FleetSegmentMapperFactory<S> fleetSegmentMapper(
+  public static FleetSegmentMapperFactory fleetSegmentMapper(
+    final ReporterFactory<? super HasAttributes, ? super Void, String> gearCode,
     final ReporterFactory<
-      ? super S,
-      ? super HasAttributes,
-      ? super Void,
-      String
-    > gearCode,
-    final ReporterFactory<
-      ? super S,
       ? super HasAttributes,
       ? super Void,
       String
     > countryCode
   ) {
-    return new FleetSegmentMapperFactory<>(gearCode, countryCode, null, null);
+    return new FleetSegmentMapperFactory(gearCode, countryCode, null, null);
   }
 
   /**
@@ -66,28 +59,21 @@ public final class Factories {
    * @param scale             the scale every segment has
    * @return a {@link FleetSegmentMapperFactory}
    */
-  public static <S extends Scope> FleetSegmentMapperFactory<S> fleetSegmentMapper(
+  public static FleetSegmentMapperFactory fleetSegmentMapper(
+    final ReporterFactory<? super HasAttributes, ? super Void, String> gearCode,
     final ReporterFactory<
-      ? super S,
-      ? super HasAttributes,
-      ? super Void,
-      String
-    > gearCode,
-    final ReporterFactory<
-      ? super S,
       ? super HasAttributes,
       ? super Void,
       String
     > countryCode,
     final ReporterFactory<
-      ? super S,
       ? super HasAttributes,
       ? super Void,
       String
     > vesselLengthClass,
     final String scale
   ) {
-    return new FleetSegmentMapperFactory<>(
+    return new FleetSegmentMapperFactory(
       gearCode,
       countryCode,
       vesselLengthClass,

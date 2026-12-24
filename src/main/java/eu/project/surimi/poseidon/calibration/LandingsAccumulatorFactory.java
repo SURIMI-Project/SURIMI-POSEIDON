@@ -47,7 +47,6 @@ public class LandingsAccumulatorFactory
 {
 
   private final ReporterFactory<
-    ? super SimulationScope<?>,
     ? super HasAttributes,
     ? super Void,
     String

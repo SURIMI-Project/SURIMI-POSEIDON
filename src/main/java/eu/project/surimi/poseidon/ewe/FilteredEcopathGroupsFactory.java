@@ -57,7 +57,6 @@ public class FilteredEcopathGroupsFactory
     ? extends List<EcopathGroup>
   > groups;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super EcopathGroup,
     Boolean

@@ -39,10 +39,7 @@ import java.util.List;
 import org.apache.commons.beanutils.PropertyUtils;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -56,7 +53,6 @@ import uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SimpleFieldPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SpeciesBiomassFieldsPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.VesselFieldPortrayalFactory;
-import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
  * GUI wrapper for {@link NorthwesternMedScenario}: displays bathymetry, species
@@ -183,20 +179,13 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
     );
   }
 
-  @SuppressWarnings("unchecked")
   private static FishingAtCellIsPermittedFactory fishingAtCellIsPermittedNow(
     final Scenario scenario,
     final String regulationsName
   ) {
-    // Scenario.component types every factory as needing SimulationScope<Void>;
-    // regulations are built the same way in any simulation scope.
-    final Factory<?, ?> regulations = scenario.component(regulationsName);
     return fishingAtCellIsPermitted(
       gearOf(scenario),
-      (Factory<
-        SimulationScope<?>,
-        Regulations<? super ExtendedFishingAction>
-      >) regulations,
+      scenario.component(regulationsName),
       now()
     );
   }

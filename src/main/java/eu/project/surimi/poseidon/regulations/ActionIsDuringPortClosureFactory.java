@@ -22,8 +22,6 @@
 
 package eu.project.surimi.poseidon.regulations;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedMap;
@@ -39,6 +37,7 @@ import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 
 /**
@@ -50,16 +49,12 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ActionIsDuringPortClosureFactory<S extends Scope>
-  extends DerivedLevelFactory<
-    S,
-    Reporter<Object, ExtendedFishingAction, Boolean>
-  >
-  implements ReporterFactory<S, Object, ExtendedFishingAction, Boolean>
+public class ActionIsDuringPortClosureFactory
+  extends ReporterFactory<Object, ExtendedFishingAction, Boolean>
 {
 
   private final Factory<
-    ? super S,
+    ? super SimulationScope<?>,
     ImmutableMap<
       String,
       ImmutableMap<
@@ -69,7 +64,6 @@ public class ActionIsDuringPortClosureFactory<S extends Scope>
     >
   > portClosures;
   private final ReporterFactory<
-    ? super S,
     ? super HasAttributes,
     ? super Void,
     String
@@ -77,7 +71,7 @@ public class ActionIsDuringPortClosureFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, ExtendedFishingAction, Boolean> newInstance(
-    final S scope
+    final Scope scope
   ) {
     return new ActionIsDuringPortClosure(
       resolve(portClosures, scope).get(),

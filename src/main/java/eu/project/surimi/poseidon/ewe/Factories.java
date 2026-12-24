@@ -180,16 +180,19 @@ public final class Factories {
    *         true iff some fleet lands or discards some of the group
    * @see CaughtInEcopath
    */
-  public static <S extends Scope> CaughtInEcopathFactory<S> caughtInEcopath(
-    final Factory<? super S, ? extends EcopathCatches> ecopathCatches
+  public static CaughtInEcopathFactory caughtInEcopath(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends EcopathCatches
+    > ecopathCatches
   ) {
-    return new CaughtInEcopathFactory<>(ecopathCatches);
+    return new CaughtInEcopathFactory(ecopathCatches);
   }
 
   /**
    * @param propertyPath the dotted path of properties to follow from the
    *                     group, e.g. {@code "id"} or {@code "name"}
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link uk.ac.ox.poseidon.core.functions.ObjectProperty} of an
    *         Ecopath group
    * @see EcopathGroupPropertyFactory
@@ -212,12 +215,7 @@ public final class Factories {
       ? super SimulationScope<Void>,
       ? extends List<EcopathGroup>
     > ecopathGroups,
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super EcopathGroup,
-      Boolean
-    > predicate
+    final ReporterFactory<? super Void, ? super EcopathGroup, Boolean> predicate
   ) {
     return new FilteredEcopathGroupsFactory(ecopathGroups, predicate);
   }

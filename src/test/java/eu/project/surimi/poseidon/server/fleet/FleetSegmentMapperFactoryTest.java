@@ -35,7 +35,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -43,7 +42,7 @@ class FleetSegmentMapperFactoryTest {
 
   @Test
   void buildsMapperFromConfiguredValues() {
-    final FleetSegmentMapperFactory<Scope> factory = fleetSegmentMapper(
+    final FleetSegmentMapperFactory factory = fleetSegmentMapper(
       stringAttribute("main_fishing_gear"),
       stringAttribute("country_of_registration"),
       intervalLabel(doubleAttribute("loa"), entry("VL0612", 0.0)),
@@ -69,7 +68,7 @@ class FleetSegmentMapperFactoryTest {
 
   @Test
   void mapsVesselWithoutLengthClassOrScale() {
-    final FleetSegmentMapperFactory<Scope> factory = fleetSegmentMapper(
+    final FleetSegmentMapperFactory factory = fleetSegmentMapper(
       stringAttribute("main_fishing_gear"),
       stringAttribute("country_of_registration")
     );
@@ -100,7 +99,7 @@ class FleetSegmentMapperFactoryTest {
     );
 
     @SuppressWarnings("unchecked")
-    final var loaded = (FleetSegmentMapperFactory<Scope>) new ScenarioLoader(
+    final var loaded = (FleetSegmentMapperFactory) new ScenarioLoader(
       "eu.project.surimi"
     )
       .load(yaml)
@@ -117,7 +116,7 @@ class FleetSegmentMapperFactoryTest {
 
   @Test
   void supportsAlternativeConfiguredValues() {
-    final FleetSegmentMapperFactory<Scope> factory = fleetSegmentMapper(
+    final FleetSegmentMapperFactory factory = fleetSegmentMapper(
       stringAttribute("gear"),
       stringAttribute("flag_state"),
       intervalLabel(doubleAttribute("lbp"), entry("VL1218", 12.0)),

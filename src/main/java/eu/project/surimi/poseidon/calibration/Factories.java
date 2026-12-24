@@ -24,7 +24,6 @@ package eu.project.surimi.poseidon.calibration;
 
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Static entry points for building this package's calibration-support
@@ -40,12 +39,7 @@ public final class Factories {
    * @return a {@link LandingsAccumulatorFactory}.
    */
   public static LandingsAccumulatorFactory landingsAccumulator(
-    final ReporterFactory<
-      ? super SimulationScope<?>,
-      ? super HasAttributes,
-      ? super Void,
-      String
-    > gearCode
+    final ReporterFactory<? super HasAttributes, ? super Void, String> gearCode
   ) {
     return new LandingsAccumulatorFactory(gearCode);
   }

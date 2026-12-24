@@ -43,26 +43,22 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FleetSegmentMapperFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  FleetSegmentMapper
-> {
+public class FleetSegmentMapperFactory
+  extends DerivedLevelFactory<Scope, FleetSegmentMapper>
+{
 
   private final ReporterFactory<
-    ? super S,
     ? super HasAttributes,
     ? super Void,
     String
   > gearCode;
   private final ReporterFactory<
-    ? super S,
     ? super HasAttributes,
     ? super Void,
     String
   > countryCode;
   /** Absent when this scenario's segments have no length class. */
   private final @Nullable ReporterFactory<
-    ? super S,
     ? super HasAttributes,
     ? super Void,
     String
@@ -70,7 +66,7 @@ public class FleetSegmentMapperFactory<S extends Scope> extends DerivedLevelFact
   private final @Nullable String scale;
 
   @Override
-  protected FleetSegmentMapper newInstance(final S scope) {
+  protected FleetSegmentMapper newInstance(final Scope scope) {
     return new FleetSegmentMapper(
       resolve(gearCode, scope).get(),
       resolve(countryCode, scope).get(),

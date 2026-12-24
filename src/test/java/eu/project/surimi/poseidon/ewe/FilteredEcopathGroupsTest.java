@@ -62,7 +62,7 @@ class FilteredEcopathGroupsTest {
 
   // Cod is landed and Shrimp only discarded; Whales has a row with no catch,
   // and Detritus no row at all
-  private static final CaughtInEcopathFactory<Scope> GROUP_IS_CAUGHT_IN_ECOPATH =
+  private static final CaughtInEcopathFactory GROUP_IS_CAUGHT_IN_ECOPATH =
     caughtInEcopath(
       ecopathCatchesFromTable(
         tableFromCsvString(

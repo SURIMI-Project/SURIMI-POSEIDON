@@ -104,31 +104,28 @@ public final class Factories {
    *         months, and fleet restrictions into a single fishing-action
    *         predicate.
    */
-  public static <S extends Scope> ActionIsInClosedMpaFactory<S> actionIsInClosedMpa(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final Factory<? super S, ImmutableMap<String, DoubleGridWrapper>> mpaGrids,
+  public static ActionIsInClosedMpaFactory actionIsInClosedMpa(
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
+      ImmutableMap<String, DoubleGridWrapper>
+    > mpaGrids,
+    final Factory<
+      ? super SimulationScope<?>,
       ImmutableMap<String, ImmutableSet<Month>>
     > mpaClosedMonths,
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
       ImmutableMap<String, ImmutableSet<GearCountry>>
     > mpaFleetRestrictions,
+    final ReporterFactory<? super HasAttributes, ? super Void, String> gearCode,
     final ReporterFactory<
-      ? super S,
-      ? super HasAttributes,
-      ? super Void,
-      String
-    > gearCode,
-    final ReporterFactory<
-      ? super S,
       ? super HasAttributes,
       ? super Void,
       String
     > countryCode
   ) {
-    return new ActionIsInClosedMpaFactory<>(
+    return new ActionIsInClosedMpaFactory(
       modelGrid,
       mpaGrids,
       mpaClosedMonths,
@@ -167,9 +164,9 @@ public final class Factories {
    * @return a {@link ActionIsDuringPortClosureFactory} turning port closure
    *         windows into a fishing-action predicate.
    */
-  public static <S extends Scope> ActionIsDuringPortClosureFactory<S> actionIsDuringPortClosure(
+  public static ActionIsDuringPortClosureFactory actionIsDuringPortClosure(
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
       ImmutableMap<
         String,
         ImmutableMap<
@@ -178,13 +175,8 @@ public final class Factories {
         >
       >
     > portClosures,
-    final ReporterFactory<
-      ? super S,
-      ? super HasAttributes,
-      ? super Void,
-      String
-    > gearCode
+    final ReporterFactory<? super HasAttributes, ? super Void, String> gearCode
   ) {
-    return new ActionIsDuringPortClosureFactory<>(portClosures, gearCode);
+    return new ActionIsDuringPortClosureFactory(portClosures, gearCode);
   }
 }
