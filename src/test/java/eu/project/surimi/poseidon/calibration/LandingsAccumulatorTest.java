@@ -25,13 +25,17 @@ package eu.project.surimi.poseidon.calibration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static tech.units.indriya.unit.Units.KILOGRAM;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
+import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 
 final class LandingsAccumulatorTest {
@@ -42,11 +46,14 @@ final class LandingsAccumulatorTest {
       (_, _) -> "OTB"
     );
     final Sale sale = mock(Sale.class);
-    final Sale.Item item = mock(Sale.Item.class);
+    final Sale.Item item = new Sale.Item(
+      new CatchCategory("fresh"),
+      new Species("HKE", null, "Hake"),
+      Biomass.ofKg(12.5),
+      new Price(Money.parse("EUR 8.00"), KILOGRAM)
+    );
     when(sale.getDateTime()).thenReturn(LocalDateTime.of(2013, 1, 1, 0, 0));
     when(sale.getItems()).thenReturn(List.of(item));
-    when(item.getSpecies()).thenReturn(new Species("HKE", null, "Hake"));
-    when(item.getContent()).thenReturn(Biomass.ofKg(12.5));
 
     accumulator.receive(sale);
     final Table table = accumulator.asTable();

@@ -27,6 +27,9 @@ import static java.time.ZoneOffset.UTC;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -213,8 +216,10 @@ class ActionIsDuringPortClosureTest {
     );
 
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
-    final Port homePort = mock(Port.class);
-    when(homePort.getCode()).thenReturn(portCode);
+    final Port homePort = resolve(
+      port(portCode, "Home port"),
+      GLOBAL_SCOPE
+    ).get();
     when(action.getHomePort()).thenReturn(homePort);
     when(action.getAttributes()).thenReturn(
       Map.of("main_fishing_gear", gearCode)

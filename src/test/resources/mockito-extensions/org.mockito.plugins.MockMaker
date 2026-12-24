@@ -1,0 +1,3 @@
+# Mocks are subclasses. Mockito's default rewrites the mocked classes themselves for the
+# rest of the JVM, which nearly doubled the time of the scenario tests that ran after them.
+mock-maker-subclass

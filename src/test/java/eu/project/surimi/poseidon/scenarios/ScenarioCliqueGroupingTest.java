@@ -25,9 +25,11 @@ package eu.project.surimi.poseidon.scenarios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
+import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 
 import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
@@ -67,8 +69,14 @@ class ScenarioCliqueGroupingTest {
   void groupsByHomePortAndGearWithoutReadingAbsentVessels(
     final Supplier<Scenario> scenario
   ) {
-    final Port homePort = mock(Port.class);
-    final Port otherPort = mock(Port.class);
+    final Port homePort = resolve(
+      port("ESBCN", "Barcelona"),
+      GLOBAL_SCOPE
+    ).get();
+    final Port otherPort = resolve(
+      port("ESPAL", "Palamós"),
+      GLOBAL_SCOPE
+    ).get();
     final Vessel vessel = vessel(homePort, "OTB");
     final Vessel samePortAndGear = vessel(homePort, "OTB");
     final Vessel otherHomePort = vessel(otherPort, "OTB");
@@ -100,7 +108,7 @@ class ScenarioCliqueGroupingTest {
       scope
     ).get();
     dynamics.receive(
-      new FishingTripStartEvent(vessel, mock(Port.class), LocalDateTime.MIN)
+      new FishingTripStartEvent(vessel, homePort, LocalDateTime.MIN)
     );
 
     assertThat(network.getRecipients(vessel)).containsExactly(samePortAndGear);

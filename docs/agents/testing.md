@@ -5,6 +5,10 @@
 - The `test` task's JVM args in `build.gradle.kts` are load-bearing: the Mockito
   agent (`MockitoAgentArgumentProvider`) and the flags protobuf/Netty need under
   JDK 25. Keep them when editing the build.
+- Mocks are subclasses (`src/test/resources/mockito-extensions/`), because
+  Mockito's default mock maker slows the scenario tests that run after it. A
+  final class, such as any Lombok `@Value` class, cannot be mocked: build a real
+  one.
 - If `./gradlew test` fails before any test runs, with "Failed to exec spawn
   helper" from the test executor, rerun it with
   `JAVA_TOOL_OPTIONS=-Djdk.lang.Process.launchMechanism=FORK` after
