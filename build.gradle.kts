@@ -120,22 +120,6 @@ listOf("spotlessJava", "spotlessMarkdown").forEach {
     tasks.named(it) { dependsOn(tasks.nodeSetup, tasks.npmSetup) }
 }
 
-val mockitoAgent: Configuration = configurations.create("mockitoAgent")
-
-abstract class MockitoAgentArgumentProvider : CommandLineArgumentProvider {
-    @get:InputFile
-    @get:Classpath
-    abstract val agentJar: RegularFileProperty
-
-    override fun asArguments(): Iterable<String> {
-        return listOf("-javaagent:${agentJar.asFile.get().absolutePath}", "-Xshare:off")
-    }
-}
-
-val mockitoAgentArgs = objects.newInstance(MockitoAgentArgumentProvider::class).apply {
-    agentJar.set(layout.file(mockitoAgent.elements.map { it.single().asFile }))
-}
-
 dependencies {
     implementation("POSEIDON:gui")
     implementation("POSEIDON:regulations")
@@ -167,7 +151,6 @@ dependencies {
     testImplementation(libs.assertj)
     testImplementation(libs.mockito)
     testImplementation(testFixtures("POSEIDON:core"))
-    mockitoAgent(libs.mockito) { isTransitive = false }
 }
 
 testing {
@@ -292,7 +275,6 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
     maxHeapSize = "4g"
     finalizedBy(tasks.jacocoTestReport)
-    jvmArgumentProviders.add(mockitoAgentArgs)
     jvmArgs(
         "--enable-native-access=ALL-UNNAMED",
         "--sun-misc-unsafe-memory-access=allow",
