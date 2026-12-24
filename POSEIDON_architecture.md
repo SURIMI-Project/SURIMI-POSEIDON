@@ -462,7 +462,8 @@ Three GitHub Actions workflows exist under `.github/workflows/`:
 
 ### `gradle.yml` — build, test, and publish
 
-Triggered on every push to and pull request targeting the `main` branch.
+Triggered on every push to `main` or `dev`, and every pull request targeting
+`main`. Only pushes to `main` tag a version and publish the image.
 
 **Steps:**
 
@@ -481,7 +482,7 @@ Triggered on every push to and pull request targeting the `main` branch.
 5. Authenticate with **GitHub Container Registry (GHCR)** (pushes to `main`
    only).
 6. Run `./gradlew pushDockerImage` — builds and pushes the Docker image (pushes
-   to `main` only; pull requests never publish it).
+   to `main` only).
 
 ### `dependency-submission.yml` — dependency graph submission
 

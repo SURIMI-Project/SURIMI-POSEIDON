@@ -7,12 +7,12 @@
 ```
 
 CI already rebuilds and pushes the image: on every push to `main`, though not on
-pull requests, the Java CI workflow (`.github/workflows/gradle.yml`) computes a
-version with GitVersion, tags the commit `v<version>`, then runs
-`pushDockerImage -PdockerImageVersion=<version>`. A merge to `main` therefore
-publishes a new `:latest` and `:<version>` with no manual push. Never pass a
-hand-picked `-PdockerImageVersion` to a local push: version numbers belong to
-GitVersion.
+pushes to `dev` or pull requests, the Java CI workflow
+(`.github/workflows/gradle.yml`) computes a version with GitVersion, tags the
+commit `v<version>`, then runs `pushDockerImage -PdockerImageVersion=<version>`.
+A merge to `main` therefore publishes a new `:latest` and `:<version>` with no
+manual push. Never pass a hand-picked `-PdockerImageVersion` to a local push:
+version numbers belong to GitVersion.
 
 Entry point: `eu.project.surimi.poseidon.server.Server`. Default port `50051`
 (`-p`), scenario folder `scenarios` (`-s`). The image has no input data: with

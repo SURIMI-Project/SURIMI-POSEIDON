@@ -9,7 +9,7 @@ name: Java CI with Gradle
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "dev" ]
   pull_request:
     branches: [ "main" ]
 
@@ -67,13 +67,13 @@ jobs:
         run: ./gradlew build
 
       - name: Install GitVersion
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         uses: gittools/actions/gitversion/setup@v4.1.0
         with:
           versionSpec: '6.4.0'
 
       - name: Run GitVersion
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         id: gitversion
         uses: gittools/actions/gitversion/execute@v4.1.0
         with:
@@ -89,19 +89,19 @@ jobs:
         # The checkout's credentials are POSEIDON_PAT, which cannot write to this repository: clear them
         # and push with GITHUB_TOKEN instead. --no-verify skips the Git LFS pre-push hook, which fails to
         # authenticate its lock check and has nothing to upload: the commit is already on the remote.
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         run: >
           git -c http.https://github.com/.extraheader=
           push --no-verify "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           "HEAD:refs/tags/v${{ steps.gitversion.outputs.SemVer }}"
 
       - name: Log in to GHCR
-        # Only pushes to main publish the image, not pull requests
-        if: github.event_name == 'push'
+        # Only pushes to main publish the image, not pushes to dev or pull requests
+        if: github.ref == 'refs/heads/main'
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
       - name: Build and push Docker image via Gradle
-        if: github.event_name == 'push'
+        if: github.ref == 'refs/heads/main'
         run: ./gradlew pushDockerImage -PdockerImageVersion="${{ steps.gitversion.outputs.SemVer }}"
 
       - name: Upload coverage to Codecov
