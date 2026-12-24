@@ -31,6 +31,7 @@ import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.areas.CellAreaCalculator;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -176,8 +177,8 @@ public final class Factories {
 
   /**
    * @param ecopathCatches the Ecopath catches of the model
-   * @return a {@link ReporterFactory} for a yes/no reporter of groups that is
-   *         true iff some fleet lands or discards some of the group
+   * @return a {@link DerivedLevelFactory} for a yes/no reporter of groups that
+   *         is true iff some fleet lands or discards some of the group
    * @see CaughtInEcopath
    */
   public static CaughtInEcopathFactory caughtInEcopath(
@@ -206,7 +207,7 @@ public final class Factories {
   /**
    * @param ecopathGroups the functional groups of an Ecopath model
    * @param predicate     the yes/no reporter a group must pass to be kept
-   * @return a {@link DerivedLevelFactory} for the groups that pass the
+   * @return a {@link SimulationLevelFactory} for the groups that pass the
    *         predicate, in their original order
    * @see FilteredEcopathGroupsFactory
    */

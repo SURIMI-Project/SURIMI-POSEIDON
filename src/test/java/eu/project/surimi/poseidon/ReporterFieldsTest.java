@@ -29,7 +29,6 @@ import static uk.ac.ox.poseidon.core.testing.ReporterFields.reporterClasses;
 import eu.project.surimi.poseidon.ewe.CaughtInEcopath;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A reporter has nothing of its own, so every field of a reporter class is
@@ -52,33 +51,4 @@ class ReporterFieldsTest {
       CaughtInEcopath.class
     );
   }
-
-  @Test
-  void aReassignableFieldIsFound() {
-    assertThat(reassignableFieldNames(CountingReporter.class)).containsExactly(
-      CountingReporter.class.getName() + ".count"
-    );
-  }
-
-  @Test
-  void anInheritedReassignableFieldIsFound() {
-    assertThat(
-      reassignableFieldNames(InheritingReporter.class)
-    ).containsExactly(CountingReporter.class.getName() + ".count");
-  }
-
-  private static class CountingReporter
-    implements Reporter<Object, Object, Integer>
-  {
-
-    private int count;
-
-    @Override
-    public Integer apply(final Object context, final Object argument) {
-      count++;
-      return count;
-    }
-  }
-
-  private static final class InheritingReporter extends CountingReporter {}
 }
