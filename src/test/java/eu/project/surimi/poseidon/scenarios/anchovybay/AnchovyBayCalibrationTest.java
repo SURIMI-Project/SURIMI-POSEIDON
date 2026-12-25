@@ -29,6 +29,7 @@ import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibrat
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibration.scoredTargetLandings;
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibration.startingCandidate;
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenario.INPUT_PATH;
+import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenario.START_DATE;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toSet;
@@ -159,7 +160,7 @@ class AnchovyBayCalibrationTest {
         )
       );
 
-    final int startYear = AnchovyBayScenario.START_DATE.getYear();
+    final int startYear = START_DATE.getYear();
     assertThat(targetedKeysByYear).containsOnlyKeys(
       startYear + 1,
       startYear + 2,
@@ -173,21 +174,27 @@ class AnchovyBayCalibrationTest {
 
   // Targets filed under other keys than the simulated landings would read as
   // no landings whatever the candidate. Both ends of every range must run too.
+  // Sealers leave port only in March and April, and theirs is the only
+  // catchability whose range ends at 1, so the simulation starts in March.
   @ParameterizedTest
   @ValueSource(doubles = { 0, 1 })
   void vesselsLandTargetedCatchesAtBothEndsOfTheRanges(final double allele) {
-    Scenario scenario = scenario();
+    Scenario scenario = scenario().withStartingDateTime(
+      START_DATE.withMonth(3).atStartOfDay()
+    );
     for (final var entry : parameterRanges(scenario).entrySet()) {
       scenario = scenario.with(entry.getKey(), entry.getValue().decode(allele));
     }
     final Simulation simulation = scenario.startNewSimulation(1);
     try {
-      simulation.getTemporalSchedule().stepFor(simulation, Period.ofDays(5));
+      simulation.getTemporalSchedule().stepFor(simulation, Period.ofDays(7));
       final var simulatedLandings = simulation
         .getComponent(LandingsAccumulator.class)
         .get();
 
-      assertThat(simulatedLandings).isNotEmpty();
+      assertThat(simulatedLandings.keySet())
+        .extracting(LandingsAccumulator.Key::getGearCode)
+        .contains("MHI");
       assertThat(simulatedLandings.keySet()).isSubsetOf(
         readTargetLandings(INPUT_PATH.resolve("target_landings.csv")).keySet()
       );
