@@ -76,7 +76,6 @@ import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.chooseNextDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
-import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.checkIfFishingHereAndNowIsLegal;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
@@ -637,9 +636,12 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
             doSequence(
               travelToTripDestination,
               waitFor(durationUntilTimeWindowOpens(now(), fishingHours)),
-              // Judges each set as it starts. A failure means the quotas
+              // Judges each set as it starts. The predicate's start is now,
+              // plus the travel to the cell and the wait for the fishing
+              // hours; at this point the vessel is in the cell and the hours
+              // are open, so both are zero. A failure means the quotas
               // closed the vessel's fleet segment, so the vessel heads home.
-              checkIfFishingHereAndNowIsLegal(gear, totalAllowableCatchQuotas),
+              checkThat(currentCell(), fishingAtCellIsPermitted),
               fishing(
                 gear,
                 hold,

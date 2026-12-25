@@ -112,6 +112,7 @@ import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
 import uk.ac.ox.poseidon.fishing.market.HomePortCatchValuationFactory;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.market.Sale;
+import uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.travel.TravelTimeHomeFromCellFactory;
 import uk.ac.ox.poseidon.fishing.travel.TravelTimeToCellFactory;
@@ -451,6 +452,11 @@ class LocalAnchovyBayScenarioTest {
     assertThat(plannedCellCheck.getPredicate()).isSameAs(
       exploiterOf(departurePicker()).getOptionEligibilityCriterion()
     );
+  }
+
+  @Test
+  void theScenarioHoldsOneFishingAtCellIsPermittedFactory() {
+    factoryInventory.onlyFactory(FishingAtCellIsPermittedFactory.class);
   }
 
   private static Tuple habitatAndGridLayer(final AllOfFactory<?, ?> branch) {
