@@ -219,6 +219,21 @@ tasks.register("writeAnchovyBayScenario", JavaExec::class) {
     )
 }
 
+tasks.register("runAnchovyBayCalibration", JavaExec::class) {
+    dependsOn("classes")
+    mainClass.set("eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibration")
+    classpath = sourceSets["main"].runtimeClasspath
+    // The population is evaluated in parallel, so the heap scales with the machine's memory
+    jvmArgs("-XX:MaxRAMPercentage=75")
+}
+
+tasks.register("runAnchovyBayCalibrationPilot", JavaExec::class) {
+    dependsOn("classes")
+    mainClass.set("eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibrationPilot")
+    classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs("-XX:MaxRAMPercentage=75")
+}
+
 tasks.register("runAnchovyBayGui", JavaExec::class) {
     dependsOn("classes")
     mainClass.set("eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenarioWithUI")

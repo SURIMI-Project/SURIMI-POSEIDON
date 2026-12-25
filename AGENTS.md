@@ -59,6 +59,8 @@ Root tests take about 3 minutes, mostly NW Med runs.
 ./gradlew run --args="-p 50051"              # run the server locally
 ./gradlew runNorthwesternMedGui              # NW Med GUI on local inputs (runAnchovyBayGui likewise)
 ./gradlew runNorthwesternMedCalibration --args="--population 40"  # calibrate NW Med; size the population to the machine
+./gradlew runAnchovyBayCalibrationPilot --args="--seeds 10 --monthly-landings pilot.csv"  # measure what the next command's settings are chosen from
+./gradlew runAnchovyBayCalibration --args="--population 40 --generations 50 --seeds 3"
 ```
 
 ## Code style

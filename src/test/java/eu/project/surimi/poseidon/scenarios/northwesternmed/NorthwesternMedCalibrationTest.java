@@ -22,8 +22,8 @@
 
 package eu.project.surimi.poseidon.scenarios.northwesternmed;
 
+import static eu.project.surimi.poseidon.calibration.TargetLandingsReader.readTargetLandings;
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedCalibration.catchabilityParameterRanges;
-import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedCalibration.readTargetLandings;
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario.INPUT_PATH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;

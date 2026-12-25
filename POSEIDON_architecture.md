@@ -544,7 +544,7 @@ SURIMI-POSEIDON/
 ├── src/
 │   ├── main/java/eu/project/surimi/poseidon/
 │   │   ├── ProtocolVersionExtractor.java   # Reads protocol version from the SURIMI proto JAR
-│   │   ├── calibration/                    # LandingsAccumulator for calibration support
+│   │   ├── calibration/                    # Simulated and target landings, for calibration
 │   │   ├── regulations/                    # TAC quotas, MPA closures and fleet restrictions, port closures
 │   │   ├── scenarios/
 │   │   │   ├── minimal/                    # MinimalScenario (+ MinimalScenarioWithUI) used in tests

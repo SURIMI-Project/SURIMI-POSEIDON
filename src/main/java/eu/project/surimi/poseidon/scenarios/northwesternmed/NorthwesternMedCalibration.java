@@ -24,6 +24,7 @@ package eu.project.surimi.poseidon.scenarios.northwesternmed;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static eu.project.surimi.poseidon.calibration.Factories.landingsAccumulator;
+import static eu.project.surimi.poseidon.calibration.TargetLandingsReader.readTargetLandings;
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario.INPUT_PATH;
 import static java.util.stream.Collectors.summarizingInt;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
@@ -35,9 +36,7 @@ import com.beust.jcommander.ParameterException;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.ImmutableLongArray;
 import eu.project.surimi.poseidon.calibration.LandingsAccumulator;
-import java.nio.file.Path;
 import java.time.Period;
-import java.util.Map;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.calibration.CalibrationProblem;
 import uk.ac.ox.poseidon.calibration.CalibrationRunner;
@@ -203,33 +202,6 @@ public class NorthwesternMedCalibration {
           },
           _ -> catchabilityRange,
           (a, _) -> a
-        )
-      );
-  }
-
-  /**
-   * @return real-world landings targets, in the order of the rows of a CSV
-   *         with columns {@code year}, {@code gear_code},
-   *         {@code species_code}, {@code life_stage}, {@code landings_in_kg}
-   */
-  static Map<LandingsAccumulator.Key, Double> readTargetLandings(
-    final Path path
-  ) {
-    return Table.read()
-      .csv(path.toFile())
-      .stream()
-      .collect(
-        toImmutableMap(
-          row ->
-            new LandingsAccumulator.Key(
-              row.getInt("year"),
-              row.getString("gear_code"),
-              multiStringKey(
-                row.getString("species_code"),
-                row.getString("life_stage")
-              )
-            ),
-          row -> row.getDouble("landings_in_kg")
         )
       );
   }
