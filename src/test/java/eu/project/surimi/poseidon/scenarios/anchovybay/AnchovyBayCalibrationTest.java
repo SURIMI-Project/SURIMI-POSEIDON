@@ -27,6 +27,7 @@ import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibrat
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibration.parameterRanges;
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibration.scenario;
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibration.scoredTargetLandings;
+import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayCalibration.startingCandidate;
 import static eu.project.surimi.poseidon.scenarios.anchovybay.AnchovyBayScenario.INPUT_PATH;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
@@ -121,6 +122,24 @@ class AnchovyBayCalibrationTest {
         .as(address)
         .isBetween(range.decode(0).doubleValue(), range.decode(1).doubleValue())
     );
+  }
+
+  @Test
+  void theStartingCandidateHasTheScenariosOwnValues() {
+    final Scenario scenario = scenario();
+    final var ranges = parameterRanges(scenario);
+    final var startingCandidate = startingCandidate(scenario);
+
+    assertThat(startingCandidate).containsOnlyKeys(ranges.keySet());
+    startingCandidate.forEach((address, value) -> {
+      assertThat(value)
+        .as(address)
+        .isEqualTo(values(scenario, componentName(address)).get(key(address)));
+      // The search can only start from a value within its range
+      assertThat(ranges.get(address).encode(value))
+        .as(address)
+        .isBetween(0.0, 1.0);
+    });
   }
 
   // Run years 2 to 5: the first year is the warm-up

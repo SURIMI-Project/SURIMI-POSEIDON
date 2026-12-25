@@ -40,9 +40,12 @@ import io.jenetics.DoubleGene;
 import io.jenetics.IntermediateCrossover;
 import io.jenetics.Mutator;
 import java.time.Period;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.SequencedMap;
 import java.util.Set;
 import java.util.stream.LongStream;
+import java.util.stream.Stream;
 import uk.ac.ox.poseidon.calibration.CalibrationProblem;
 import uk.ac.ox.poseidon.calibration.CalibrationRunner;
 import uk.ac.ox.poseidon.calibration.LinearParameterRange;
@@ -60,6 +63,8 @@ import uk.ac.ox.poseidon.core.utils.ObjectFactory;
  * {@code target_landings.csv}. Landings are averaged across seeds and compared
  * with the targets by {@link SumOfSquaredRelativeErrors}, so that the small
  * fleets count as much as the large ones.
+ * The first generation holds the scenario's own values, as well as random
+ * candidates, and every generation prints the best parameters so far.
  * <p>
  * The population size, the number of generations and the number of seeds are
  * required command-line options, to be chosen from what
@@ -160,7 +165,8 @@ public final class AnchovyBayCalibration {
 
     final CalibrationRunner.Result result = CalibrationRunner.minimize(
       problem,
-      new CalibrationRunner.Options(populationSize, generations, 0, 1, alterer)
+      new CalibrationRunner.Options(populationSize, generations, 0, 1, alterer),
+      startingCandidate(scenario)
     );
 
     System.out.println("Best parameters: " + result.getParameters());
@@ -218,6 +224,27 @@ public final class AnchovyBayCalibration {
         )
     );
     return ranges.build();
+  }
+
+  /**
+   * @param scenario the scenario to calibrate
+   * @return the scenario's own value at each address of
+   *         {@link #parameterRanges(Scenario)}
+   */
+  static SequencedMap<String, Number> startingCandidate(
+    final Scenario scenario
+  ) {
+    final SequencedMap<String, Number> candidate = new LinkedHashMap<>();
+    Stream.concat(
+      Stream.of("catchabilities"),
+      LEARNING_AND_EXPLORATION_RANGES.keySet().stream()
+    ).forEach(componentName ->
+      values(scenario, componentName).forEach((key, value) ->
+        candidate.put(address(componentName, key), value)
+      )
+    );
+    candidate.keySet().retainAll(parameterRanges(scenario).keySet());
+    return candidate;
   }
 
   /**
