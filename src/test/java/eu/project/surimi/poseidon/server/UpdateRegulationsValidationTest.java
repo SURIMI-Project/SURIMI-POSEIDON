@@ -25,6 +25,7 @@ package eu.project.surimi.poseidon.server;
 import static eu.project.surimi.poseidon.server.Server.toTimestamp;
 import static eu.project.surimi.poseidon.server.mappers.SpeciesMapper.toProtoSpecies;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import build.buf.gen.surimi.v1.FisheryServiceGrpc;
@@ -64,6 +65,44 @@ class UpdateRegulationsValidationTest extends ServiceTest {
     assertThat(
       ((StatusRuntimeException) thrown).getStatus().getDescription()
     ).contains("Update regulations request is missing a start date time.");
+  }
+
+  @Test
+  void updateRegulationsRejectsRequestWithoutEndDateTime() {
+    assertRejected(
+      UpdateRegulationsRequest.newBuilder()
+        .setStartDateTime(toTimestamp(START_DATE_TIME))
+        .setRegulationsSummary(RegulationsSummary.getDefaultInstance()),
+      "Update regulations request is missing an end date time."
+    );
+  }
+
+  @Test
+  void updateRegulationsRejectsRequestWithoutRegulationsSummary() {
+    assertRejected(
+      UpdateRegulationsRequest.newBuilder()
+        .setStartDateTime(toTimestamp(START_DATE_TIME))
+        .setEndDateTime(toTimestamp(START_DATE_TIME.plusMonths(1))),
+      "Update regulations request is missing a regulations summary."
+    );
+  }
+
+  private void assertRejected(
+    final UpdateRegulationsRequest.Builder request,
+    final String expectedMessage
+  ) {
+    request.setSimulationId(initialiseSimulation());
+
+    assertThatThrownBy(() ->
+      FisheryServiceGrpc.newBlockingStub(channel).updateRegulations(
+        request.build()
+      )
+    ).isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
+      assertThat(error.getStatus().getCode()).isEqualTo(
+        Status.Code.INVALID_ARGUMENT
+      );
+      assertThat(error.getStatus().getDescription()).isEqualTo(expectedMessage);
+    });
   }
 
   @Test

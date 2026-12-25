@@ -30,6 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static tech.units.indriya.unit.Units.KILOGRAM;
 
 import build.buf.gen.surimi.v1.FisheryServiceGrpc;
 import build.buf.gen.surimi.v1.RegulationsSummary;
@@ -92,6 +93,10 @@ class UpdateRegulationsTacQuotasTest extends ServiceTest {
    */
   @Override
   protected String initialiseSimulation() {
+    return initialiseSimulationWithMassUnit(KILOGRAM.getSymbol());
+  }
+
+  private String initialiseSimulationWithMassUnit(final String massUnit) {
     return initialiseSimulation(
       UUID.randomUUID().toString(),
       TacOnlyScenario.class.getSimpleName(),
@@ -102,7 +107,8 @@ class UpdateRegulationsTacQuotasTest extends ServiceTest {
             .setGearCode("OTB")
             .setModel(Server.MODEL_NAME)
         )
-        .build()
+        .build(),
+      massUnit
     ).getSimulationId();
   }
 
@@ -133,6 +139,19 @@ class UpdateRegulationsTacQuotasTest extends ServiceTest {
     // interval.
     broadcastFishingEvent(simulationId, START.plusDays(1), COD, COD_QUOTA);
 
+    assertIntervalClosed(tac, INTERVAL);
+  }
+
+  @Test
+  void updateRegulationsReadsQuotasInContractMassUnit() {
+    final String simulationId = initialiseSimulationWithMassUnit("t");
+    final TotalAllowableCatchQuotas tac = getTac(simulationId);
+    updateQuota(simulationId, COD, 1.0);
+
+    broadcastFishingEvent(simulationId, START.plusDays(1), COD, 999.0);
+    assertIntervalOpen(tac, INTERVAL);
+
+    broadcastFishingEvent(simulationId, START.plusDays(2), COD, 1.0);
     assertIntervalClosed(tac, INTERVAL);
   }
 
@@ -407,9 +426,9 @@ class UpdateRegulationsTacQuotasTest extends ServiceTest {
   private void updateQuota(
     final String simulationId,
     final Species species,
-    final double quotaInKg
+    final double quotaInContractMassUnit
   ) {
-    updateQuota(simulationId, START, END, species, quotaInKg);
+    updateQuota(simulationId, START, END, species, quotaInContractMassUnit);
   }
 
   private void updateQuota(
@@ -417,13 +436,13 @@ class UpdateRegulationsTacQuotasTest extends ServiceTest {
     final LocalDateTime start,
     final LocalDateTime end,
     final Species species,
-    final double quotaInKg
+    final double quotaInContractMassUnit
   ) {
     updateQuotas(
       simulationId,
       start,
       end,
-      new QuotaEntry(species, quotaInKg, POSEIDON_FLEET_SEGMENT)
+      new QuotaEntry(species, quotaInContractMassUnit, POSEIDON_FLEET_SEGMENT)
     );
   }
 
@@ -514,7 +533,7 @@ class UpdateRegulationsTacQuotasTest extends ServiceTest {
         TotalAllowableCatch.newBuilder()
           .setFleetSegment(toProtoFleetSegment(quotaEntry.getFleetSegment()))
           .setSpecies(toProtoSpecies(quotaEntry.getSpecies()))
-          .setCatch(quotaEntry.getQuotaInKg())
+          .setCatch(quotaEntry.getQuotaInContractMassUnit())
           .build()
       );
     }
@@ -531,11 +550,14 @@ class UpdateRegulationsTacQuotasTest extends ServiceTest {
   private static final class QuotaEntry {
 
     Species species;
-    double quotaInKg;
+    double quotaInContractMassUnit;
     FleetSegment fleetSegment;
 
-    private QuotaEntry(final Species species, final double quotaInKg) {
-      this(species, quotaInKg, POSEIDON_FLEET_SEGMENT);
+    private QuotaEntry(
+      final Species species,
+      final double quotaInContractMassUnit
+    ) {
+      this(species, quotaInContractMassUnit, POSEIDON_FLEET_SEGMENT);
     }
   }
 
