@@ -32,9 +32,17 @@ import eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario;
 import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class SimulationServiceTest extends ServiceTest {
 
@@ -329,5 +337,200 @@ class SimulationServiceTest extends ServiceTest {
       START_DATE_TIME.plus(Period.parse(STEP_SIZE))
     );
     assertThat(response2.getSimulationId()).isEqualTo(simulationId);
+  }
+
+  @Test
+  void finalisingRunsTheFinalProcessesOnce() {
+    final String simulationId = initialiseSimulation();
+    final AtomicInteger finalProcessRuns = new AtomicInteger();
+    simulationManager
+      .getSimulation(simulationId)
+      .addFinalProcess(finalProcessRuns::incrementAndGet);
+    step(simulationId, START_DATE_TIME);
+    assertThat(finalProcessRuns).hasValue(0);
+
+    simulationStub.finaliseSimulation(
+      FinaliseSimulationRequest.newBuilder()
+        .setSimulationId(simulationId)
+        .build()
+    );
+
+    assertThat(finalProcessRuns).hasValue(1);
+  }
+
+  @Test
+  void cancellingDoesNotRunTheFinalProcesses() {
+    final String simulationId = initialiseSimulation();
+    final AtomicInteger finalProcessRuns = new AtomicInteger();
+    simulationManager
+      .getSimulation(simulationId)
+      .addFinalProcess(finalProcessRuns::incrementAndGet);
+
+    cancelSimulation(simulationId);
+
+    assertThat(finalProcessRuns).hasValue(0);
+  }
+
+  @Test
+  void startsAtTheRequestedDateTimeRatherThanTheScenarios() {
+    final LocalDateTime requestedStart = LocalDateTime.of(1999, 6, 15, 12, 0);
+    final String simulationId = UUID.randomUUID().toString();
+    final InitialiseSimulationRequest.Builder request = validRequest();
+    request.setSimulationId(simulationId);
+    request
+      .getSimulationBuilder()
+      .setStartDateTime(Server.toTimestamp(requestedStart));
+
+    simulationStub.initialiseSimulation(request.build());
+
+    assertThat(
+      simulationManager.getSimulation(simulationId).getTemporalSchedule().now()
+    ).isEqualTo(requestedStart);
+  }
+
+  private static final String ID_IN_USE = UUID.randomUUID().toString();
+
+  static Stream<Arguments> badInitialisationRequests() {
+    return Stream.of(
+      badInitialisationRequest(
+        "ID already in use",
+        request -> request.setSimulationId(ID_IN_USE),
+        Status.Code.ALREADY_EXISTS,
+        "Simulation already initialised"
+      ),
+      badInitialisationRequest(
+        "ID that is not a UUID",
+        request -> request.setSimulationId("simulation-1"),
+        Status.Code.INVALID_ARGUMENT,
+        "Invalid UUID: simulation-1"
+      ),
+      badInitialisationRequest(
+        "Raster cell origin other than centroid",
+        request ->
+          request
+            .getSimulationBuilder()
+            .getGeographyBuilder()
+            .setRasterCellOrigin(RasterCellOrigin.RASTER_CELL_ORIGIN_TOP_LEFT),
+        Status.Code.FAILED_PRECONDITION,
+        "Only centroid raster cell origin is supported"
+      ),
+      badInitialisationRequest(
+        "No unit for mass",
+        request ->
+          request
+            .getSimulationBuilder()
+            .getStandardsBuilder()
+            .getMeasurementsBuilder()
+            .getUnitsBuilder(0)
+            .setQuantity("speed"),
+        Status.Code.NOT_FOUND,
+        "Standard unit for mass not found"
+      ),
+      badInitialisationRequest(
+        "Mass unit that cannot be read",
+        request ->
+          request
+            .getSimulationBuilder()
+            .getStandardsBuilder()
+            .getMeasurementsBuilder()
+            .getUnitsBuilder(0)
+            .setUnit("stoneish"),
+        Status.Code.INVALID_ARGUMENT,
+        "stoneish"
+      ),
+      badInitialisationRequest(
+        "Time step that is not a period",
+        request -> request.getSimulationBuilder().setTimeStep("monthly"),
+        Status.Code.INVALID_ARGUMENT,
+        "Invalid period: monthly"
+      )
+    );
+  }
+
+  private static Arguments badInitialisationRequest(
+    final String description,
+    final Consumer<InitialiseSimulationRequest.Builder> mistake,
+    final Status.Code expectedStatusCode,
+    final String expectedMessage
+  ) {
+    return Arguments.of(
+      Named.of(description, mistake),
+      expectedStatusCode,
+      expectedMessage
+    );
+  }
+
+  @ParameterizedTest
+  @MethodSource("badInitialisationRequests")
+  void rejectsBadInitialisationRequests(
+    final Consumer<InitialiseSimulationRequest.Builder> mistake,
+    final Status.Code expectedStatusCode,
+    final String expectedMessage
+  ) {
+    initialiseSimulation(ID_IN_USE);
+    final InitialiseSimulationRequest.Builder request = validRequest();
+    mistake.accept(request);
+
+    assertThatThrownBy(() ->
+      simulationStub.initialiseSimulation(request.build())
+    ).isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
+      assertThat(error.getStatus().getCode()).isEqualTo(expectedStatusCode);
+      assertThat(error.getStatus().getDescription()).contains(expectedMessage);
+    });
+  }
+
+  @Test
+  void cannotStepACancelledSimulation() {
+    final String simulationId = initialiseSimulation();
+    cancelSimulation(simulationId);
+
+    assertThatThrownBy(() ->
+      step(simulationId, START_DATE_TIME)
+    ).isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
+      assertThat(error.getStatus().getCode()).isEqualTo(Status.Code.NOT_FOUND);
+      assertThat(error.getStatus().getDescription()).contains(simulationId);
+    });
+  }
+
+  @Test
+  void reportsTheProtocolVersion() {
+    assertThat(
+      simulationStub
+        .getProtocolVersion(GetProtocolVersionRequest.getDefaultInstance())
+        .getProtocolVersion()
+    ).isEqualTo(Server.PROTOCOL_VERSION);
+  }
+
+  @Test
+  void checksTheInputsBeforeEachInitialisation() {
+    assertThat(inputsChecks).hasValue(0);
+
+    final String simulationId = initialiseSimulation();
+    assertThat(inputsChecks).hasValue(1);
+
+    step(simulationId, START_DATE_TIME);
+    initialiseSimulation();
+    assertThat(inputsChecks).hasValue(2);
+
+    // Before anything else, so even when the request is then refused
+    assertThatThrownBy(() -> initialiseSimulation("not a UUID")).isInstanceOf(
+      StatusRuntimeException.class
+    );
+    assertThat(inputsChecks).hasValue(3);
+  }
+
+  private static InitialiseSimulationRequest.Builder validRequest() {
+    return initialiseSimulationRequest(
+      UUID.randomUUID().toString(),
+      MinimalScenario.class.getSimpleName(),
+      contractItems().build(),
+      KILOGRAM.getSymbol()
+    );
+  }
+
+  private void cancelSimulation(final String simulationId) {
+    simulationStub.cancelSimulation(
+      CancelSimulationRequest.newBuilder().setSimulationId(simulationId).build()
+    );
   }
 }

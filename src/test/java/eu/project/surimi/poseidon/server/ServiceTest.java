@@ -40,6 +40,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,6 +67,8 @@ public abstract class ServiceTest {
   );
   private static final int PORT = 0;
   protected SimulationManager simulationManager;
+  /** How many times the server has checked its inputs. */
+  protected final AtomicInteger inputsChecks = new AtomicInteger();
   io.grpc.Server server;
   ManagedChannel channel;
   protected FisheryServiceGrpc.FisheryServiceBlockingStub simulationStub;
@@ -83,7 +86,7 @@ public abstract class ServiceTest {
       simulationManager = new SimulationManager();
       server = new Server(scenarioPath.getParent(), PORT).startServer(
         simulationManager,
-        () -> {}
+        inputsChecks::incrementAndGet
       );
       final int boundPort = server.getPort();
       final ChannelCredentials credentials =
