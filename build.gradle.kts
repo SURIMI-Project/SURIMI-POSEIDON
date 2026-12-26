@@ -173,6 +173,14 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Werror", "-Xlint:all,-serial"))
 }
 
+// Java's C2 compiler can read a field of a new object before it is written (JDK-8385993, Java 23 and
+// later), which has failed tests and could give wrong results without an error. Turn the
+// optimisation at fault off wherever simulations run, as the Dockerfile also does, and drop this
+// once the Java 25 update in use has the fix
+val c2MergeBugArgs = listOf("-XX:+UnlockDiagnosticVMOptions", "-XX:-ReduceAllocationMerges")
+tasks.withType<Test>().configureEach { jvmArgs(c2MergeBugArgs) }
+tasks.withType<JavaExec>().configureEach { jvmArgs(c2MergeBugArgs) }
+
 application {
     mainClass = "eu.project.surimi.poseidon.server.Server"
 }
