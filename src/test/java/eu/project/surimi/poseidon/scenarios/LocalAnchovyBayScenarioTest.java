@@ -80,6 +80,7 @@ import org.junit.jupiter.api.Test;
 import org.threeten.extra.Interval;
 import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -290,9 +291,9 @@ class LocalAnchovyBayScenarioTest {
           .get(priceKey)
           .floorEntry(sale.getDateTime().toLocalDate())
           .getValue();
-        assertThat(item.getPrice().valueForKgDouble(1.0)).isEqualTo(
-          priceInEurosPerKg
-        );
+        assertThat(
+          item.getPrice().valueFor(Biomass.ofKg(1)).getAmount().doubleValue()
+        ).isEqualTo(priceInEurosPerKg);
       }
     }
     // The schedule leaves events at the run's end for the next step.
@@ -2045,7 +2046,7 @@ class LocalAnchovyBayScenarioTest {
               market.getCode(),
               species.getCode(),
               category.getCode(),
-              price.valueForKgDouble(1.0)
+              price.valueFor(Biomass.ofKg(1)).getAmount().doubleValue()
             )
           )
         )
