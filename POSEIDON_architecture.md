@@ -531,7 +531,7 @@ data is downloaded from S3 at startup (see [S3 bucket](#s3-bucket)).
 | `org.joda:joda-money`                                                | Currency-safe monetary values for sales and price calculations                                                                                                |
 | `tech.units:indriya` + `si.uom:si-units`                             | JSR-385 unit-of-measurement implementation and non-SI units (tonnes, knots, etc.; transitive via POSEIDON)                                                    |
 | `org.threeten.extra:threeten-extra`                                  | `Interval` type used for TAC query periods                                                                                                                    |
-| `net.jqwik:jqwik`                                                    | Property-based testing                                                                                                                                        |
+| `dev.hegel:hegel`                                                    | Property-based testing                                                                                                                                        |
 | `org.assertj:assertj-core`                                           | Fluent test assertions                                                                                                                                        |
 | `org.mockito:mockito-core`                                           | Test mocking                                                                                                                                                  |
 
@@ -620,7 +620,7 @@ LFS so they do not bloat its history.
 
 ### Automated tests
 
-Tests are written with **JUnit 5**, **jqwik** (property-based), **AssertJ**, and
+Tests are written with **JUnit 5**, **Hegel** (property-based), **AssertJ**, and
 **Mockito** and run via `./gradlew test`.
 
 | Test class                                                                                                                                   | What is tested                                                                                                                                          |

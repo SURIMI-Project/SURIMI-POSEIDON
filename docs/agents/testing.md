@@ -1,9 +1,9 @@
 # Testing
 
-- JUnit 5, AssertJ, Mockito, jqwik. Tests follow
+- JUnit 5, AssertJ, Mockito, Hegel. Tests follow
   `POSEIDON/docs/agents/testing.md`.
-- The `test` task's JVM args in `build.gradle.kts` are load-bearing: protobuf
-  and Netty need them under JDK 25. Keep them when editing the build.
+- The `test` task's JVM args in `build.gradle.kts` are load-bearing: protobuf,
+  Netty and Hegel need them under JDK 25. Keep them when editing the build.
 - Mocks are subclasses (`src/test/resources/mockito-extensions/`), because
   Mockito's default mock maker slows the scenario tests that run after it. A
   final class, such as any Lombok `@Value` class, cannot be mocked: build a real

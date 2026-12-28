@@ -22,24 +22,30 @@
 
 package eu.project.surimi.poseidon.server.prices;
 
+import static dev.hegel.Generators.doubles;
+import static dev.hegel.Generators.sampledFrom;
 import static eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario.*;
 import static eu.project.surimi.poseidon.server.prices.UpdateSpeciesPricesRequestHandler.getMarketsById;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import build.buf.gen.surimi.v1.Species;
 import build.buf.gen.surimi.v1.SpeciesPrice;
 import build.buf.gen.surimi.v1.SpeciesPriceSummary;
 import build.buf.gen.surimi.v1.UpdateSpeciesPricesRequest;
+import dev.hegel.HegelTest;
+import dev.hegel.TestCase;
 import eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario;
 import eu.project.surimi.poseidon.server.ServiceTest;
-import net.jqwik.api.*;
-import net.jqwik.api.constraints.DoubleRange;
-import net.jqwik.api.lifecycle.AfterProperty;
-import net.jqwik.api.lifecycle.BeforeProperty;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
 
 public class SetPricesTest extends ServiceTest {
+
+  private static final BigDecimal HALF_HUNDREDTH = new BigDecimal("0.005");
 
   public SetPricesTest() {
     super(MinimalScenario.class);
@@ -47,28 +53,38 @@ public class SetPricesTest extends ServiceTest {
 
   private String simulationId;
 
-  @BeforeProperty
+  @BeforeEach
   protected void setUp() {
     super.setUp();
     simulationId = initialiseSimulation();
     step(simulationId, START_DATE_TIME);
   }
 
-  @AfterProperty
+  @AfterEach
   protected void tearDown() {
     super.tearDown();
   }
 
-  @Property
-  void myProperty(
-    @ForAll @DoubleRange(max = 1E6) final double price,
-    @ForAll("marketCodes") final String marketCode,
-    @ForAll("gearCodes") final String gearCode,
-    @ForAll("speciesCodes") final String speciesCode
+  @HegelTest
+  void marketTakesTheRequestedPriceToTheNearestCent(final TestCase testCase) {
+    assertMarketTakesRequestedPriceToTwoDecimalPlaces(
+      testCase.draw(doubles().min(0).max(1E6), "price"),
+      testCase.draw(sampledFrom(MARKET_CODES), "marketCode"),
+      testCase.draw(sampledFrom(GEAR_CODES), "gearCode"),
+      testCase.draw(sampledFrom(SPECIES_CODES), "speciesCode")
+    );
+  }
+
+  private void assertMarketTakesRequestedPriceToTwoDecimalPlaces(
+    final double price,
+    final String marketCode,
+    final String gearCode,
+    final String speciesCode
   ) {
     final BiomassMarket market = getMarketsById(
       simulationManager.getSimulation(simulationId)
     ).get(marketCode);
+
     // noinspection ResultOfMethodCallIgnored
     speciesPriceConsumerStub.updateSpeciesPrices(
       UpdateSpeciesPricesRequest.newBuilder()
@@ -88,30 +104,18 @@ public class SetPricesTest extends ServiceTest {
         )
         .build()
     );
-    final double priceInSimulation = market
+
+    final BigDecimal priceInSimulation = market
       .getPrices()
       .get(new CatchCategory(gearCode))
       .get(
         new uk.ac.ox.poseidon.biology.species.Species(speciesCode, null, null)
       )
       .getAmount()
-      .getAmount()
-      .doubleValue();
-    assertThat(priceInSimulation).isEqualTo(price);
-  }
-
-  @Provide
-  Arbitrary<String> gearCodes() {
-    return Arbitraries.of(GEAR_CODES);
-  }
-
-  @Provide
-  Arbitrary<String> speciesCodes() {
-    return Arbitraries.of(SPECIES_CODES);
-  }
-
-  @Provide
-  Arbitrary<String> marketCodes() {
-    return Arbitraries.of(MARKET_CODES);
+      .getAmount();
+    assertThat(priceInSimulation).isCloseTo(
+      BigDecimal.valueOf(price),
+      within(HALF_HUNDREDTH)
+    );
   }
 }
