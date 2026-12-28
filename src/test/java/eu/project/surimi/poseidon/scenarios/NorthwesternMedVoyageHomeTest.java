@@ -40,7 +40,8 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A purse seiner of Tarragona is registered in Alicante while the simulation
@@ -100,7 +101,7 @@ class NorthwesternMedVoyageHomeTest {
       }
     );
     try {
-      final PortGrid portGrid = simulation.getComponent(PortGrid.class);
+      final Ports ports = simulation.getComponent(Ports.class);
       // The second change must find the vessel at sea, on its way to Alicante
       simulation
         .getTemporalSchedule()
@@ -109,14 +110,15 @@ class NorthwesternMedVoyageHomeTest {
         .getComponent(Fleet.class)
         .getVessel(VESSEL_ID)
         .orElseThrow();
-      assertThat(portGrid.getPorts().map(portGrid::getCell)).doesNotContain(
+      assertThat(ports.stream().map(Port::getCell)).doesNotContain(
         vessel.getCell()
       );
       simulation.getTemporalSchedule().stepFor(simulation, Period.ofMonths(1));
-      final Cell castellon = portGrid.getCell(
-        portGrid.getObject("ESCAS").orElseThrow()
-      );
-      assertThat(departureCells).isNotEmpty().containsOnly(castellon);
+      final Cell castellonCell = ports
+        .portWithCode("ESCAS")
+        .orElseThrow()
+        .getCell();
+      assertThat(departureCells).isNotEmpty().containsOnly(castellonCell);
     } finally {
       simulation.finish();
     }

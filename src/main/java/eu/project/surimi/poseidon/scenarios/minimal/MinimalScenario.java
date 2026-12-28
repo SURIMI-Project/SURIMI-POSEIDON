@@ -70,7 +70,7 @@ import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCa
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
-import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
+import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.google.common.collect.Streams;
@@ -164,14 +164,9 @@ public class MinimalScenario implements Supplier<Scenario> {
 
     final var distance = haversineDistanceCalculator(modelGrid);
 
-    final var port1 = port("P1", "Port 1");
-    final var port2 = port("P2", "Port 2");
-
-    final var portGrid = portGrid(
-      listOf(pair(port1, coordinate(1, 1)), pair(port2, coordinate(1, -1))),
-      bathymetricGrid,
-      distance
-    );
+    final var port1 = port("P1", "Port 1", coordinate(1, 1), bathymetricGrid);
+    final var port2 = port("P2", "Port 2", coordinate(1, -1), bathymetricGrid);
+    final var ports = ports(port1, port2);
 
     // At each port, one price per (gear's catch category, species) pair: the
     // first port's start at 1, the second's at 2, each 0.1 above the last
@@ -200,10 +195,10 @@ public class MinimalScenario implements Supplier<Scenario> {
       marketPrices(market2, priceEntries.get(1))
     );
 
-    final var marketGrid = marketGrid(portGrid, markets);
+    final var marketGrid = marketGrid(modelGrid, ports, markets);
 
     final var vesselField = vesselField(modelGrid);
-    final var pathFinder = pathFinder(bathymetricGrid, portGrid, distance);
+    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
 
     final var gear = selectedBy(
       "gear",
@@ -280,7 +275,7 @@ public class MinimalScenario implements Supplier<Scenario> {
       landCatches(hold, hours(1), marketGrid)
     );
 
-    final var fleet = fleet(vesselField, portGrid);
+    final var fleet = fleet(vesselField, ports);
 
     final var vesselSpecification = vesselSpecification(fleet, behaviour);
 
@@ -312,7 +307,7 @@ public class MinimalScenario implements Supplier<Scenario> {
       .component("vesselSpecification", vesselSpecification)
       .component("vesselRegister", vesselRegister)
       .component("vesselField", vesselField)
-      .component("portGrid", portGrid)
+      .component("ports", ports)
       .component("markets", markets)
       .component("marketGrid", marketGrid)
       .component("initialPrices", initialPrices)

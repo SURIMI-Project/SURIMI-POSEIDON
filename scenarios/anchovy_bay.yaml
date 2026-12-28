@@ -20,28 +20,26 @@ components:
     inverted: false
     modelGrid: *id003
     path: *id004
-  portGrid: &id006 !!uk.ac.ox.poseidon.geography.ports.PortGridFactory
+  ports: &id006 !!uk.ac.ox.poseidon.geography.ports.PortsFromTableFactory
     bathymetricGrid: *id005
-    distanceCalculator: &id015 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
-      modelGrid: *id003
-    ports: !!uk.ac.ox.poseidon.geography.ports.PortsFromTableFactory
-      latitudeColumnName: lat
-      longitudeColumnName: lon
-      portCodeColumnName: port_code
-      portNameColumnName: port_name
-      table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
-        dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
-          encoding: UTF-8
-          path: !!uk.ac.ox.poseidon.io.paths.PathFactory
-            parent: *id001
-            path: ports.csv
+    latitudeColumnName: lat
+    longitudeColumnName: lon
+    portCodeColumnName: port_code
+    portNameColumnName: port_name
+    table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
+      dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
+        encoding: UTF-8
+        path: !!uk.ac.ox.poseidon.io.paths.PathFactory
+          parent: *id001
+          path: ports.csv
   marketGrid: &id040 !!uk.ac.ox.poseidon.fishing.market.MarketGridFactory
     markets: !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
       currencyCode: EUR
       eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
         }
-      portGrid: *id006
-    portGrid: *id006
+      ports: *id006
+    modelGrid: *id003
+    ports: *id006
   species: &id007 !!uk.ac.ox.poseidon.biology.species.SpeciesFromDataFactory
     data: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
       dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
@@ -151,7 +149,7 @@ components:
       fleet: &id062 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
         eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
           }
-        portGrid: *id006
+        ports: *id006
         vesselField: *id009
     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
       }
@@ -201,14 +199,15 @@ components:
           - &id045 !!uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathToFactory
             destination: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripDestinationFactory {
               }
-            distance: *id015
+            distance: &id016 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
+              modelGrid: *id003
             engine: &id020 !!uk.ac.ox.poseidon.core.ComponentSelector
               attribute: main_fishing_gear
               entries:
                 LNB: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
                   cruisingSpeed: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                     key: LNB
-                    map: &id016 !!uk.ac.ox.poseidon.io.tables.MapFromTableFactory
+                    map: &id015 !!uk.ac.ox.poseidon.io.tables.MapFromTableFactory
                       keyBuilder: !!uk.ac.ox.poseidon.io.tables.StringFromRowFactory {
                         columnName: gear_code
                       }
@@ -230,7 +229,7 @@ components:
                 MHI: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
                   cruisingSpeed: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                     key: MHI
-                    map: *id016
+                    map: *id015
                   fuelConsumedPerKm: !!uk.ac.ox.poseidon.core.quantities.VolumeOfFactory {
                     unitString: l,
                     value: 0.0
@@ -238,7 +237,7 @@ components:
                 OTB: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
                   cruisingSpeed: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                     key: OTB
-                    map: *id016
+                    map: *id015
                   fuelConsumedPerKm: !!uk.ac.ox.poseidon.core.quantities.VolumeOfFactory {
                     unitString: l,
                     value: 0.0
@@ -246,7 +245,7 @@ components:
                 PS: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
                   cruisingSpeed: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                     key: PS
-                    map: *id016
+                    map: *id015
                   fuelConsumedPerKm: !!uk.ac.ox.poseidon.core.quantities.VolumeOfFactory {
                     unitString: l,
                     value: 0.0
@@ -254,7 +253,7 @@ components:
                 TBS: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
                   cruisingSpeed: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                     key: TBS
-                    map: *id016
+                    map: *id015
                   fuelConsumedPerKm: !!uk.ac.ox.poseidon.core.quantities.VolumeOfFactory {
                     unitString: l,
                     value: 0.0
@@ -266,14 +265,14 @@ components:
             pathFinder: &id021 !!uk.ac.ox.poseidon.geography.paths.PathFinderFactory
               accessibleWaterCellsCache: !!uk.ac.ox.poseidon.geography.paths.AccessibleWaterCellsCacheFactory
                 bathymetricGrid: *id005
-                portGrid: *id006
+                ports: *id006
               bathymetricGrid: *id005
-              distance: *id015
+              distance: *id016
               pathCache: !!uk.ac.ox.poseidon.geography.paths.PathCacheFactory
                 bathymetricGrid: *id005
-                distance: *id015
-                portGrid: *id006
-              portGrid: *id006
+                distance: *id016
+                ports: *id006
+              ports: *id006
           - !!uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestinationFactory {
             }
           initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.vessels.reporters.HomePortFactory {
@@ -357,7 +356,7 @@ components:
                   amountToAdd: &id026 !!uk.ac.ox.poseidon.fishing.travel.TravelTimeToCellFactory
                     engine: *id020
                     pathLengthCalculator: &id034 !!uk.ac.ox.poseidon.geography.paths.PathLengthCalculatorFactory
-                      distance: *id015
+                      distance: *id016
                       pathFinder: *id021
                   referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory
                     clock: !!uk.ac.ox.poseidon.core.ClockFactory {

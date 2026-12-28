@@ -100,7 +100,6 @@ import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
-import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
@@ -163,20 +162,18 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       false
     );
     final var distanceCalculator = haversineDistanceCalculator(modelGrid);
-    final var portGrid = portGrid(
-      portsFromTable(
-        tableFromCsvFile(path(inputPath, "ports.csv")),
-        "port_code",
-        "port_name",
-        "lon",
-        "lat"
-      ),
-      bathymetricGrid,
-      distanceCalculator
+    final var ports = portsFromTable(
+      tableFromCsvFile(path(inputPath, "ports.csv")),
+      "port_code",
+      "port_name",
+      "lon",
+      "lat",
+      bathymetricGrid
     );
     final var marketGrid = marketGrid(
-      portGrid,
-      oneBiomassMarketPerPort(portGrid, "EUR")
+      modelGrid,
+      ports,
+      oneBiomassMarketPerPort(ports, "EUR")
     );
     final var species = speciesFromData(
       tableFromCsvFile(path(inputPath, "species.csv")),
@@ -461,7 +458,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
 
     final var pathFinder = pathFinder(
       bathymetricGrid,
-      portGrid,
+      ports,
       distanceCalculator
     );
     final var pathLengthCalculator = pathLengthCalculator(
@@ -669,7 +666,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     );
 
     final var vesselField = vesselField(modelGrid);
-    final var fleet = fleet(vesselField, portGrid);
+    final var fleet = fleet(vesselField, ports);
     final var socialNetwork = socialNetwork(fleet);
     final var cliqueDynamics = cliqueDynamics(
       socialNetwork,
@@ -715,7 +712,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       .startingDateTime(startOf(START_DATE))
       .component("modelGrid", modelGrid)
       .component("bathymetricGrid", bathymetricGrid)
-      .component("portGrid", portGrid)
+      .component("ports", ports)
       .component("marketGrid", marketGrid)
       .component("species", species)
       .component("biomassGrids", biomassGrids)

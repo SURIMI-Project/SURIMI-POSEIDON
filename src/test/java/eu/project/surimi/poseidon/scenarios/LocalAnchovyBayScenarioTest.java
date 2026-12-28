@@ -136,7 +136,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.grids.StaticNetCdfGridReader;
 import uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 import uk.ac.ox.poseidon.io.tables.DurationFromRowFactory;
 import uk.ac.ox.poseidon.io.tables.MapFromTableFactory;
 
@@ -693,7 +693,7 @@ class LocalAnchovyBayScenarioTest {
     final var holdSelector = holdSelector();
     final var scope = SimulationScope.of(simulation);
     final ModelGrid modelGrid = simulation.getComponent(ModelGrid.class);
-    final PortGrid portGrid = simulation.getComponent(PortGrid.class);
+    final Ports ports = simulation.getComponent(Ports.class);
     final Map<Vessel, Double> catchOnBoardInKg = new HashMap<>();
     final Map<Vessel, Cell> cellWhereHoldFilled = new HashMap<>();
     final List<FishingTripEndEvent> fullHoldTripEnds = new ArrayList<>();
@@ -746,9 +746,7 @@ class LocalAnchovyBayScenarioTest {
           // The last destination is the home port. No cell was chosen after
           // the set that filled the hold.
           final var destinations = event.getDestinations();
-          assertThat(
-            destinations.get(destinations.size() - 2).getCell(portGrid)
-          )
+          assertThat(destinations.get(destinations.size() - 2).getCell(ports))
             .as("last cell of a full-hold trip of %s", vessel.getId())
             .isEqualTo(fillingCell);
           fullHoldTripEnds.add(event);
@@ -914,7 +912,7 @@ class LocalAnchovyBayScenarioTest {
       TravelTimeToCellFactory.class
     );
     final var scope = SimulationScope.of(simulation);
-    final PortGrid portGrid = simulation.getComponent(PortGrid.class);
+    final Ports ports = simulation.getComponent(Ports.class);
     final ModelGrid modelGrid = simulation.getComponent(ModelGrid.class);
     final Map<String, LocalDateTime> portStayStarts = table(
       "fleet_register.csv"
@@ -946,7 +944,7 @@ class LocalAnchovyBayScenarioTest {
           vesselScope
         );
         final TripPlan<?> plan = tripPlanner.getPlan().orElseThrow();
-        final Cell plannedCell = plan.getInitialDestination().getCell(portGrid);
+        final Cell plannedCell = plan.getInitialDestination().getCell(ports);
         final Duration plannedTravelTime = cellDurations(
           travelTimeFactory,
           vesselScope

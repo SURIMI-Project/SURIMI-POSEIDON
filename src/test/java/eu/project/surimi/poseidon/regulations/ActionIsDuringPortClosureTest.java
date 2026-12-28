@@ -29,6 +29,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 
 import com.google.common.collect.ImmutableMap;
@@ -43,6 +45,7 @@ import org.junit.jupiter.api.Test;
 import org.threeten.extra.Interval;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttribute;
+import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class ActionIsDuringPortClosureTest {
@@ -216,8 +219,11 @@ class ActionIsDuringPortClosureTest {
     );
 
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
+    final var bathymetricGrid = globally(
+      new DefaultBathymetricGrid(new double[][] { { 0, -1 }, { 0, -1 } })
+    );
     final Port homePort = resolve(
-      port(portCode, "Home port"),
+      port(portCode, "Home port", coordinate(0.25, 1.5), bathymetricGrid),
       GLOBAL_SCOPE
     ).get();
     when(action.getHomePort()).thenReturn(homePort);

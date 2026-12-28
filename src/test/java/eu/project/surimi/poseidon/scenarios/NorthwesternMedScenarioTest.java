@@ -42,11 +42,31 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class NorthwesternMedScenarioTest extends ServiceTest {
 
   public NorthwesternMedScenarioTest() {
     super(NorthwesternMedScenario.class);
+  }
+
+  @Test
+  void placesThePortsOnTheirSidesOfTheCape() {
+    final Ports ports = simulationManager
+      .getSimulation(initialiseSimulation())
+      .getComponent(Ports.class);
+
+    assertThat(ports.stream()).hasSize(36);
+    final Port roses = ports.portWithCode("ESROS").orElseThrow();
+    final Port portDeLaSelva = ports.portWithCode("ESQAJ").orElseThrow();
+    assertThat(roses.getPoint().x).isBetween(50.0, 51.0);
+    assertThat(roses.getPoint().y).isEqualTo(19);
+    assertThat(portDeLaSelva.getPoint().x).isBetween(50.0, 51.0);
+    assertThat(portDeLaSelva.getPoint().y).isEqualTo(18);
+    assertThat(roses.getCell()).isEqualTo(new Cell(50, 18));
+    assertThat(portDeLaSelva.getCell()).isEqualTo(roses.getCell());
   }
 
   @Test

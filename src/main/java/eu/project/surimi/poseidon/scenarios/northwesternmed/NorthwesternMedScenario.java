@@ -106,7 +106,6 @@ import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
-import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 import static uk.ac.ox.poseidon.io.Factories.directoryRemover;
@@ -336,19 +335,16 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var distance = haversineDistanceCalculator(modelGrid);
 
-    final var portGrid = portGrid(
-      portsFromTable(
-        tableFromCsvFile(path(inputPath, "ports.csv")),
-        "port_code",
-        "port_name",
-        "lon",
-        "lat"
-      ),
-      bathymetricGrid,
-      distance
+    final var ports = portsFromTable(
+      tableFromCsvFile(path(inputPath, "ports.csv")),
+      "port_code",
+      "port_name",
+      "lon",
+      "lat",
+      bathymetricGrid
     );
 
-    final var pathFinder = pathFinder(bathymetricGrid, portGrid, distance);
+    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
 
     // How far apart two cells are by sea, shared by the routes and the
     // fishing-location checks, so that each length is measured once
@@ -496,8 +492,9 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // UpdateSpeciesPrices; LocalNorthwesternMedScenario schedules them from
     // prices.csv.
     final var marketGrid = marketGrid(
-      portGrid,
-      oneBiomassMarketPerPort(portGrid, "EUR")
+      modelGrid,
+      ports,
+      oneBiomassMarketPerPort(ports, "EUR")
     );
 
     final var catchCategoriser = uniformCatchCategoriser(
@@ -897,7 +894,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       entry(BOTTOM_TRAWLER_GEAR_CODE, bottomTrawlerBehaviour)
     );
 
-    final var fleet = fleet(vesselField, portGrid);
+    final var fleet = fleet(vesselField, ports);
     final var socialNetwork = socialNetwork(fleet);
     final var cliqueDynamics = cliqueDynamics(
       socialNetwork,
@@ -969,7 +966,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       .component("biomassGrids", biomassGrids)
       .component("fisheableBiomassGrids", fisheableBiomassGrids)
       .component("marketGrid", marketGrid)
-      .component("portGrid", portGrid)
+      .component("ports", ports)
       .component("purseSeinerRegulations", purseSeinerRegulations)
       .component("bottomTrawlerRegulations", bottomTrawlerRegulations)
       .component("totalAllowableCatchQuotas", totalAllowableCatchQuotas)

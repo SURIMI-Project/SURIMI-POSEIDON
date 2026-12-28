@@ -55,7 +55,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -232,14 +232,14 @@ class AnchovyBayScenarioTest {
 
   @Test
   void hasEveryPipelinePortAtItsCoordinates() {
-    final PortGrid portGrid = simulation.getComponent(PortGrid.class);
+    final Ports ports = simulation.getComponent(Ports.class);
     final ModelGrid modelGrid = simulation.getComponent(ModelGrid.class);
-    final Table ports = table("ports.csv");
+    final Table portTable = table("ports.csv");
 
-    assertThat(portGrid.getPorts())
-      .extracting(Port::getCode, Port::getName, portGrid::getCell)
+    assertThat(ports.stream())
+      .extracting(Port::getCode, Port::getName, Port::getCell)
       .containsExactlyInAnyOrderElementsOf(
-        ports
+        portTable
           .stream()
           .map(row ->
             tuple(
@@ -256,16 +256,16 @@ class AnchovyBayScenarioTest {
 
   @Test
   void hasOneUnpricedMarketPerPort() {
-    final PortGrid portGrid = simulation.getComponent(PortGrid.class);
+    final Ports ports = simulation.getComponent(Ports.class);
     final MarketGrid marketGrid = simulation.getComponent(MarketGrid.class);
 
     assertThat(marketGrid.stream())
       .extracting(Market::getPort)
-      .containsExactlyInAnyOrderElementsOf(portGrid.getPorts().toList());
-    portGrid.getPorts().forEach(port -> {
+      .containsExactlyInAnyOrderElementsOf(ports.stream().toList());
+    ports.stream().forEach(port -> {
       final Market market = marketGrid.getMarket(port);
       assertThat(market.getCode()).isEqualTo(port.getCode());
-      assertThat(marketGrid.getCell(market)).isEqualTo(portGrid.getCell(port));
+      assertThat(marketGrid.getCell(market)).isEqualTo(port.getCell());
       assertThat(market).isInstanceOfSatisfying(
         BiomassMarket.class,
         biomassMarket -> {

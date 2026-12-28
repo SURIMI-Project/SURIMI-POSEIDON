@@ -29,6 +29,7 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
+import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 
 import com.google.common.collect.ImmutableSet;
@@ -51,6 +52,7 @@ import uk.ac.ox.poseidon.fishing.social.CliqueDynamicsFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class ScenarioCliqueGroupingTest {
@@ -69,12 +71,15 @@ class ScenarioCliqueGroupingTest {
   void groupsByHomePortAndGearWithoutReadingAbsentVessels(
     final Supplier<Scenario> scenario
   ) {
+    final var bathymetricGrid = globally(
+      new DefaultBathymetricGrid(new double[][] { { 0, -1 }, { 0, -1 } })
+    );
     final Port homePort = resolve(
-      port("ESBCN", "Barcelona"),
+      port("ESBCN", "Barcelona", coordinate(0.25, 1.5), bathymetricGrid),
       GLOBAL_SCOPE
     ).get();
     final Port otherPort = resolve(
-      port("ESPAL", "Palamós"),
+      port("ESPAL", "Palamós", coordinate(1.75, 1.5), bathymetricGrid),
       GLOBAL_SCOPE
     ).get();
     final Vessel vessel = vessel(homePort, "OTB");

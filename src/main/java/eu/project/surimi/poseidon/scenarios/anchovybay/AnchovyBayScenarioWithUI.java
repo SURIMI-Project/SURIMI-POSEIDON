@@ -33,7 +33,7 @@ import uk.ac.ox.poseidon.gui.DisplayWrapper2D;
 import uk.ac.ox.poseidon.gui.ScenarioWithUI;
 import uk.ac.ox.poseidon.gui.portrayals.BathymetryFieldPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.CoordinatesPortrayalFactory;
-import uk.ac.ox.poseidon.gui.portrayals.PortGridPortrayalFactory;
+import uk.ac.ox.poseidon.gui.portrayals.PortsPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SimpleFieldPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SpeciesBiomassFieldsPortrayalFactory;
 
@@ -76,7 +76,10 @@ public class AnchovyBayScenarioWithUI extends ScenarioWithUI {
             ),
             new SimpleFieldPortrayalFactory(
               "Ports",
-              new PortGridPortrayalFactory(scenario.component("portGrid")),
+              new PortsPortrayalFactory(
+                scenario.component("ports"),
+                scenario.component("modelGrid")
+              ),
               true
             ),
             new SimpleFieldPortrayalFactory(

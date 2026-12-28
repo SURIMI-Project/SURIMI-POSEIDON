@@ -197,23 +197,21 @@ components:
       currencyCode: EUR
       eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
         }
-      portGrid: &id008 !!uk.ac.ox.poseidon.geography.ports.PortGridFactory
+      ports: &id008 !!uk.ac.ox.poseidon.geography.ports.PortsFromTableFactory
         bathymetricGrid: *id004
-        distanceCalculator: &id015 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
-          modelGrid: *id005
-        ports: !!uk.ac.ox.poseidon.geography.ports.PortsFromTableFactory
-          latitudeColumnName: lat
-          longitudeColumnName: lon
-          portCodeColumnName: port_code
-          portNameColumnName: port_name
-          table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
-            dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
-              encoding: UTF-8
-              path: !!uk.ac.ox.poseidon.io.paths.PathFactory
-                parent: *id001
-                path: ports.csv
-    portGrid: *id008
-  portGrid: *id008
+        latitudeColumnName: lat
+        longitudeColumnName: lon
+        portCodeColumnName: port_code
+        portNameColumnName: port_name
+        table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
+          dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
+            encoding: UTF-8
+            path: !!uk.ac.ox.poseidon.io.paths.PathFactory
+              parent: *id001
+              path: ports.csv
+    modelGrid: *id005
+    ports: *id008
+  ports: *id008
   purseSeinerRegulations: &id027 !!uk.ac.ox.poseidon.regulations.ForbiddenIfFactory
     actionPredicate: !!uk.ac.ox.poseidon.core.predicates.logical.AnyOfFactory
       predicates:
@@ -393,7 +391,7 @@ components:
   fleet: &id013 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
     eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
       }
-    portGrid: *id008
+    ports: *id008
     vesselField: *id012
   vesselSpecification: &id060 !!uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory
     additionalComponents:
@@ -449,7 +447,8 @@ components:
               - &id033 !!uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathToFactory
                 destination: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripDestinationFactory {
                   }
-                distance: *id015
+                distance: &id015 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
+                  modelGrid: *id005
                 engine: &id022 !!uk.ac.ox.poseidon.core.ComponentSelector
                   attribute: main_fishing_gear
                   entries:
@@ -478,14 +477,14 @@ components:
                 pathFinder: &id023 !!uk.ac.ox.poseidon.geography.paths.PathFinderFactory
                   accessibleWaterCellsCache: !!uk.ac.ox.poseidon.geography.paths.AccessibleWaterCellsCacheFactory
                     bathymetricGrid: *id004
-                    portGrid: *id008
+                    ports: *id008
                   bathymetricGrid: *id004
                   distance: *id015
                   pathCache: !!uk.ac.ox.poseidon.geography.paths.PathCacheFactory
                     bathymetricGrid: *id004
                     distance: *id015
-                    portGrid: *id008
-                  portGrid: *id008
+                    ports: *id008
+                  ports: *id008
               - !!uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestinationFactory {
                 }
               initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.vessels.reporters.HomePortFactory {

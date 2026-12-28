@@ -100,7 +100,6 @@ import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCa
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
-import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inRectangularArea;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
@@ -239,19 +238,16 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var distance = haversineDistanceCalculator(modelGrid);
 
-    final var portGrid = portGrid(
-      portsFromTable(
-        tableFromCsvFile(path(inputPath, "ports.csv")),
-        "port_code",
-        "port_name",
-        "lon",
-        "lat"
-      ),
-      bathymetricGrid,
-      distance
+    final var ports = portsFromTable(
+      tableFromCsvFile(path(inputPath, "ports.csv")),
+      "port_code",
+      "port_name",
+      "lon",
+      "lat",
+      bathymetricGrid
     );
 
-    final var pathFinder = pathFinder(bathymetricGrid, portGrid, distance);
+    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
 
     final var pathLengthCalculator = pathLengthCalculator(pathFinder, distance);
 
@@ -365,8 +361,9 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     final var hourlyCost = mapLookup(costsKeyFromVessel, hourlyCostsMap);
 
     final var marketGrid = marketGrid(
-      portGrid,
-      oneBiomassMarketPerPort(portGrid, CURRENCY_CODE)
+      modelGrid,
+      ports,
+      oneBiomassMarketPerPort(ports, CURRENCY_CODE)
     );
 
     final var catchCategory = catchCategory(CATCH_CATEGORY);
@@ -549,7 +546,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       waitUntilNextCheckpoint
     );
 
-    final var fleet = fleet(vesselField, portGrid);
+    final var fleet = fleet(vesselField, ports);
     final var socialNetwork = socialNetwork(fleet);
     final var cliqueDynamics = cliqueDynamics(
       socialNetwork,
@@ -604,7 +601,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       .component("demersalFishDiffuser", demersalFishDiffuser)
       .component("marketGrid", marketGrid)
       .component("initialPrices", initialPrices)
-      .component("portGrid", portGrid)
+      .component("ports", ports)
       .component("bottomTrawlerRegulations", bottomTrawlerRegulations)
       .component("vesselField", vesselField)
       .component("modelGrid", modelGrid)
