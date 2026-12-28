@@ -46,6 +46,8 @@ import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.gears.IndexedBiomassCatchabilityGear;
+import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.gui.DisplayWrapper2D;
 import uk.ac.ox.poseidon.gui.ScenarioWithUI;
 import uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory;
@@ -187,6 +189,11 @@ class GearInRegulationOverlayTest {
       overlay.getLegalityCriterion(),
       SimulationScope.of(simulation)
     ).get();
-    return legalityCriterion.apply(vessel, vessel.getCell());
+    final Cell cell = simulation
+      .getComponent(ModelGrid.class)
+      .getActiveCells()
+      .iterator()
+      .next();
+    return legalityCriterion.apply(vessel, cell);
   }
 }

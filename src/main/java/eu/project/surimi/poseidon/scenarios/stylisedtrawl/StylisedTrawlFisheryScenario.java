@@ -95,13 +95,11 @@ import static uk.ac.ox.poseidon.geography.Factories.envelope;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
-import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inRectangularArea;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
+import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 import static uk.ac.ox.poseidon.regulations.Factories.forbiddenIf;
@@ -235,8 +233,6 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var vesselPositions = vesselPositions(modelGrid);
 
-    final var distance = haversineDistanceCalculator(modelGrid);
-
     final var ports = portsFromTable(
       tableFromCsvFile(path(inputPath, "ports.csv")),
       "port_code",
@@ -246,9 +242,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       bathymetricGrid
     );
 
-    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
-
-    final var pathLengthCalculator = pathLengthCalculator(pathFinder, distance);
+    final var routeFinder = shortestRouteFinder(bathymetricGrid);
 
     final var demersalFish = species(DEMERSAL_FISH_CODE, "Demersal fish", null);
     final var speciesList = listOf(demersalFish);
@@ -272,10 +266,10 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var fuelTank = infiniteFuelTank();
 
-    final var travelTimeToCell = travelTimeToCell(engine, pathLengthCalculator);
+    final var travelTimeToCell = travelTimeToCell(engine, routeFinder);
     final var travelTimeHomeFromCell = travelTimeHomeFromCell(
       engine,
-      pathLengthCalculator
+      routeFinder
     );
 
     final var carryingCapacityGrid = carryingCapacityGrid(
@@ -463,11 +457,11 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     final var initialDestinationPicker = epsilonGreedyPicker(
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
-        pathFinder,
+        routeFinder,
         cellIsEligibleAsInitialDestination,
         randomPoisson(MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
-        fallbackPicker(greedyPicker(cellValues), alwaysPick(currentCell()))
+        greedyPicker(cellValues)
       ),
       greedyPicker(cellValues, cellIsEligibleAsInitialDestination)
     );
@@ -478,11 +472,10 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       epsilonGreedyPicker(
         EXPLORATION_PROBABILITY,
         nearbyCellPicker(
-          pathFinder,
+          routeFinder,
           cellIsEligibleAsNextDestination,
           randomPoisson(MEAN_EXPLORATION_RADIUS),
-          MAXIMUM_EXPLORATION_WIDENING,
-          alwaysPick(currentCell())
+          MAXIMUM_EXPLORATION_WIDENING
         ),
         greedyPicker(cellValues, cellIsEligibleAsNextDestination)
       )
@@ -497,12 +490,11 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       uniformDiscardMortality(0)
     );
 
-    final var travelToTripDestination = travelAlongPathTo(
+    final var travelToTripDestination = travelTo(
+      currentTripDestination(),
       engine,
       fuelTank,
-      pathFinder,
-      distance,
-      currentTripDestination(),
+      routeFinder,
       currentTripEventManager()
     );
 

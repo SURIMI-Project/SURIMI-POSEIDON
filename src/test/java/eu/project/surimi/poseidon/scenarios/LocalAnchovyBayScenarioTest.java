@@ -129,13 +129,13 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselSpecification;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHoldFactory;
-import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.grids.StaticNetCdfGridReader;
 import uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory;
+import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 import uk.ac.ox.poseidon.io.tables.DurationFromRowFactory;
 import uk.ac.ox.poseidon.io.tables.MapFromTableFactory;
@@ -177,18 +177,10 @@ class LocalAnchovyBayScenarioTest {
   }
 
   private void assertVesselsMatchTheRegisterAndHomePortCells() {
-    final ModelGrid modelGrid = simulation.getComponent(ModelGrid.class);
-    final var portCells = table("ports.csv")
+    final Ports ports = simulation.getComponent(Ports.class);
+    final var portPoints = ports
       .stream()
-      .collect(
-        toMap(
-          row -> row.getString("port_code"),
-          row ->
-            modelGrid.toCell(
-              new Coordinate(row.getDouble("lon"), row.getDouble("lat"))
-            )
-        )
-      );
+      .collect(toMap(Port::getCode, Port::getPoint));
     final var registeredVessels = table("fleet_register.csv")
       .stream()
       .map(row ->
@@ -196,7 +188,7 @@ class LocalAnchovyBayScenarioTest {
           row.getString("cfr"),
           row.getString(GEAR_ATTRIBUTE),
           row.getString("place_of_registration"),
-          portCells.get(row.getString("place_of_registration"))
+          portPoints.get(row.getString("place_of_registration"))
         )
       )
       .toList();
@@ -206,7 +198,7 @@ class LocalAnchovyBayScenarioTest {
         Vessel::getId,
         LocalAnchovyBayScenarioTest::gearCode,
         vessel -> vessel.getHomePort().orElseThrow().getCode(),
-        vessel -> vessel.getHomePortCell().orElseThrow()
+        vessel -> vessel.getHomePort().orElseThrow().getPoint()
       )
       .containsExactlyInAnyOrderElementsOf(registeredVessels);
   }
@@ -690,7 +682,6 @@ class LocalAnchovyBayScenarioTest {
       );
     final var holdSelector = holdSelector();
     final var scope = SimulationScope.of(simulation);
-    final Ports ports = simulation.getComponent(Ports.class);
     final Map<Vessel, Double> catchOnBoardInKg = new HashMap<>();
     final Map<Vessel, Cell> cellWhereHoldFilled = new HashMap<>();
     final List<FishingTripEndEvent> fullHoldTripEnds = new ArrayList<>();
@@ -744,7 +735,7 @@ class LocalAnchovyBayScenarioTest {
           // The last destination is the home port. No cell was chosen after
           // the set that filled the hold.
           final var destinations = event.getDestinations();
-          assertThat(destinations.get(destinations.size() - 2).getCell(ports))
+          assertThat(destinations.get(destinations.size() - 2))
             .as("last cell of a full-hold trip of %s", vessel.getId())
             .isEqualTo(fillingCell);
           fullHoldTripEnds.add(event);
@@ -910,7 +901,6 @@ class LocalAnchovyBayScenarioTest {
       TravelTimeToCellFactory.class
     );
     final var scope = SimulationScope.of(simulation);
-    final Ports ports = simulation.getComponent(Ports.class);
     final Map<String, LocalDateTime> portStayStarts = table(
       "fleet_register.csv"
     )
@@ -941,7 +931,7 @@ class LocalAnchovyBayScenarioTest {
           vesselScope
         );
         final TripPlan<?> plan = tripPlanner.getPlan().orElseThrow();
-        final Cell plannedCell = plan.getInitialDestination().getCell(ports);
+        final Cell plannedCell = (Cell) plan.getInitialDestination();
         final Duration plannedTravelTime = cellDurations(
           travelTimeFactory,
           vesselScope

@@ -53,7 +53,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.dockAtDestination;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.setDestinationToOrigin;
-import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.travelAlongPathTo;
+import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.travelTo;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
@@ -66,11 +66,10 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.s
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationValues;
-import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
+import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.google.common.collect.Streams;
@@ -162,8 +161,6 @@ public class MinimalScenario implements Supplier<Scenario> {
         .toArray(BiomassGridFactory[]::new)
     );
 
-    final var distance = haversineDistanceCalculator(modelGrid);
-
     final var port1 = port("P1", "Port 1", coordinate(1, 1), bathymetricGrid);
     final var port2 = port("P2", "Port 2", coordinate(1, -1), bathymetricGrid);
     final var ports = ports(port1, port2);
@@ -196,7 +193,7 @@ public class MinimalScenario implements Supplier<Scenario> {
     );
 
     final var vesselPositions = vesselPositions(modelGrid);
-    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
+    final var routeFinder = shortestRouteFinder(bathymetricGrid);
 
     final var gear = selectedBy(
       "gear",
@@ -240,12 +237,11 @@ public class MinimalScenario implements Supplier<Scenario> {
 
     final var fuelTank = fullFuelTank(volumeOf(100000, LITRE));
 
-    final var travelToTripDestination = travelAlongPathTo(
+    final var travelToTripDestination = travelTo(
+      currentTripDestination(),
       engine,
       fuelTank,
-      pathFinder,
-      distance,
-      currentTripDestination(),
+      routeFinder,
       currentTripEventManager()
     );
 

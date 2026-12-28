@@ -41,6 +41,7 @@ import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -237,21 +238,31 @@ class AnchovyBayScenarioTest {
     final Table portTable = table("ports.csv");
 
     assertThat(ports.stream())
-      .extracting(Port::getCode, Port::getName, Port::getCell)
+      .extracting(Port::getCode, Port::getName)
       .containsExactlyInAnyOrderElementsOf(
         portTable
           .stream()
           .map(row ->
-            tuple(
-              row.getString("port_code"),
-              row.getString("port_name"),
-              modelGrid.toCell(
-                new Coordinate(row.getDouble("lon"), row.getDouble("lat"))
-              )
-            )
+            tuple(row.getString("port_code"), row.getString("port_name"))
           )
           .toList()
       );
+    for (final Row row : portTable) {
+      final Port port = ports
+        .portWithCode(row.getString("port_code"))
+        .orElseThrow();
+      final Cell harbourCell = modelGrid.toCell(
+        new Coordinate(row.getDouble("lon"), row.getDouble("lat"))
+      );
+      assertThat(port.getPoint().x).isBetween(
+        (double) harbourCell.getX() - 1,
+        (double) harbourCell.getX() + 2
+      );
+      assertThat(port.getPoint().y).isBetween(
+        (double) harbourCell.getY() - 1,
+        (double) harbourCell.getY() + 2
+      );
+    }
   }
 
   @Test

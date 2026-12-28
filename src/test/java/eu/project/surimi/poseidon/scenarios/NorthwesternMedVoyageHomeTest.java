@@ -33,13 +33,13 @@ import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
@@ -85,7 +85,7 @@ class NorthwesternMedVoyageHomeTest {
     // On this seed the rehomed vessel learns a cell it can fish from
     // Castellón and departs again.
     final Simulation simulation = scenario.startNewSimulation(4);
-    final List<Cell> departureCells = new ArrayList<>();
+    final List<Double2D> departurePoints = new ArrayList<>();
     simulation.getEventManager().addListener(
       new AbstractListener<>(FishingTripStartEvent.class) {
         @Override
@@ -95,7 +95,7 @@ class NorthwesternMedVoyageHomeTest {
           if (
             vessel.getId().equals(VESSEL_ID) && !now.isBefore(FIRST_CHANGE_DATE)
           ) {
-            departureCells.add(vessel.getCell());
+            departurePoints.add(vessel.getPoint());
           }
         }
       }
@@ -110,15 +110,15 @@ class NorthwesternMedVoyageHomeTest {
         .getComponent(Fleet.class)
         .getVessel(VESSEL_ID)
         .orElseThrow();
-      assertThat(ports.stream().map(Port::getCell)).doesNotContain(
-        vessel.getCell()
+      assertThat(ports.stream().map(Port::getPoint)).doesNotContain(
+        vessel.getPoint()
       );
       simulation.getTemporalSchedule().stepFor(simulation, Period.ofMonths(1));
-      final Cell castellonCell = ports
+      final Double2D castellonPoint = ports
         .portWithCode("ESCAS")
         .orElseThrow()
-        .getCell();
-      assertThat(departureCells).isNotEmpty().containsOnly(castellonCell);
+        .getPoint();
+      assertThat(departurePoints).isNotEmpty().containsOnly(castellonPoint);
     } finally {
       simulation.finish();
     }

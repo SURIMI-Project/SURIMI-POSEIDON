@@ -100,13 +100,11 @@ import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
-import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
+import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.io.Factories.directoryRemover;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
 import static uk.ac.ox.poseidon.io.paths.Factories.simulationFolder;
@@ -323,8 +321,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var vesselPositions = vesselPositions(modelGrid);
 
-    final var distance = haversineDistanceCalculator(modelGrid);
-
     final var ports = portsFromTable(
       tableFromCsvFile(path(inputPath, "ports.csv")),
       "port_code",
@@ -334,11 +330,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       bathymetricGrid
     );
 
-    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
-
-    // How far apart two cells are by sea, shared by the routes and the
-    // fishing-location checks, so that each length is measured once
-    final var pathLengthCalculator = pathLengthCalculator(pathFinder, distance);
+    final var routeFinder = shortestRouteFinder(bathymetricGrid);
 
     final var species = speciesFromData(
       tableFromCsvFile(path(inputPath, "species.csv")),
@@ -427,10 +419,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // How long a vessel would travel to fish at a cell, and from there back to
     // its home port: one definition of each leg for the fishing-location
     // checks and the travel cost.
-    final var travelTimeToCell = travelTimeToCell(engine, pathLengthCalculator);
+    final var travelTimeToCell = travelTimeToCell(engine, routeFinder);
     final var travelTimeHomeFromCell = travelTimeHomeFromCell(
       engine,
-      pathLengthCalculator
+      routeFinder
     );
 
     final var zeroBiomassAllocator = filteredAllocator(
@@ -668,11 +660,11 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var purseSeinerInitialDestinationPicker = epsilonGreedyPicker(
       PURSE_SEINER_EXPLORATION_PROBABILITY,
       nearbyCellPicker(
-        pathFinder,
+        routeFinder,
         cellIsEligibleAsInitialDestinationForPurseSeiner,
         randomPoisson(PURSE_SEINER_MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
-        fallbackPicker(greedyPicker(cellValues), alwaysPick(currentCell()))
+        greedyPicker(cellValues)
       ),
       greedyPicker(cellValues, cellIsEligibleAsInitialDestinationForPurseSeiner)
     );
@@ -686,11 +678,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       epsilonGreedyPicker(
         PURSE_SEINER_EXPLORATION_PROBABILITY,
         nearbyCellPicker(
-          pathFinder,
+          routeFinder,
           cellIsEligibleAsNextDestinationForPurseSeiner,
           randomPoisson(PURSE_SEINER_MEAN_EXPLORATION_RADIUS),
-          MAXIMUM_EXPLORATION_WIDENING,
-          alwaysPick(currentCell())
+          MAXIMUM_EXPLORATION_WIDENING
         ),
         greedyPicker(cellValues, cellIsEligibleAsNextDestinationForPurseSeiner)
       )
@@ -699,11 +690,11 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var bottomTrawlerInitialDestinationPicker = epsilonGreedyPicker(
       BOTTOM_TRAWLER_EXPLORATION_PROBABILITY,
       nearbyCellPicker(
-        pathFinder,
+        routeFinder,
         cellIsEligibleAsInitialDestinationForBottomTrawler,
         randomPoisson(BOTTOM_TRAWLER_MEAN_EXPLORATION_RADIUS),
         MAXIMUM_EXPLORATION_WIDENING,
-        fallbackPicker(greedyPicker(cellValues), alwaysPick(currentCell()))
+        greedyPicker(cellValues)
       ),
       greedyPicker(
         cellValues,
@@ -720,11 +711,10 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       epsilonGreedyPicker(
         BOTTOM_TRAWLER_EXPLORATION_PROBABILITY,
         nearbyCellPicker(
-          pathFinder,
+          routeFinder,
           cellIsEligibleAsNextDestinationForBottomTrawler,
           randomPoisson(BOTTOM_TRAWLER_MEAN_EXPLORATION_RADIUS),
-          MAXIMUM_EXPLORATION_WIDENING,
-          alwaysPick(currentCell())
+          MAXIMUM_EXPLORATION_WIDENING
         ),
         greedyPicker(
           cellValues,
@@ -790,12 +780,11 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       discardMortality
     );
 
-    final var travelToTripDestination = travelAlongPathTo(
+    final var travelToTripDestination = travelTo(
+      currentTripDestination(),
       engine,
       fuelTank,
-      pathFinder,
-      distance,
-      currentTripDestination(),
+      routeFinder,
       currentTripEventManager()
     );
 

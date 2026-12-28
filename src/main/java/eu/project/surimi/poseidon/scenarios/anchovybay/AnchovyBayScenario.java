@@ -94,13 +94,11 @@ import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
-import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
+import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
@@ -160,7 +158,6 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       maxAggregator(),
       false
     );
-    final var distanceCalculator = haversineDistanceCalculator(modelGrid);
     final var ports = portsFromTable(
       tableFromCsvFile(path(inputPath, "ports.csv")),
       "port_code",
@@ -451,19 +448,11 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       totalAllowableCatchQuotas(fleetSegmentMapper)
     );
 
-    final var pathFinder = pathFinder(
-      bathymetricGrid,
-      ports,
-      distanceCalculator
-    );
-    final var pathLengthCalculator = pathLengthCalculator(
-      pathFinder,
-      distanceCalculator
-    );
-    final var travelTimeToCell = travelTimeToCell(engine, pathLengthCalculator);
+    final var routeFinder = shortestRouteFinder(bathymetricGrid);
+    final var travelTimeToCell = travelTimeToCell(engine, routeFinder);
     final var travelTimeHomeFromCell = travelTimeHomeFromCell(
       engine,
-      pathLengthCalculator
+      routeFinder
     );
     final var expectedFishingEventDuration = expectedFishingEventDuration(gear);
     final var earliestArrivalAtCell = dateTimeAfter(now(), travelTimeToCell);
@@ -539,13 +528,10 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     final var initialDestinationPicker = epsilonGreedyPicker(
       explorationProbability,
       nearbyCellPicker(
-        pathFinder,
+        routeFinder,
         cellIsEligibleAsInitialDestination,
         explorationRadiusSampler,
-        fallbackPicker(
-          greedyPicker(cellValuesAfterTravelCosts),
-          alwaysPick(currentCell())
-        )
+        greedyPicker(cellValuesAfterTravelCosts)
       ),
       greedyPicker(
         cellValuesAfterTravelCosts,
@@ -555,10 +541,9 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     final var nextDestinationPicker = epsilonGreedyPicker(
       explorationProbability,
       nearbyCellPicker(
-        pathFinder,
+        routeFinder,
         cellIsEligibleAsNextDestination,
-        explorationRadiusSampler,
-        alwaysPick(currentCell())
+        explorationRadiusSampler
       ),
       greedyPicker(
         cellValuesAfterTravelAndWaitCosts,
@@ -584,12 +569,11 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       currentPortStayStartDateTime(),
       minimumTimeInPort
     );
-    final var travelToTripDestination = travelAlongPathTo(
+    final var travelToTripDestination = travelTo(
+      currentTripDestination(),
       engine,
       fuelTank,
-      pathFinder,
-      distanceCalculator,
-      currentTripDestination(),
+      routeFinder,
       currentTripEventManager()
     );
     final var travelHome = doSequence(
