@@ -192,25 +192,22 @@ components:
     species: *id006
   fisheableBiomassGrids: &id034 !!uk.ac.ox.poseidon.biology.biomass.FisheableBiomassGridsFactory
     biomassGrids: *id007
-  marketGrid: &id030 !!uk.ac.ox.poseidon.fishing.market.MarketGridFactory
-    markets: !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
-      currencyCode: EUR
-      eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
-        }
-      ports: &id008 !!uk.ac.ox.poseidon.geography.ports.PortsFromTableFactory
-        bathymetricGrid: *id004
-        latitudeColumnName: lat
-        longitudeColumnName: lon
-        portCodeColumnName: port_code
-        portNameColumnName: port_name
-        table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
-          dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
-            encoding: UTF-8
-            path: !!uk.ac.ox.poseidon.io.paths.PathFactory
-              parent: *id001
-              path: ports.csv
-    modelGrid: *id005
-    ports: *id008
+  markets: &id030 !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
+    currencyCode: EUR
+    eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
+      }
+    ports: &id008 !!uk.ac.ox.poseidon.geography.ports.PortsFromTableFactory
+      bathymetricGrid: *id004
+      latitudeColumnName: lat
+      longitudeColumnName: lon
+      portCodeColumnName: port_code
+      portNameColumnName: port_name
+      table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
+        dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
+          encoding: UTF-8
+          path: !!uk.ac.ox.poseidon.io.paths.PathFactory
+            parent: *id001
+            path: ports.csv
   ports: *id008
   purseSeinerRegulations: &id027 !!uk.ac.ox.poseidon.regulations.ForbiddenIfFactory
     actionPredicate: !!uk.ac.ox.poseidon.core.predicates.logical.AnyOfFactory
@@ -690,7 +687,7 @@ components:
                               code: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                                 value: Fresh - Whole
                               }
-                          marketGrid: *id030
+                          markets: *id030
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                   explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
@@ -847,7 +844,7 @@ components:
                     seconds: 0
                   }
                 hold: *id042
-                marketGrid: *id030
+                markets: *id030
               initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
                 tripPlanner: *id043
               tripCosts:
@@ -1086,7 +1083,7 @@ components:
                     seconds: 0
                   }
                 hold: *id042
-                marketGrid: *id030
+                markets: *id030
               initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
                 tripPlanner: *id058
               tripCosts:

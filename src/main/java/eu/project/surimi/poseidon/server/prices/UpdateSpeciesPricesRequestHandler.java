@@ -51,8 +51,8 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.market.MarketPrice;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.PriceEntry;
 
@@ -251,7 +251,7 @@ public class UpdateSpeciesPricesRequestHandler
 
   /**
    * @return every {@link BiomassMarket} across all of the simulation's
-   *         {@link MarketGrid}s, keyed by market code, or throws {@code
+   *         {@link Markets} components, keyed by market code, or throws {@code
    *         FAILED_PRECONDITION} if there are none.
    */
   static Map<String, BiomassMarket> getMarketsById(

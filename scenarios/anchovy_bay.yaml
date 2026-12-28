@@ -32,13 +32,10 @@ components:
         path: !!uk.ac.ox.poseidon.io.paths.PathFactory
           parent: *id001
           path: ports.csv
-  marketGrid: &id040 !!uk.ac.ox.poseidon.fishing.market.MarketGridFactory
-    markets: !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
-      currencyCode: EUR
-      eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
-        }
-      ports: *id006
-    modelGrid: *id003
+  markets: &id040 !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
+    currencyCode: EUR
+    eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
+      }
     ports: *id006
   species: &id007 !!uk.ac.ox.poseidon.biology.species.SpeciesFromDataFactory
     data: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
@@ -762,7 +759,7 @@ components:
                               code: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                                 key: TBS
                                 map: *id039
-                      marketGrid: *id040
+                      markets: *id040
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }
               explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
@@ -941,7 +938,7 @@ components:
                 seconds: 0
               }
             hold: *id052
-            marketGrid: *id040
+            markets: *id040
           initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
             tripPlanner: *id044
           tripCosts:

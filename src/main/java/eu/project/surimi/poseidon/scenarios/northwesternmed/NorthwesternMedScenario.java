@@ -66,7 +66,6 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
-import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
 import static uk.ac.ox.poseidon.fishing.regulations.actions.Factories.departureNow;
@@ -491,11 +490,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // Markets start without prices: in SURIMI runs, prices arrive through
     // UpdateSpeciesPrices; LocalNorthwesternMedScenario schedules them from
     // prices.csv.
-    final var marketGrid = marketGrid(
-      modelGrid,
-      ports,
-      oneBiomassMarketPerPort(ports, "EUR")
-    );
+    final var markets = oneBiomassMarketPerPort(ports, "EUR");
 
     final var catchCategoriser = uniformCatchCategoriser(
       catchCategory(CATCH_CATEGORY)
@@ -514,7 +509,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var cellValues = netOptionValues(
       memoryBasedOptionValues(
         catchMemory,
-        homePortCatchValuation(catchCategoriser, marketGrid)
+        homePortCatchValuation(catchCategoriser, markets)
       ),
       timeCost(
         combinedDuration(travelTimeToCell, travelTimeHomeFromCell),
@@ -849,7 +844,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           setDestinationToOrigin(),
           travelToTripDestination,
           dockAtDestination(),
-          landCatches(hold, hours(1), marketGrid)
+          landCatches(hold, hours(1), markets)
         )
       ),
       purseSeinerWaitUntilNextCheckpoint
@@ -880,7 +875,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
           setDestinationToOrigin(),
           travelToTripDestination,
           dockAtDestination(),
-          landCatches(hold, hours(1), marketGrid)
+          landCatches(hold, hours(1), markets)
         )
       ),
       bottomTrawlerWaitUntilNextCheckpoint
@@ -965,7 +960,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       .component("bathymetricGrid", bathymetricGrid)
       .component("biomassGrids", biomassGrids)
       .component("fisheableBiomassGrids", fisheableBiomassGrids)
-      .component("marketGrid", marketGrid)
+      .component("markets", markets)
       .component("ports", ports)
       .component("purseSeinerRegulations", purseSeinerRegulations)
       .component("bottomTrawlerRegulations", bottomTrawlerRegulations)

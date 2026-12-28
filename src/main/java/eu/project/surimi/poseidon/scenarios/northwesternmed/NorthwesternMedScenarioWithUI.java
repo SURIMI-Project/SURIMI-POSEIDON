@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.gui.DisplayWrapper2D;
 import uk.ac.ox.poseidon.gui.ScenarioWithUI;
 import uk.ac.ox.poseidon.gui.portrayals.BathymetryFieldPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.CoordinatesPortrayalFactory;
-import uk.ac.ox.poseidon.gui.portrayals.MarketGridPortrayalFactory;
+import uk.ac.ox.poseidon.gui.portrayals.MarketsPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.PortsPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SimpleFieldPortrayalFactory;
@@ -95,7 +95,10 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
             ),
             new SimpleFieldPortrayalFactory(
               "Markets",
-              new MarketGridPortrayalFactory(scenario.component("marketGrid")),
+              new MarketsPortrayalFactory(
+                scenario.component("markets"),
+                scenario.component("modelGrid")
+              ),
               true
             ),
             new SimpleFieldPortrayalFactory(

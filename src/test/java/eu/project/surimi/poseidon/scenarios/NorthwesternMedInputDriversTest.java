@@ -34,7 +34,7 @@ import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 
 /**
  * Checks where the Northwestern Mediterranean scenario gets its biomass and
@@ -87,7 +87,7 @@ class NorthwesternMedInputDriversTest {
 
   private static List<BiomassMarket> markets(final Simulation simulation) {
     final List<BiomassMarket> markets = simulation
-      .getComponent(MarketGrid.class)
+      .getComponent(Markets.class)
       .stream()
       .filter(BiomassMarket.class::isInstance)
       .map(BiomassMarket.class::cast)

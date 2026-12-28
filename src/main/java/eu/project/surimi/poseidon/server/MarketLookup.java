@@ -30,8 +30,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
-import uk.ac.ox.poseidon.geography.grids.ObjectGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 
 /**
  * Lookup of the markets of a simulation, shared by the handlers that need them.
@@ -42,30 +41,30 @@ public final class MarketLookup {
 
   /**
    * @return every {@link BiomassMarket} across all of the simulation's
-   *         {@link MarketGrid}s, keyed by market code; empty when there is
-   *         none, whether the simulation has no market grid or its grids hold
-   *         no {@link BiomassMarket}
+   *         {@link Markets} components, keyed by market code; empty when there
+   *         is none, whether the simulation has no {@link Markets} component or
+   *         none holds a {@link BiomassMarket}
    */
   public static Map<String, BiomassMarket> biomassMarketsByCode(
     final Simulation simulation
   ) {
-    return marketGrids(simulation)
+    return marketsComponents(simulation)
       .stream()
-      .flatMap(ObjectGrid::stream)
+      .flatMap(Markets::stream)
       .filter(BiomassMarket.class::isInstance)
       .map(BiomassMarket.class::cast)
       .collect(toMap(BiomassMarket::getCode, identity()));
   }
 
-  // Simulation.getComponents throws when there is none; a scenario without a
-  // market grid is valid.
-  private static Set<MarketGrid> marketGrids(final Simulation simulation) {
-    Set<MarketGrid> marketGrids;
+  // Simulation.getComponents throws when there is none; a scenario without
+  // markets is valid.
+  private static Set<Markets> marketsComponents(final Simulation simulation) {
+    Set<Markets> marketsComponents;
     try {
-      marketGrids = simulation.getComponents(MarketGrid.class);
+      marketsComponents = simulation.getComponents(Markets.class);
     } catch (final NoSuchElementException e) {
-      marketGrids = Set.of();
+      marketsComponents = Set.of();
     }
-    return marketGrids;
+    return marketsComponents;
   }
 }

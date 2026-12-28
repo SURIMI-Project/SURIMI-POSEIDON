@@ -47,7 +47,7 @@ attributing copyright to the University of Oxford.
 - Accept updated **TAC (Total Allowable Catch) quotas** and apply them as
   fishing regulations.
 - Accept updated **species market prices** and propagate them to the internal
-  market grid.
+  markets.
 - Return **catch-disposition summaries** (gross catch, live discards, dead
   discards) per contract fleet segment, species, and grid cell.
 - Return **fishing-activity ratios** (the share of a time interval during which
@@ -184,10 +184,10 @@ logic. The business logic is organised as a set of independent `RequestHandler`
 subclasses, each responsible for exactly one gRPC method; they share access to a
 central `SimulationManager` that maintains a Caffeine cache of live `Simulation`
 objects keyed by UUID. Each `Simulation` is a self-contained MASON agent-based
-engine with its own biomass grids, TAC quota tracker and market grid. The
-manager keeps a `StepEvents` object per simulation to collect sales and fishing
-actions. The server clears these events at the start of each step. The service
-is intentionally stateless with respect to fisheries domain data between steps:
+engine with its own biomass grids, TAC quota tracker and markets. The manager
+keeps a `StepEvents` object per simulation to collect sales and fishing actions.
+The server clears these events at the start of each step. The service is
+intentionally stateless with respect to fisheries domain data between steps:
 biomass and prices are pushed in by the controller each time step and
 regulations whenever new quotas apply, while catch, fishing-activity, and sales
 data are pulled out by the controller after each step.
@@ -205,7 +205,7 @@ flowchart TD
         BG[BiomassGrids]
         TAC[TotalAllowableCatchQuotas]
         FSM[FleetSegmentMapper]
-        MKT[MarketGrid]
+        MKT[Markets]
         EVENTS[StepEvents]
         SALES[Sale accumulator]
         ACTIONS[Fishing action accumulator]
@@ -630,7 +630,7 @@ Tests are written with **JUnit 5**, **jqwik** (property-based), **AssertJ**, and
 | `NorthwesternMedScenarioTest`                                                                                                                | The production `NorthwesternMedScenario` runs for a year, in parallel simulations, and initialises only with its markets' currency in the contract      |
 | `CatchProviderServiceTest`                                                                                                                   | `GetCatchDisposition` results, restricted to contract species and fleet segments                                                                        |
 | `SalesProviderServiceTest`                                                                                                                   | `GetSales` results, restricted to contract fleet segments and in the contract's mass unit                                                               |
-| `SetPricesTest` (`server/prices/`)                                                                                                           | `UpdateSpeciesPrices` propagates prices into the market grid                                                                                            |
+| `SetPricesTest` (`server/prices/`)                                                                                                           | `UpdateSpeciesPrices` propagates prices into the markets                                                                                                |
 | `SetPricesValidationTest` (`server/prices/`)                                                                                                 | `UpdateSpeciesPrices` proto constraint violations are rejected with `INVALID_ARGUMENT`                                                                  |
 | `EcologyConsumerServiceTest` (`server/ecology/`)                                                                                             | `UpdateBiomass` applies incoming biomass grids to a live simulation                                                                                     |
 | `UpdateRegulationsTacQuotasTest`                                                                                                             | TAC quota bookkeeping across multiple steps using `TacOnlyScenario`                                                                                     |

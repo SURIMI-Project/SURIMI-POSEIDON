@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
 import uk.ac.ox.poseidon.fishing.market.Market;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.vessels.VesselSpecification;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
@@ -257,15 +257,14 @@ class AnchovyBayScenarioTest {
   @Test
   void hasOneUnpricedMarketPerPort() {
     final Ports ports = simulation.getComponent(Ports.class);
-    final MarketGrid marketGrid = simulation.getComponent(MarketGrid.class);
+    final Markets markets = simulation.getComponent(Markets.class);
 
-    assertThat(marketGrid.stream())
+    assertThat(markets.stream())
       .extracting(Market::getPort)
       .containsExactlyInAnyOrderElementsOf(ports.stream().toList());
     ports.stream().forEach(port -> {
-      final Market market = marketGrid.getMarket(port);
+      final Market market = markets.marketAt(port);
       assertThat(market.getCode()).isEqualTo(port.getCode());
-      assertThat(marketGrid.getCell(market)).isEqualTo(port.getCell());
       assertThat(market).isInstanceOfSatisfying(
         BiomassMarket.class,
         biomassMarket -> {

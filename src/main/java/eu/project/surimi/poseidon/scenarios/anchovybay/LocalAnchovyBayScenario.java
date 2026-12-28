@@ -81,7 +81,7 @@ public class LocalAnchovyBayScenario implements Supplier<Scenario> {
             "price",
             "currency",
             "measurement_unit",
-            anchovyBayScenario.component("marketGrid"),
+            anchovyBayScenario.component("markets"),
             anchovyBayScenario.component("species")
           )
         )

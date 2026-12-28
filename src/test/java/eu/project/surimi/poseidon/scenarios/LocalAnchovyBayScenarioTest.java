@@ -111,7 +111,7 @@ import uk.ac.ox.poseidon.fishing.choices.NetOptionValuesFactory;
 import uk.ac.ox.poseidon.fishing.choices.OptionValues;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
 import uk.ac.ox.poseidon.fishing.market.HomePortCatchValuationFactory;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
@@ -2034,7 +2034,7 @@ class LocalAnchovyBayScenarioTest {
 
     final List<Tuple> marketPrices = new ArrayList<>();
     simulation
-      .getComponent(MarketGrid.class)
+      .getComponent(Markets.class)
       .stream()
       .map(BiomassMarket.class::cast)
       .forEach(market ->

@@ -81,7 +81,7 @@ public class LocalNorthwesternMedScenario implements Supplier<Scenario> {
             "price",
             "currency",
             "measurement_unit",
-            northwesternMedScenario.component("marketGrid"),
+            northwesternMedScenario.component("markets"),
             northwesternMedScenario.component("species")
           )
         )

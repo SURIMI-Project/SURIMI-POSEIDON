@@ -64,7 +64,10 @@ public class MinimalScenarioWithUI extends ScenarioWithUI {
             ),
             new SimpleFieldPortrayalFactory(
               "Markets",
-              new MarketGridPortrayalFactory(scenario.component("marketGrid")),
+              new MarketsPortrayalFactory(
+                scenario.component("markets"),
+                scenario.component("modelGrid")
+              ),
               true
             ),
             new SimpleFieldPortrayalFactory(

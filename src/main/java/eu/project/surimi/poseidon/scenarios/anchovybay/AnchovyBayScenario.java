@@ -66,7 +66,6 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
-import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
 import static uk.ac.ox.poseidon.fishing.money.Factories.moneyFromRow;
 import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
@@ -170,11 +169,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       "lat",
       bathymetricGrid
     );
-    final var marketGrid = marketGrid(
-      modelGrid,
-      ports,
-      oneBiomassMarketPerPort(ports, "EUR")
-    );
+    final var markets = oneBiomassMarketPerPort(ports, "EUR");
     final var species = speciesFromData(
       tableFromCsvFile(path(inputPath, "species.csv")),
       "species_code",
@@ -443,7 +438,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
     final var catchMemory = catchesByCellPartitionedBy(vesselGearCode);
     final var cellCatchValues = memoryBasedOptionValues(
       catchMemory,
-      homePortCatchValuation(catchCategoriser, marketGrid)
+      homePortCatchValuation(catchCategoriser, markets)
     );
 
     final var fleetSegmentMapper = fleetSegmentMapper(
@@ -659,7 +654,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
           setDestinationToOrigin(),
           travelToTripDestination,
           dockAtDestination(),
-          landCatches(hold, hours(1), marketGrid)
+          landCatches(hold, hours(1), markets)
         )
       ),
       waitFor(days(1))
@@ -713,7 +708,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       .component("modelGrid", modelGrid)
       .component("bathymetricGrid", bathymetricGrid)
       .component("ports", ports)
-      .component("marketGrid", marketGrid)
+      .component("markets", markets)
       .component("species", species)
       .component("biomassGrids", biomassGrids)
       .component("fisheableBiomassGrids", fisheableBiomassGrids)

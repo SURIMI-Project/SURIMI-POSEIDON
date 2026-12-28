@@ -59,7 +59,6 @@ import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheabl
 import static uk.ac.ox.poseidon.fishing.market.Factories.biomassSaleAccumulator;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.initialPrices;
-import static uk.ac.ox.poseidon.fishing.market.Factories.marketGrid;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
 import static uk.ac.ox.poseidon.fishing.market.Factories.price;
 import static uk.ac.ox.poseidon.fishing.market.Factories.priceEntry;
@@ -360,11 +359,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     final var hourlyCost = mapLookup(costsKeyFromVessel, hourlyCostsMap);
 
-    final var marketGrid = marketGrid(
-      modelGrid,
-      ports,
-      oneBiomassMarketPerPort(ports, CURRENCY_CODE)
-    );
+    final var markets = oneBiomassMarketPerPort(ports, CURRENCY_CODE);
 
     final var catchCategory = catchCategory(CATCH_CATEGORY);
     final var catchCategoriser = uniformCatchCategoriser(catchCategory);
@@ -373,7 +368,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     // the prices are fixed
     final var initialPrices = initialPrices(
       uniformMarketPrices(
-        marketGrid,
+        markets,
         listOf(
           priceEntry(
             catchCategory,
@@ -395,7 +390,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     final var cellValues = netOptionValues(
       memoryBasedOptionValues(
         catchMemory,
-        homePortCatchValuation(catchCategoriser, marketGrid)
+        homePortCatchValuation(catchCategoriser, markets)
       ),
       timeCost(
         combinedDuration(travelTimeToCell, travelTimeHomeFromCell),
@@ -540,7 +535,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
           setDestinationToOrigin(),
           travelToTripDestination,
           dockAtDestination(),
-          landCatches(hold, hours(1), marketGrid)
+          landCatches(hold, hours(1), markets)
         )
       ),
       waitUntilNextCheckpoint
@@ -599,7 +594,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       .component("fisheableBiomassGrids", fisheableBiomassGrids)
       .component("demersalFishGrower", demersalFishGrower)
       .component("demersalFishDiffuser", demersalFishDiffuser)
-      .component("marketGrid", marketGrid)
+      .component("markets", markets)
       .component("initialPrices", initialPrices)
       .component("ports", ports)
       .component("bottomTrawlerRegulations", bottomTrawlerRegulations)

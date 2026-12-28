@@ -188,14 +188,12 @@ public class MinimalScenario implements Supplier<Scenario> {
 
     final var market1 = biomassMarket(port1, MARKET_CODES.get(0), "GBP");
     final var market2 = biomassMarket(port2, MARKET_CODES.get(1), "GBP");
-    final var markets = listOf(market1, market2);
+    final var markets = markets(market1, market2);
 
     final var initialPrices = initialPrices(
       marketPrices(market1, priceEntries.get(0)),
       marketPrices(market2, priceEntries.get(1))
     );
-
-    final var marketGrid = marketGrid(modelGrid, ports, markets);
 
     final var vesselField = vesselField(modelGrid);
     final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
@@ -272,7 +270,7 @@ public class MinimalScenario implements Supplier<Scenario> {
       setDestinationToOrigin(),
       travelToTripDestination,
       dockAtDestination(),
-      landCatches(hold, hours(1), marketGrid)
+      landCatches(hold, hours(1), markets)
     );
 
     final var fleet = fleet(vesselField, ports);
@@ -309,7 +307,6 @@ public class MinimalScenario implements Supplier<Scenario> {
       .component("vesselField", vesselField)
       .component("ports", ports)
       .component("markets", markets)
-      .component("marketGrid", marketGrid)
       .component("initialPrices", initialPrices)
       .component(
         "fleetSegmentMapper",
