@@ -63,7 +63,7 @@ class NorthwesternMedModelInspectorTest {
     simulationWithUI.start();
 
     final List<ComponentView> rows = (
-      (SimulationWithUI.SimulationProxy) simulationWithUI.getSimulationInspectedObject()
+      (SimulationWithUI.ModelTabProperties) simulationWithUI.getSimulationInspectedObject()
     ).getComponents();
 
     assertThat(rows).isNotEmpty();
