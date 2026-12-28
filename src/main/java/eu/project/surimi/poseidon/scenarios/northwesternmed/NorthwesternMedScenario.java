@@ -63,7 +63,6 @@ import static uk.ac.ox.poseidon.fishing.catches.Factories.catchCategory;
 import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategoriser;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
-import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
@@ -88,6 +87,7 @@ import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.lastFishingTripStart;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedInitialDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.accounts.Factories.fixedCostCollector;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingEventDuration;
@@ -330,7 +330,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       )
     );
 
-    final var vesselField = vesselField(modelGrid);
+    final var vesselPositions = vesselPositions(modelGrid);
 
     final var distance = haversineDistanceCalculator(modelGrid);
 
@@ -889,7 +889,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       entry(BOTTOM_TRAWLER_GEAR_CODE, bottomTrawlerBehaviour)
     );
 
-    final var fleet = fleet(vesselField, ports);
+    final var fleet = fleet(vesselPositions, ports);
     final var socialNetwork = socialNetwork(fleet);
     final var cliqueDynamics = cliqueDynamics(
       socialNetwork,
@@ -966,7 +966,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
       .component("bottomTrawlerRegulations", bottomTrawlerRegulations)
       .component("totalAllowableCatchQuotas", totalAllowableCatchQuotas)
       .component("fleetSegmentMapper", fleetSegmentMapper)
-      .component("vesselField", vesselField)
+      .component("vesselPositions", vesselPositions)
       .component("modelGrid", modelGrid)
       .component("fleet", fleet)
       .component("vesselSpecification", vesselSpecification)

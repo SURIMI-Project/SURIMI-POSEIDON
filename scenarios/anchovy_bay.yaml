@@ -132,7 +132,7 @@ components:
       PS: 1.0,
       TBS: 1.0
     }
-  vesselField: &id009 !!uk.ac.ox.poseidon.fishing.fields.VesselFieldFactory
+  vesselPositions: &id009 !!uk.ac.ox.poseidon.fishing.vessels.VesselPositionsFactory
     modelGrid: *id003
   cliqueDynamics: !!uk.ac.ox.poseidon.fishing.social.CliqueDynamicsFactory
     groupingKeys:
@@ -147,7 +147,7 @@ components:
         eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
           }
         ports: *id006
-        vesselField: *id009
+        vesselPositions: *id009
     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
       }
   vesselSpecification: &id063 !!uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory

@@ -54,7 +54,6 @@ import static uk.ac.ox.poseidon.fishing.catches.Factories.catchCategory;
 import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategoriser;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
-import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.market.Factories.biomassSaleAccumulator;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
@@ -83,6 +82,7 @@ import static uk.ac.ox.poseidon.fishing.trips.Factories.cellWasFishedThisTrip;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.lastFishingTripStart;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedInitialDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingEventDuration;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
@@ -233,7 +233,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       )
     );
 
-    final var vesselField = vesselField(modelGrid);
+    final var vesselPositions = vesselPositions(modelGrid);
 
     final var distance = haversineDistanceCalculator(modelGrid);
 
@@ -541,7 +541,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       waitUntilNextCheckpoint
     );
 
-    final var fleet = fleet(vesselField, ports);
+    final var fleet = fleet(vesselPositions, ports);
     final var socialNetwork = socialNetwork(fleet);
     final var cliqueDynamics = cliqueDynamics(
       socialNetwork,
@@ -598,7 +598,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       .component("initialPrices", initialPrices)
       .component("ports", ports)
       .component("bottomTrawlerRegulations", bottomTrawlerRegulations)
-      .component("vesselField", vesselField)
+      .component("vesselPositions", vesselPositions)
       .component("modelGrid", modelGrid)
       .component("fleet", fleet)
       .component("vesselSpecification", vesselSpecification)

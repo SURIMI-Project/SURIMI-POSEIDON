@@ -382,14 +382,14 @@ components:
             name: loa
           }
   fleetSegmentMapper: *id011
-  vesselField: &id012 !!uk.ac.ox.poseidon.fishing.fields.VesselFieldFactory
+  vesselPositions: &id012 !!uk.ac.ox.poseidon.fishing.vessels.VesselPositionsFactory
     modelGrid: *id005
   modelGrid: *id005
   fleet: &id013 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
     eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
       }
     ports: *id008
-    vesselField: *id012
+    vesselPositions: *id012
   vesselSpecification: &id060 !!uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory
     additionalComponents:
     - !!uk.ac.ox.poseidon.fishing.vessels.VesselEventListenerFactory

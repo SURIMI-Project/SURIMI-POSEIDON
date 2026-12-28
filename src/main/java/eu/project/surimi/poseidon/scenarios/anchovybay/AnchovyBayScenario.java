@@ -63,7 +63,6 @@ import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategorise
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.proportionallyLimitingBiomassToHold;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.uniformDiscardMortality;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
-import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.Factories.oneBiomassMarketPerPort;
@@ -84,6 +83,7 @@ import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingEventDuration;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.indexedBiomassCatchabilityGear;
@@ -660,8 +660,8 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       waitFor(days(1))
     );
 
-    final var vesselField = vesselField(modelGrid);
-    final var fleet = fleet(vesselField, ports);
+    final var vesselPositions = vesselPositions(modelGrid);
+    final var fleet = fleet(vesselPositions, ports);
     final var socialNetwork = socialNetwork(fleet);
     final var cliqueDynamics = cliqueDynamics(
       socialNetwork,
@@ -717,7 +717,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       .component("sharedCatchLearningRates", sharedCatchLearningRates)
       .component("explorationProbabilities", explorationProbabilities)
       .component("meanExplorationRadii", meanExplorationRadii)
-      .component("vesselField", vesselField)
+      .component("vesselPositions", vesselPositions)
       .component("cliqueDynamics", cliqueDynamics)
       .component("vesselSpecification", vesselSpecification)
       .component("vesselRegister", vesselRegister)

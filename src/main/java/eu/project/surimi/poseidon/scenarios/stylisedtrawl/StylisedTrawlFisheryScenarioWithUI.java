@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.gui.portrayals.PortsPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SimpleFieldPortrayalFactory;
 import uk.ac.ox.poseidon.gui.portrayals.SpeciesBiomassFieldsPortrayalFactory;
-import uk.ac.ox.poseidon.gui.portrayals.VesselFieldPortrayalFactory;
+import uk.ac.ox.poseidon.gui.portrayals.VesselsPortrayalFactory;
 
 /**
  * GUI wrapper for {@link StylisedTrawlFisheryScenario}: displays bathymetry,
@@ -96,8 +96,8 @@ public class StylisedTrawlFisheryScenarioWithUI extends ScenarioWithUI {
             ),
             new SimpleFieldPortrayalFactory(
               "Vessels",
-              new VesselFieldPortrayalFactory(
-                scenario.component("vesselField")
+              new VesselsPortrayalFactory(
+                scenario.component("vesselPositions")
               ),
               true
             ),
@@ -111,7 +111,7 @@ public class StylisedTrawlFisheryScenarioWithUI extends ScenarioWithUI {
                     "bottomTrawlerRegulations"
                   )
                 )
-                .vesselField(scenario.component("vesselField"))
+                .fleet(scenario.component("fleet"))
                 .vesselFilter(
                   condition(stringAttribute("main_fishing_gear"), equal("OTB"))
                 )

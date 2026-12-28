@@ -47,7 +47,6 @@ import static uk.ac.ox.poseidon.fishing.catches.Factories.catchCategory;
 import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategoriser;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.destinationAtCoordinate;
-import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.market.Factories.*;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
@@ -56,6 +55,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.dockAtDestination
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.setDestinationToOrigin;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.travelAlongPathTo;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.fixedBiomassProportionGear;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
@@ -195,7 +195,7 @@ public class MinimalScenario implements Supplier<Scenario> {
       marketPrices(market2, priceEntries.get(1))
     );
 
-    final var vesselField = vesselField(modelGrid);
+    final var vesselPositions = vesselPositions(modelGrid);
     final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
 
     final var gear = selectedBy(
@@ -273,7 +273,7 @@ public class MinimalScenario implements Supplier<Scenario> {
       landCatches(hold, hours(1), markets)
     );
 
-    final var fleet = fleet(vesselField, ports);
+    final var fleet = fleet(vesselPositions, ports);
 
     final var vesselSpecification = vesselSpecification(fleet, behaviour);
 
@@ -304,7 +304,7 @@ public class MinimalScenario implements Supplier<Scenario> {
       .component("fleet", fleet)
       .component("vesselSpecification", vesselSpecification)
       .component("vesselRegister", vesselRegister)
-      .component("vesselField", vesselField)
+      .component("vesselPositions", vesselPositions)
       .component("ports", ports)
       .component("markets", markets)
       .component("initialPrices", initialPrices)
