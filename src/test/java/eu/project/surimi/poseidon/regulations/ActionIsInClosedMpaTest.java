@@ -31,19 +31,24 @@ import com.google.common.collect.ImmutableSet;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.util.Map;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttribute;
-import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.DoubleGridWrapper;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 class ActionIsInClosedMpaTest {
 
-  private static final Coordinate COORDINATE = new Coordinate(1.0, 2.0);
-  private static final Cell CELL = new Cell(3, 4);
+  private static final Double2D POINT = new Double2D(1, 4.5);
+  private static final ModelGrid MODEL_GRID = ModelGrid.create(
+    2,
+    5,
+    new Envelope(-0.7, -0.3, 0, 5)
+  );
+  private static final Cell CELL = new Cell(1, 4);
 
   @Test
   void forbidsInsideMpaWhenGearCountryRestrictedAndMonthClosed() {
@@ -138,11 +143,8 @@ class ActionIsInClosedMpaTest {
     final ImmutableMap<String, ImmutableSet<Month>> mpaClosedMonths,
     final ImmutableMap<String, ImmutableSet<GearCountry>> mpaFleetRestrictions
   ) {
-    final ModelGrid modelGrid = mock(ModelGrid.class);
-    when(modelGrid.toCell(COORDINATE)).thenReturn(CELL);
-    when(modelGrid.getAllCells()).thenAnswer(invocation -> Stream.of(CELL));
     return new ActionIsInClosedMpa(
-      modelGrid,
+      MODEL_GRID,
       mpaGrids,
       mpaClosedMonths,
       mpaFleetRestrictions,
@@ -187,7 +189,8 @@ class ActionIsInClosedMpaTest {
     final Month month
   ) {
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
-    when(action.getStartCoordinate()).thenReturn(COORDINATE);
+    when(action.getModelGrid()).thenReturn(MODEL_GRID);
+    when(action.getStartPoint()).thenReturn(POINT);
     when(action.getAttributes()).thenReturn(
       Map.of(
         "main_fishing_gear",

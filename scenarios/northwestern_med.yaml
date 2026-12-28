@@ -221,7 +221,6 @@ components:
               }
           subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
             grid: *id004
-        modelGrid: *id005
       - &id010 !!uk.ac.ox.poseidon.core.predicates.logical.AnyOfFactory
         predicates:
         - !!uk.ac.ox.poseidon.regulations.predicates.spatial.ActionCellPredicateFactory
@@ -233,7 +232,6 @@ components:
                 path: !!uk.ac.ox.poseidon.io.paths.PathFactory
                   parent: *id001
                   path: french_eez.asc
-          modelGrid: *id005
         - !!eu.project.surimi.poseidon.regulations.ActionIsInClosedMpaFactory
           countryCode: !!uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.StringAttributeFactory {
             name: country_of_registration
@@ -304,7 +302,6 @@ components:
                     ncFilePath: !!uk.ac.ox.poseidon.io.paths.PathFactory
                       parent: *id001
                       path: habitat_grids.nc
-          modelGrid: *id005
         - !!uk.ac.ox.poseidon.regulations.predicates.spatial.ActionCellPredicateFactory
           cellPredicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
             predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
@@ -316,7 +313,6 @@ components:
               grid: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                 key: posidonia
                 map: *id009
-          modelGrid: *id005
         - !!uk.ac.ox.poseidon.regulations.predicates.spatial.ActionCellPredicateFactory
           cellPredicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
             predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
@@ -328,7 +324,6 @@ components:
               grid: !!uk.ac.ox.poseidon.core.functions.MapEntryFactory
                 key: cymodocea
                 map: *id009
-          modelGrid: *id005
   bottomTrawlerRegulations: &id049 !!uk.ac.ox.poseidon.regulations.ForbiddenIfFactory
     actionPredicate: !!uk.ac.ox.poseidon.core.predicates.logical.AnyOfFactory
       predicates:
@@ -341,7 +336,6 @@ components:
               }
           subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
             grid: *id004
-        modelGrid: *id005
       - !!uk.ac.ox.poseidon.regulations.predicates.spatial.ActionCellPredicateFactory
         cellPredicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
           predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
@@ -351,7 +345,6 @@ components:
               }
           subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
             grid: *id004
-        modelGrid: *id005
       - *id010
   totalAllowableCatchQuotas: &id020 !!uk.ac.ox.poseidon.core.schedule.ScheduledRepeatingFromStartFactory
     interval: !!uk.ac.ox.poseidon.core.time.PeriodFactory {

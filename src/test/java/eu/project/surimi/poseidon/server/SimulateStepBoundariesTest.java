@@ -279,7 +279,7 @@ public class SimulateStepBoundariesTest extends ServiceTest {
             action.getAgent(),
             nextStepStart.minus(action.getDuration()),
             action.getDuration(),
-            action.getEndCoordinate(),
+            action.getEndPoint(),
             action.getGear()
           ),
           fishingEvent.getOutcome()

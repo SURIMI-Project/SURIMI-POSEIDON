@@ -350,7 +350,6 @@ class LocalAnchovyBayScenarioTest {
         )
       );
     final var bathymetricGrid = simulation.getComponent(BathymetricGrid.class);
-    final var modelGrid = simulation.getComponent(ModelGrid.class);
     final Map<String, double[][]> habitatGrids;
     try (
       final var reader = new StaticNetCdfGridReader(
@@ -377,9 +376,8 @@ class LocalAnchovyBayScenarioTest {
       .isNotEmpty()
       .allSatisfy(event -> {
         final String gearCode = gearCode(event.getVessel());
-        final var cell = modelGrid.toCell(
-          event.getAction().getStartCoordinate()
-        );
+        final var action = event.getAction();
+        final var cell = action.getModelGrid().toCell(action.getStartPoint());
         assertThat(bathymetricGrid.isActiveWater(cell))
           .as("water at %s", cell)
           .isTrue();
@@ -692,7 +690,6 @@ class LocalAnchovyBayScenarioTest {
       );
     final var holdSelector = holdSelector();
     final var scope = SimulationScope.of(simulation);
-    final ModelGrid modelGrid = simulation.getComponent(ModelGrid.class);
     final Ports ports = simulation.getComponent(Ports.class);
     final Map<Vessel, Double> catchOnBoardInKg = new HashMap<>();
     final Map<Vessel, Cell> cellWhereHoldFilled = new HashMap<>();
@@ -731,9 +728,10 @@ class LocalAnchovyBayScenarioTest {
           .as("catch on board of %s", vessel.getId())
           .isLessThanOrEqualTo(capacityInKg * (1 + Hold.FULLNESS_TOLERANCE));
         if (holdIsFull(newCatchOnBoardInKg, capacityInKg)) {
+          final var action = event.getAction();
           cellWhereHoldFilled.put(
             vessel,
-            modelGrid.toCell(event.getAction().getStartCoordinate())
+            action.getModelGrid().toCell(action.getStartPoint())
           );
         }
       })
@@ -913,7 +911,6 @@ class LocalAnchovyBayScenarioTest {
     );
     final var scope = SimulationScope.of(simulation);
     final Ports ports = simulation.getComponent(Ports.class);
-    final ModelGrid modelGrid = simulation.getComponent(ModelGrid.class);
     final Map<String, LocalDateTime> portStayStarts = table(
       "fleet_register.csv"
     )
@@ -984,7 +981,8 @@ class LocalAnchovyBayScenarioTest {
         // Only the trip's first set is at the planned cell.
         final PlannedTrip plannedTrip = plannedTrips.remove(vessel);
         if (plannedTrip != null) {
-          assertThat(modelGrid.toCell(event.getAction().getStartCoordinate()))
+          final var action = event.getAction();
+          assertThat(action.getModelGrid().toCell(action.getStartPoint()))
             .as("first cell fished by %s", vesselId)
             .isEqualTo(plannedTrip.cell());
           // The planner's timing is approximate and nothing guards the edge

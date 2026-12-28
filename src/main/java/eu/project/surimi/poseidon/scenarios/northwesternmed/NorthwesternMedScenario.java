@@ -268,7 +268,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
 
     final var actionIsForbiddenBySharedRules = anyOf(
       actionCellPredicate(
-        modelGrid,
         in(cellSetFromGridFile(path(inputPath, "french_eez.asc"), modelGrid, 1))
       ),
       actionIsInClosedMpa(
@@ -283,16 +282,11 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
         portClosures,
         stringAttribute("main_fishing_gear")
       ),
+      actionCellPredicate(condition(gridReading(rockGrid), greaterThan(0.0))),
       actionCellPredicate(
-        modelGrid,
-        condition(gridReading(rockGrid), greaterThan(0.0))
-      ),
-      actionCellPredicate(
-        modelGrid,
         condition(gridReading(posidoniaGrid), greaterThan(0.0))
       ),
       actionCellPredicate(
-        modelGrid,
         condition(gridReading(cymodoceaGrid), greaterThan(0.0))
       )
     );
@@ -300,7 +294,6 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var purseSeinerRegulations = forbiddenIf(
       anyOf(
         actionCellPredicate(
-          modelGrid,
           condition(
             gridReading(bathymetricGrid),
             greaterThan(PURSE_SEINER_MINIMUM_DEPTH_THRESHOLD)
@@ -313,14 +306,12 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var bottomTrawlerRegulations = forbiddenIf(
       anyOf(
         actionCellPredicate(
-          modelGrid,
           condition(
             gridReading(bathymetricGrid),
             greaterThan(BOTTOM_TRAWLER_MINIMUM_DEPTH_THRESHOLD)
           )
         ),
         actionCellPredicate(
-          modelGrid,
           condition(
             gridReading(bathymetricGrid),
             lessThan(BOTTOM_TRAWLER_MAXIMUM_DEPTH_THRESHOLD)

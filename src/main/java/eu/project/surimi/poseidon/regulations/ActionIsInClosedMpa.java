@@ -56,7 +56,6 @@ public class ActionIsInClosedMpa
   implements Reporter<Object, ExtendedFishingAction, Boolean>
 {
 
-  private final @NonNull ModelGrid modelGrid;
   private final @NonNull ImmutableListMultimap<Cell, String> mpaIdsByCell;
   private final @NonNull ImmutableMap<
     String,
@@ -78,7 +77,8 @@ public class ActionIsInClosedMpa
   > countryCode;
 
   /**
-   * @param modelGrid            the grid the MPA masks are defined over
+   * @param modelGrid            the grid shared by the MPA masks and the
+   *                             fishing actions
    * @param mpaGrids             each MPA's mask, by MPA ID
    * @param mpaClosedMonths      the months each MPA is closed, by MPA ID
    * @param mpaFleetRestrictions the (gear, country) pairs each MPA restricts,
@@ -107,7 +107,6 @@ public class ActionIsInClosedMpa
       String
     > countryCode
   ) {
-    this.modelGrid = modelGrid;
     this.mpaIdsByCell = modelGrid
       .getAllCells()
       .flatMap(cell ->
@@ -130,7 +129,7 @@ public class ActionIsInClosedMpa
     final ExtendedFishingAction action
   ) {
     final var mpaIds = mpaIdsByCell.get(
-      modelGrid.toCell(action.getStartCoordinate())
+      action.getModelGrid().toCell(action.getStartPoint())
     );
     // Most cells have no MPA, so the action's attributes are rarely looked up
     return !mpaIds.isEmpty() && closesAny(mpaIds, action);
