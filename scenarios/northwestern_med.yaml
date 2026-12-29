@@ -181,9 +181,9 @@ components:
     biomassAllocators: !!uk.ac.ox.poseidon.core.utils.ListOfFactory
       factories:
       - !!uk.ac.ox.poseidon.geography.allocators.FilteredAllocatorFactory
-        cellPredicate: !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+        cellPredicate: !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
           bathymetricGrid: *id004
-        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.SupplierAllocatorFactory
+        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.WeightAllocatorFactory
           weightSupplier: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
               value: 0.0
@@ -570,7 +570,7 @@ components:
                   exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
                     optionEligibilityCriterion: &id029 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                       predicates:
-                      - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+                      - !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
                         bathymetricGrid: *id004
                       - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
                         predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
@@ -774,7 +774,7 @@ components:
                       exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
                         optionEligibilityCriterion: &id039 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                           predicates:
-                          - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+                          - !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
                             bathymetricGrid: *id004
                           - !!uk.ac.ox.poseidon.core.predicates.logical.NotFactory
                             predicate: !!uk.ac.ox.poseidon.fishing.trips.CellWasFishedThisTripFactory {
@@ -894,7 +894,7 @@ components:
                   exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
                     optionEligibilityCriterion: &id048 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                       predicates:
-                      - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+                      - !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
                         bathymetricGrid: *id004
                       - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
                         predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
@@ -1006,7 +1006,7 @@ components:
                       exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
                         optionEligibilityCriterion: &id055 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                           predicates:
-                          - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+                          - !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
                             bathymetricGrid: *id004
                           - !!uk.ac.ox.poseidon.core.predicates.logical.NotFactory
                             predicate: !!uk.ac.ox.poseidon.fishing.trips.CellWasFishedThisTripFactory {

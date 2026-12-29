@@ -93,12 +93,12 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.s
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.envelope;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
+import static uk.ac.ox.poseidon.geography.predicates.Factories.cellIsActiveWater;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inRectangularArea;
-import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
@@ -276,8 +276,8 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       doubleGridFromAllocator(
         modelGrid,
         filteredAllocator(
-          supplierAllocator(CELL_CARRYING_CAPACITY_IN_KG),
-          isActiveWaterCell(bathymetricGrid)
+          weightAllocator(CELL_CARRYING_CAPACITY_IN_KG),
+          cellIsActiveWater(bathymetricGrid)
         )
       )
     );
@@ -410,7 +410,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     // Trawlers must be back in port within their maximum trip duration of
     // departing: at departure, that is the whole of it.
     final var cellIsEligibleAsInitialDestination = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       condition(fishAndReturnDurationForCell, lessThan(maximumTripDuration)),
       fishingAtCellIsPermitted
     );
@@ -427,7 +427,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     // At sea, a vessel does not fish the same cell twice in a trip
     final var cellIsEligibleAsNextDestination = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       not(cellWasFishedThisTrip()),
       cellLeavesTimeToFishAndReturn,
       fishingAtCellIsPermitted

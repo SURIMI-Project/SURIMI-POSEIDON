@@ -98,12 +98,12 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.d
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
-import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
+import static uk.ac.ox.poseidon.geography.predicates.Factories.cellIsActiveWater;
 import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.io.Factories.directoryRemover;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
@@ -426,8 +426,8 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     );
 
     final var zeroBiomassAllocator = filteredAllocator(
-      supplierAllocator(0.0),
-      isActiveWaterCell(bathymetricGrid)
+      weightAllocator(0.0),
+      cellIsActiveWater(bathymetricGrid)
     );
 
     final var biomassGrids = biomassGrids(
@@ -544,7 +544,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // Purse seiners must be back in port by the first purse seiner return time
     // after they depart: at departure, the trip would depart now.
     final var cellIsEligibleAsInitialDestinationForPurseSeiner = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       condition(
         fishAndReturnDurationForCell,
         lessThan(
@@ -573,7 +573,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // At sea, a vessel does not fish the same cell twice in a trip. This and
     // biological eligibility are checked before the checks that need a path.
     final var cellIsEligibleAsNextDestinationForPurseSeiner = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       not(cellWasFishedThisTrip()),
       cellLeavesTimeToFishAndReturnForPurseSeiner,
       fishingAtCellIsPermittedForPurseSeiner
@@ -582,7 +582,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // Bottom trawlers must be back in port within their maximum trip duration
     // of departing: at departure, that is the whole of it.
     final var cellIsEligibleAsInitialDestinationForBottomTrawler = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       condition(
         fishAndReturnDurationForCell,
         lessThan(bottomTrawlerMaximumTripDuration)
@@ -606,7 +606,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     );
 
     final var cellIsEligibleAsNextDestinationForBottomTrawler = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       not(cellWasFishedThisTrip()),
       cellLeavesTimeToFishAndReturnForBottomTrawler,
       fishingAtCellIsPermittedForBottomTrawler

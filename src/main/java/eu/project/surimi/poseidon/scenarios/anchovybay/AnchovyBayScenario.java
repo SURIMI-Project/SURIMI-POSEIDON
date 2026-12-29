@@ -92,12 +92,12 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
-import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
+import static uk.ac.ox.poseidon.geography.predicates.Factories.cellIsActiveWater;
 import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
@@ -174,8 +174,8 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       "life_stage"
     );
     final var zeroBiomassAllocator = filteredAllocator(
-      supplierAllocator(0.0),
-      isActiveWaterCell(bathymetricGrid)
+      weightAllocator(0.0),
+      cellIsActiveWater(bathymetricGrid)
     );
     final var biomassGrids = biomassGrids(
       modelGrid,
@@ -375,7 +375,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       fishingHabitatsByGearCode
     );
     final var cellIsFishableWithVesselGear = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       anyOf(
         condition(vesselGearCode, not(in(habitatRestrictedGearCodes))),
         allOf(

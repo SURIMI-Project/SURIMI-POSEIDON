@@ -51,9 +51,9 @@ components:
     biomassAllocators: !!uk.ac.ox.poseidon.core.utils.ListOfFactory
       factories:
       - !!uk.ac.ox.poseidon.geography.allocators.FilteredAllocatorFactory
-        cellPredicate: !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+        cellPredicate: !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
           bathymetricGrid: *id005
-        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.SupplierAllocatorFactory
+        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.WeightAllocatorFactory
           weightSupplier: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
               value: 0.0
@@ -381,7 +381,7 @@ components:
                   predicates:
                   - &id052 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
                     predicates:
-                    - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+                    - !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
                       bathymetricGrid: *id005
                     - !!uk.ac.ox.poseidon.core.predicates.logical.AnyOfFactory
                       predicates:
