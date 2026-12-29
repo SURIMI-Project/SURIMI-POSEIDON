@@ -156,9 +156,6 @@ class LocalAnchovyBayScenarioTest {
   // under two hours of travel, from its position.
   private static final Duration TRAVEL_TIME_TOLERANCE = Duration.ofHours(2);
 
-  private static final Offset<Double> CENT_ROUNDING_TOLERANCE = Offset.offset(
-    0.005 + 1e-9
-  );
   private Simulation simulation;
   private FactoryInventory factoryInventory;
 
@@ -1271,20 +1268,19 @@ class LocalAnchovyBayScenarioTest {
         final Duration travelOutAndHome = travelTime.plus(
           travelTimeHome.apply(vessel, cell)
         );
-        // Each cost is rounded to the cent, and the doubles may stray just
-        // past half a cent.
+        // Costs are unrounded; allow floating-point drift.
         assertThat(departureValues.get(cell))
           .as("departure value of %s for %s", cell, vessel.getId())
           .isCloseTo(
             catchValue - inHours(travelOutAndHome) * hourlyCostInCostCurrency,
-            CENT_ROUNDING_TOLERANCE
+            Offset.offset(1e-6)
           );
         assertThat(atSeaValues.get(cell))
           .as("at-sea value of %s for %s", cell, vessel.getId())
           .isCloseTo(
             catchValue -
               inHours(travelOutAndHome.plus(wait)) * hourlyCostInCostCurrency,
-            CENT_ROUNDING_TOLERANCE
+            Offset.offset(1e-6)
           );
         waits.add(wait);
       });
