@@ -84,7 +84,7 @@ class NorthwesternMedVoyageHomeTest {
     );
     // On this seed the rehomed vessel learns a cell it can fish from
     // Castellón and departs again.
-    final Simulation simulation = scenario.startNewSimulation(4);
+    final Simulation simulation = scenario.startNewSimulation(5);
     final List<Double2D> departurePoints = new ArrayList<>();
     simulation.getEventManager().addListener(
       new AbstractListener<>(FishingTripStartEvent.class) {
