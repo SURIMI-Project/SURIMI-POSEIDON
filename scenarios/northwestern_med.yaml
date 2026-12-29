@@ -28,6 +28,7 @@ components:
       HMM;: 2.07918E-4,
       HOM;: 0.00100685,
       HQB;: 0.0,
+      IOD;: 0.0,
       JAA;: 0.0,
       JDP;: 0.0,
       JRS;: 0.0,
@@ -35,7 +36,6 @@ components:
       LDV;: 0.0,
       LKO;: 0.0,
       LKT;: 0.0,
-      LQZ;: 0.0,
       LXQ;: 0.0,
       MAC;: 4.36641E-4,
       MON;: 0.0,
@@ -71,7 +71,8 @@ components:
       SYC;: 0.0,
       TSU;: 0.0,
       VMA;: 1.0,
-      WHB;: 0.0
+      WHB;: 0.0,
+      XSO;: 0.0
     }
   bottomTrawlerCatchabilities: &id018 !!uk.ac.ox.poseidon.core.utils.ObjectFactory
     value: {
@@ -102,6 +103,7 @@ components:
       HMM;: 3.3355E-5,
       HOM;: 3.22908E-4,
       HQB;: 0.0,
+      IOD;: 2.56E-4,
       JAA;: 0.0,
       JDP;: 0.0,
       JRS;: 0.00326196,
@@ -109,7 +111,6 @@ components:
       LDV;: 0.0,
       LKO;: 0.0,
       LKT;: 0.0,
-      LQZ;: 0.0,
       LXQ;: 0.0,
       MAC;: 2.01048E-5,
       MON;: 0.232323,
@@ -146,7 +147,8 @@ components:
       TSU;: 0.0,
       TTL;: 0.0,
       VMA;: 1.0,
-      WHB;: 1.8223E-4
+      WHB;: 1.8223E-4,
+      XSO;: 0.0
     }
   species: &id006 !!uk.ac.ox.poseidon.biology.species.SpeciesFromDataFactory
     data: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
