@@ -46,8 +46,6 @@ import eu.project.surimi.poseidon.regulations.TotalAllowableCatchQuotas;
 import eu.project.surimi.poseidon.scenarios.anchovybay.LocalAnchovyBayScenario;
 import eu.project.surimi.poseidon.server.fleet.FleetSegment;
 import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -80,7 +78,6 @@ import org.junit.jupiter.api.Test;
 import org.threeten.extra.Interval;
 import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
-import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -281,7 +278,7 @@ class LocalAnchovyBayScenarioTest {
           .floorEntry(sale.getDateTime().toLocalDate())
           .getValue();
         assertThat(
-          item.getPrice().valueFor(Biomass.ofKg(1)).getAmount().doubleValue()
+          item.getPrice().getAmount().getAmount().doubleValue()
         ).isEqualTo(priceInEurosPerKg);
       }
     }
@@ -323,7 +320,7 @@ class LocalAnchovyBayScenarioTest {
               gearCode,
               marketCode
             )
-            .isEqualTo(priceInEurosPerKg);
+            .isCloseTo(priceInEurosPerKg, Offset.offset(0.005));
         });
     }
   }
@@ -549,7 +546,7 @@ class LocalAnchovyBayScenarioTest {
       .collect(
         toMap(
           row -> row.getString("gear_code"),
-          row -> roundedToTheCent(row.getNumber("cost_per_hour_at_sea"))
+          row -> row.getNumber("cost_per_hour_at_sea")
         )
       );
     final Map<String, Double> costPerHourFishingInCostCurrency = costs
@@ -557,7 +554,7 @@ class LocalAnchovyBayScenarioTest {
       .collect(
         toMap(
           row -> row.getString("gear_code"),
-          row -> roundedToTheCent(row.getNumber("cost_per_hour_fishing"))
+          row -> row.getNumber("cost_per_hour_fishing")
         )
       );
     final Map<String, CurrencyUnit> costCurrencies = costs
@@ -621,8 +618,12 @@ class LocalAnchovyBayScenarioTest {
             Double::sum
           );
         }
-        // A sale's total is rounded once.
-        roundingCounts.merge(sale.getVessel(), 1, Integer::sum);
+        // A sale rounds each line once.
+        roundingCounts.merge(
+          sale.getVessel(),
+          sale.getItems().size(),
+          Integer::sum
+        );
       })
     );
     eventManager.addListener(
@@ -848,13 +849,6 @@ class LocalAnchovyBayScenarioTest {
     final double capacityInKg
   ) {
     return catchOnBoardInKg >= capacityInKg * (1 - Hold.FULLNESS_TOLERANCE);
-  }
-
-  // Money holds the hourly rates to the cent.
-  private static double roundedToTheCent(final double amount) {
-    return BigDecimal.valueOf(amount)
-      .setScale(2, RoundingMode.HALF_EVEN)
-      .doubleValue();
   }
 
   private static double inHours(final Duration duration) {
@@ -1182,7 +1176,7 @@ class LocalAnchovyBayScenarioTest {
       .collect(
         toMap(
           row -> row.getString("gear_code"),
-          row -> roundedToTheCent(row.getNumber("cost_per_hour_at_sea"))
+          row -> row.getNumber("cost_per_hour_at_sea")
         )
       );
     final var departurePicker = departurePicker();
@@ -2028,7 +2022,7 @@ class LocalAnchovyBayScenarioTest {
               market.getCode(),
               species.getCode(),
               category.getCode(),
-              price.valueFor(Biomass.ofKg(1)).getAmount().doubleValue()
+              price.getAmount().getAmount().doubleValue()
             )
           )
         )

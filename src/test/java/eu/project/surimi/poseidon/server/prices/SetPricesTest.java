@@ -27,7 +27,6 @@ import static dev.hegel.Generators.sampledFrom;
 import static eu.project.surimi.poseidon.scenarios.minimal.MinimalScenario.*;
 import static eu.project.surimi.poseidon.server.prices.UpdateSpeciesPricesRequestHandler.getMarketsById;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 
 import build.buf.gen.surimi.v1.Species;
 import build.buf.gen.surimi.v1.SpeciesPrice;
@@ -44,8 +43,6 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
 
 public class SetPricesTest extends ServiceTest {
-
-  private static final BigDecimal HALF_HUNDREDTH = new BigDecimal("0.005");
 
   public SetPricesTest() {
     super(MinimalScenario.class);
@@ -66,8 +63,8 @@ public class SetPricesTest extends ServiceTest {
   }
 
   @HegelTest
-  void marketTakesTheRequestedPriceToTheNearestCent(final TestCase testCase) {
-    assertMarketTakesRequestedPriceToTwoDecimalPlaces(
+  void marketTakesTheRequestedPrice(final TestCase testCase) {
+    assertMarketTakesRequestedPrice(
       testCase.draw(doubles().min(0).max(1E6), "price"),
       testCase.draw(sampledFrom(MARKET_CODES), "marketCode"),
       testCase.draw(sampledFrom(GEAR_CODES), "gearCode"),
@@ -75,7 +72,7 @@ public class SetPricesTest extends ServiceTest {
     );
   }
 
-  private void assertMarketTakesRequestedPriceToTwoDecimalPlaces(
+  private void assertMarketTakesRequestedPrice(
     final double price,
     final String marketCode,
     final String gearCode,
@@ -113,9 +110,8 @@ public class SetPricesTest extends ServiceTest {
       )
       .getAmount()
       .getAmount();
-    assertThat(priceInSimulation).isCloseTo(
-      BigDecimal.valueOf(price),
-      within(HALF_HUNDREDTH)
+    assertThat(priceInSimulation).isEqualByComparingTo(
+      BigDecimal.valueOf(price)
     );
   }
 }

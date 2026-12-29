@@ -29,7 +29,8 @@ import static tech.units.indriya.unit.Units.KILOGRAM;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
+import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
@@ -50,7 +51,7 @@ final class LandingsAccumulatorTest {
       new CatchCategory("fresh"),
       new Species("HKE", null, "Hake"),
       Biomass.ofKg(12.5),
-      new Price(Money.parse("EUR 8.00"), KILOGRAM)
+      new Price(BigMoney.of(CurrencyUnit.EUR, 8.0), KILOGRAM)
     );
     when(sale.getDateTime()).thenReturn(LocalDateTime.of(2013, 1, 1, 0, 0));
     when(sale.getItems()).thenReturn(List.of(item));

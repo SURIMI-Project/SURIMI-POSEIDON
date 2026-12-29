@@ -34,7 +34,6 @@ import build.buf.gen.surimi.v1.UpdateSpeciesPricesRequest;
 import build.buf.gen.surimi.v1.UpdateSpeciesPricesResponse;
 import eu.project.surimi.poseidon.server.SimulationManager;
 import eu.project.surimi.poseidon.server.WithSimulationRequestHandler;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,9 +43,9 @@ import java.util.Map;
 import java.util.Set;
 import javax.measure.Unit;
 import javax.measure.quantity.Mass;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.IllegalCurrencyException;
-import org.joda.money.Money;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
@@ -164,10 +163,7 @@ public class UpdateSpeciesPricesRequestHandler
         new PriceEntry(
           catchCategory,
           requestSpecies,
-          new Price(
-            Money.of(currencyUnit, price.getPrice(), RoundingMode.HALF_EVEN),
-            biomassUnit
-          )
+          new Price(BigMoney.of(currencyUnit, price.getPrice()), biomassUnit)
         )
       );
       if (

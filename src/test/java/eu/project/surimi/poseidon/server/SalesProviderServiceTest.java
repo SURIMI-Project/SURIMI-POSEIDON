@@ -50,8 +50,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import lombok.Value;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
@@ -207,7 +207,7 @@ public class SalesProviderServiceTest extends ServiceTest {
       new CatchCategory(categoryCode),
       new uk.ac.ox.poseidon.biology.species.Species("B", null, null),
       Biomass.ofKg(7),
-      new Price(Money.of(CurrencyUnit.EUR, 2), KILOGRAM)
+      new Price(BigMoney.of(CurrencyUnit.EUR, 2), KILOGRAM)
     );
   }
 

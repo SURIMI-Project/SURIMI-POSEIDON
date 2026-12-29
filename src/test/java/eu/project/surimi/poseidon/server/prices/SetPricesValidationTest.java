@@ -40,7 +40,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
+import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -88,7 +89,7 @@ class SetPricesValidationTest extends ServiceTest {
     market.setPrice(
       new CatchCategory(GEAR_CODE),
       new Species(UNPRICED_SPECIES_CODE, "juvenile", null),
-      new Price(Money.parse("GBP 1.0"), KILOGRAM),
+      new Price(BigMoney.of(CurrencyUnit.GBP, 1.0), KILOGRAM),
       START_DATE_TIME
     );
 
