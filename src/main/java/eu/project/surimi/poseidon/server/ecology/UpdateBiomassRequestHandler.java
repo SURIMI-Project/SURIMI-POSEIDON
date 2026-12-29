@@ -240,21 +240,22 @@ public class UpdateBiomassRequestHandler
     );
 
     final BiomassSummary biomassSummary = request.getBiomassSummary();
-    final Map<SpeciesKey, BiomassGrid> simulationGrids = simulation
+    final Map<SpeciesKey, BiomassGrid> simulationBiomassGrids = simulation
       .getComponents(BiomassGrid.class)
       .stream()
       .collect(toMap(grid -> SpeciesKey.from(grid.getSpecies()), identity()));
-    final Map<String, List<Species>> simulatedSpeciesByCode = simulationGrids
-      .values()
-      .stream()
-      .map(BiomassGrid::getSpecies)
-      .sorted()
-      .collect(groupingBy(Species::getCode));
+    final Map<String, List<Species>> simulatedSpeciesByCode =
+      simulationBiomassGrids
+        .values()
+        .stream()
+        .map(BiomassGrid::getSpecies)
+        .sorted()
+        .collect(groupingBy(Species::getCode));
 
     validateSpecies(
       biomassSummary,
       simulationProperties.getContractSpeciesKeys(),
-      simulationGrids,
+      simulationBiomassGrids,
       simulatedSpeciesByCode
     );
 
@@ -266,13 +267,13 @@ public class UpdateBiomassRequestHandler
       .filter(bathymetricGrid::isActiveWater)
       .toList();
     for (final build.buf.gen.surimi.v1.BiomassGrid requestedBiomassGrid : biomassSummary.getBiomassGridsList()) {
-      final BiomassGrid simulationGrid = simulationGrids.get(
+      final BiomassGrid simulationBiomassGrid = simulationBiomassGrids.get(
         SpeciesKey.from(requestedBiomassGrid.getSpecies())
       );
-      if (simulationGrid != null) {
+      if (simulationBiomassGrid != null) {
         applyBiomassGrid(
           requestedBiomassGrid,
-          simulationGrid,
+          simulationBiomassGrid,
           bathymetricGrid,
           activeWaterCells,
           simulationProperties

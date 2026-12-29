@@ -83,7 +83,7 @@ public class GetSalesRequestHandler
   ) {
     final SaleEntry firstEntry = saleEntries.getFirst();
     final String catchCategoryCode = firstEntry.catchCategory.getCode();
-    final double totalKg = saleEntries
+    final double totalBiomassInKg = saleEntries
       .stream()
       .mapToDouble(saleEntry -> saleEntry.biomass.asKg())
       .sum();
@@ -97,7 +97,9 @@ public class GetSalesRequestHandler
       .setSpecies(toProtoSpecies(firstEntry.species))
       .setFleetSegment(toProtoFleetSegment(firstEntry.fleetSegment))
       .setCategoryCode(catchCategoryCode)
-      .setQuantity(simulationProperties.convertKgToContractMassUnit(totalKg))
+      .setQuantity(
+        simulationProperties.convertKgToContractMassUnit(totalBiomassInKg)
+      )
       .setValue(totalValue)
       .build();
   }
