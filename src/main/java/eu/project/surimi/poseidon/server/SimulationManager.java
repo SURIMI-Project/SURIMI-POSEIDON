@@ -156,46 +156,52 @@ public class SimulationManager {
   /**
    * A simulation's configuration facts needed to translate gRPC
    * requests/responses, fixed for the simulation's lifetime: its step size,
-   * mass unit, and the set of market, price-category, species keys, and fleet
-   * segments it was configured with.
+   * contract mass unit, and the sets of contract market codes, price category
+   * codes, species keys, and fleet segments it was configured with.
    */
   @Data
   public static class SimulationProperties {
 
     private final Period stepSize;
-    private final Unit<Mass> standardMassUnit;
+    private final Unit<Mass> contractMassUnit;
 
     @Getter(AccessLevel.NONE)
-    private final boolean massUnitIsKg;
+    private final double kgPerContractMassUnit;
 
-    private final ImmutableSet<String> marketCodes;
-    private final ImmutableSet<String> priceCategoryCodes;
-    private final ImmutableSet<SpeciesKey> speciesKeys;
-    private final ImmutableSet<FleetSegment> fleetSegments;
+    private final ImmutableSet<String> contractMarketCodes;
+    private final ImmutableSet<String> contractPriceCategoryCodes;
+    private final ImmutableSet<SpeciesKey> contractSpeciesKeys;
+    private final ImmutableSet<FleetSegment> contractFleetSegments;
 
     /**
-     * @param stepSize           the length of one simulation step
-     * @param standardMassUnit   the unit masses cross the wire in
-     * @param marketCodes        the contract's market codes; copied
-     * @param priceCategoryCodes the contract's price category codes; copied
-     * @param speciesKeys        the contract's species; copied
-     * @param fleetSegments      the contract's fleet segments; copied
+     * @param stepSize                   the length of one simulation step
+     * @param contractMassUnit           the unit masses cross the wire in
+     * @param contractMarketCodes        the contract's market codes; copied
+     * @param contractPriceCategoryCodes the contract's price category codes;
+     *                                   copied
+     * @param contractSpeciesKeys        the contract's species; copied
+     * @param contractFleetSegments      the contract's fleet segments; copied
      */
     public SimulationProperties(
       final Period stepSize,
-      final Unit<Mass> standardMassUnit,
-      final Set<String> marketCodes,
-      final Set<String> priceCategoryCodes,
-      final Set<SpeciesKey> speciesKeys,
-      final Set<FleetSegment> fleetSegments
+      final Unit<Mass> contractMassUnit,
+      final Set<String> contractMarketCodes,
+      final Set<String> contractPriceCategoryCodes,
+      final Set<SpeciesKey> contractSpeciesKeys,
+      final Set<FleetSegment> contractFleetSegments
     ) {
       this.stepSize = stepSize;
-      this.standardMassUnit = standardMassUnit;
-      this.massUnitIsKg = standardMassUnit.isEquivalentTo(KILOGRAM);
-      this.marketCodes = ImmutableSet.copyOf(marketCodes);
-      this.priceCategoryCodes = ImmutableSet.copyOf(priceCategoryCodes);
-      this.speciesKeys = ImmutableSet.copyOf(speciesKeys);
-      this.fleetSegments = ImmutableSet.copyOf(fleetSegments);
+      this.contractMassUnit = contractMassUnit;
+      this.kgPerContractMassUnit = getQuantity(1.0, contractMassUnit)
+        .to(KILOGRAM)
+        .getValue()
+        .doubleValue();
+      this.contractMarketCodes = ImmutableSet.copyOf(contractMarketCodes);
+      this.contractPriceCategoryCodes = ImmutableSet.copyOf(
+        contractPriceCategoryCodes
+      );
+      this.contractSpeciesKeys = ImmutableSet.copyOf(contractSpeciesKeys);
+      this.contractFleetSegments = ImmutableSet.copyOf(contractFleetSegments);
     }
 
     /**
@@ -206,7 +212,7 @@ public class SimulationManager {
     public Optional<FleetSegment> findContractFleetSegment(
       final FleetSegment fleetSegment
     ) {
-      return fleetSegments
+      return contractFleetSegments
         .stream()
         .filter(contractSegment -> contractSegment.covers(fleetSegment))
         .findFirst();
@@ -220,34 +226,24 @@ public class SimulationManager {
     public boolean overlapsContractFleetSegment(
       final FleetSegment fleetSegment
     ) {
-      return fleetSegments
+      return contractFleetSegments
         .stream()
         .anyMatch(contractSegment -> contractSegment.overlaps(fleetSegment));
     }
 
     /**
-     * @return {@code valueInKg} converted to {@link #standardMassUnit}.
+     * @return {@code massInKg} converted to {@link #contractMassUnit}.
      */
-    public double convertKgToStandardMassUnit(final double valueInKg) {
-      return massUnitIsKg
-        ? valueInKg
-        : getQuantity(valueInKg, KILOGRAM)
-            .to(standardMassUnit)
-            .getValue()
-            .doubleValue();
+    public double convertKgToContractMassUnit(final double massInKg) {
+      return massInKg / kgPerContractMassUnit;
     }
 
     /**
-     * @return {@code mass}, expressed in {@link #standardMassUnit}, converted
+     * @return {@code mass}, expressed in {@link #contractMassUnit}, converted
      *         to kilograms.
      */
-    public double convertMassInStandardUnitToKg(final double mass) {
-      return massUnitIsKg
-        ? mass
-        : getQuantity(mass, standardMassUnit)
-            .to(KILOGRAM)
-            .getValue()
-            .doubleValue();
+    public double convertContractMassUnitToKg(final double mass) {
+      return mass * kgPerContractMassUnit;
     }
   }
 

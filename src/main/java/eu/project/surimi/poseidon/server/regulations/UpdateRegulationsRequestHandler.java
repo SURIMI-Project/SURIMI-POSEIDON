@@ -109,7 +109,7 @@ public class UpdateRegulationsRequestHandler
         return new QuotaDefinition(
           toPoseidonFleetSegment(totalAllowableCatch.getFleetSegment()),
           toPoseidonSpecies(totalAllowableCatch.getSpecies()),
-          simulationProperties.convertMassInStandardUnitToKg(
+          simulationProperties.convertContractMassUnitToKg(
             totalAllowableCatch.getCatch()
           )
         );

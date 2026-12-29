@@ -123,7 +123,7 @@ public class GetCatchDispositionSummaryRequestHandler
               // only report species in contract
               .filter(entry ->
                 simulationProperties
-                  .getSpeciesKeys()
+                  .getContractSpeciesKeys()
                   .contains(SpeciesKey.from(entry.getKey()))
               )
               .map(entry ->
@@ -222,17 +222,17 @@ public class GetCatchDispositionSummaryRequestHandler
             .setLongitude(coordinate.lon)
             .setLatitude(coordinate.lat)
             .setGrossCatch(
-              simulationProperties.convertKgToStandardMassUnit(
+              simulationProperties.convertKgToContractMassUnit(
                 disposition.grossCatchInKg
               )
             )
             .setLiveDiscards(
-              simulationProperties.convertKgToStandardMassUnit(
+              simulationProperties.convertKgToContractMassUnit(
                 disposition.liveDiscardsInKg
               )
             )
             .setDeadDiscards(
-              simulationProperties.convertKgToStandardMassUnit(
+              simulationProperties.convertKgToContractMassUnit(
                 disposition.deadDiscardsInKg
               )
             )

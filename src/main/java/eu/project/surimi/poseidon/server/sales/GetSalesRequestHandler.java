@@ -97,7 +97,7 @@ public class GetSalesRequestHandler
       .setSpecies(toProtoSpecies(firstEntry.species))
       .setFleetSegment(toProtoFleetSegment(firstEntry.fleetSegment))
       .setCategoryCode(catchCategoryCode)
-      .setQuantity(simulationProperties.convertKgToStandardMassUnit(totalKg))
+      .setQuantity(simulationProperties.convertKgToContractMassUnit(totalKg))
       .setValue(totalValue)
       .build();
   }
@@ -152,7 +152,7 @@ public class GetSalesRequestHandler
       .salesWithin(dateTimeRange)
       .filter(sale ->
         simulationProperties
-          .getMarketCodes()
+          .getContractMarketCodes()
           .contains(sale.getMarket().getCode())
       )
       // only report vessels covered by a contract fleet segment
@@ -168,11 +168,11 @@ public class GetSalesRequestHandler
                 item ->
                   // only report sales for species in contract
                   simulationProperties
-                    .getSpeciesKeys()
+                    .getContractSpeciesKeys()
                     .contains(SpeciesKey.from(item.getSpecies())) &&
                   // ...and price categories in contract
                   simulationProperties
-                    .getPriceCategoryCodes()
+                    .getContractPriceCategoryCodes()
                     .contains(item.getCategory().getCode())
               )
               .map(item ->

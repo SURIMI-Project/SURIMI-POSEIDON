@@ -42,19 +42,42 @@ class SimulationPropertiesTest {
       Set.of()
     );
 
+  private static final SimulationManager.SimulationProperties TONNE_PROPERTIES =
+    new SimulationManager.SimulationProperties(
+      Period.ofMonths(1),
+      parseMassUnit("t"),
+      Set.of(),
+      Set.of(),
+      Set.of(),
+      Set.of()
+    );
+
   @Test
-  void convertsKgToStandardMassUnit() {
-    assertThat(GRAM_PROPERTIES.convertKgToStandardMassUnit(2.5)).isCloseTo(
+  void convertsKgToContractMassUnit() {
+    assertThat(GRAM_PROPERTIES.convertKgToContractMassUnit(2.5)).isCloseTo(
       2500.0,
       within(1e-9)
     );
   }
 
   @Test
-  void convertsMassInStandardUnitToKg() {
-    assertThat(GRAM_PROPERTIES.convertMassInStandardUnitToKg(2500.0)).isCloseTo(
+  void convertsContractMassUnitToKg() {
+    assertThat(GRAM_PROPERTIES.convertContractMassUnitToKg(2500.0)).isCloseTo(
       2.5,
       within(1e-9)
     );
+  }
+
+  @Test
+  void preservesInfinityAndNaNWhenConvertingFromTonnesToKg() {
+    assertThat(
+      TONNE_PROPERTIES.convertContractMassUnitToKg(Double.POSITIVE_INFINITY)
+    ).isEqualTo(Double.POSITIVE_INFINITY);
+    assertThat(
+      TONNE_PROPERTIES.convertContractMassUnitToKg(Double.NEGATIVE_INFINITY)
+    ).isEqualTo(Double.NEGATIVE_INFINITY);
+    assertThat(
+      TONNE_PROPERTIES.convertContractMassUnitToKg(Double.NaN)
+    ).isNaN();
   }
 }

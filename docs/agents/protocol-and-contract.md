@@ -31,9 +31,13 @@
     `FAILED_PRECONDITION`. Markets outside the contract go unchecked.
     `MarketLookup` lists the scenario's markets.
   - Masses cross the wire in the contract's mass unit. Convert with
-    `SimulationProperties.convertKgToStandardMassUnit` /
-    `convertMassInStandardUnitToKg`; parse unit strings with POSEIDON's
+    `SimulationProperties.convertKgToContractMassUnit` /
+    `convertContractMassUnitToKg`; parse unit strings with POSEIDON's
     `Measurements`, which registers the si-units labels (`t`, `kn`, …) first.
+- Of the updates, only `UpdateBiomass` checks species against the contract,
+  comparing code and life stage exactly; the handler's Javadoc lists all it
+  refuses. Prices and quotas need a looser rule: the market prices plain hake
+  under a contract that lists only its life stages.
 - `Simulation.getComponent(Class)` only finds top-level scenario components (and
   members of collections among them), not objects nested inside other
   components. To reach something from a handler, register it as its own

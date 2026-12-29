@@ -105,7 +105,7 @@ public class UpdateSpeciesPricesRequestHandler
     final List<MarketPrice> marketPrices = toValidatedMarketPrices(
       request,
       getMarketsById(simulation),
-      simulationProperties.getStandardMassUnit()
+      simulationProperties.getContractMassUnit()
     );
 
     // Nothing below can fail, so either every price is set or none is.
