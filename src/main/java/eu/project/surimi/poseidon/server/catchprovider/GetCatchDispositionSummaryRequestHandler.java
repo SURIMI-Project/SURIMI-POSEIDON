@@ -117,7 +117,7 @@ public class GetCatchDispositionSummaryRequestHandler
             fishingEvent
               .getOutcome()
               .getGrossCatch()
-              .getMap()
+              .getContentBySpecies()
               .entrySet()
               .stream()
               // only report species in contract

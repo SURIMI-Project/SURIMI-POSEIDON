@@ -1674,7 +1674,7 @@ class LocalAnchovyBayScenarioTest {
         set
           .getOutcome()
           .getGrossCatch()
-          .forEachBiomassValue((species, kg) ->
+          .forEachBiomassInKg((species, kg) ->
             catchesInKg.merge(species, kg, Double::sum)
           )
       );

@@ -448,7 +448,7 @@ public class TotalAllowableCatchQuotas
       .forEach(entry -> {
         final QuotaKey quotaKey = entry.getKey();
         final Map<Species, Double> quotaValues = entry.getValue();
-        catchesToRegister.forEachBiomassValue((caughtSpecies, caughtBiomass) ->
+        catchesToRegister.forEachBiomassInKg((caughtSpecies, caughtBiomass) ->
           quotaValues.forEach((quotaSpecies, quotaBiomass) -> {
             if (quotaSpecies.covers(caughtSpecies)) {
               final Double newCaughtBiomass = catches

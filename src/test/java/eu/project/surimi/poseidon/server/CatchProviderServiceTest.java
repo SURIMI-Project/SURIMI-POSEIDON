@@ -174,7 +174,7 @@ public class CatchProviderServiceTest extends ServiceTest {
         fishingAction
           .getOutcome()
           .getGrossCatch()
-          .getMap()
+          .getContentBySpecies()
           .entrySet()
           .stream()
           .map(entry ->
@@ -361,7 +361,7 @@ public class CatchProviderServiceTest extends ServiceTest {
 
   private static double totalInKg(final Stream<Bucket> buckets) {
     return buckets
-      .flatMap(bucket -> bucket.getMap().values().stream())
+      .flatMap(bucket -> bucket.getContentBySpecies().values().stream())
       .mapToDouble(content -> content.asBiomass().asKg())
       .sum();
   }

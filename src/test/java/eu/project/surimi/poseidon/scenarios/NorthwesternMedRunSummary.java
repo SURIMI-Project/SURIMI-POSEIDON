@@ -216,7 +216,7 @@ public final class NorthwesternMedRunSummary {
           .getOutcome()
           .getDisposition()
           .getRetained()
-          .forEachBiomassValue((species, kg) ->
+          .forEachBiomassInKg((species, kg) ->
             retainedKgByKey.merge(
               gearCode +
                 "," +
