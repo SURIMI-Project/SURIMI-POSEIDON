@@ -168,9 +168,9 @@ discard ratios. The framework distinguishes live from dead discards; the
 Northwestern Mediterranean scenario currently treats all discards as dead.
 
 **Market prices and sales accounting**  
-Landed catch is sold at market prices read from a spatially distributed market
-grid. The server records sales for the current step in `StepEvents`. The
-controller supplies prices via `UpdateSpeciesPrices`.
+Landed catch is sold at prices from the simulation's port markets (`Markets`).
+The server records sales for the current step in `StepEvents`. The controller
+supplies prices via `UpdateSpeciesPrices`.
 
 ---
 

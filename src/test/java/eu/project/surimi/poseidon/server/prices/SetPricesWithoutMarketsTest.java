@@ -32,14 +32,14 @@ import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.junit.jupiter.api.Test;
 
-class SetPricesWithoutMarketGridTest extends ServiceTest {
+class SetPricesWithoutMarketsTest extends ServiceTest {
 
-  SetPricesWithoutMarketGridTest() {
+  SetPricesWithoutMarketsTest() {
     super(TacOnlyScenario.class);
   }
 
   @Test
-  void priceUpdateFailsWhenScenarioHasNoMarketGrid() {
+  void priceUpdateFailsWhenScenarioHasNoMarkets() {
     final String simulationId = initialiseSimulation();
 
     assertThatThrownBy(() ->
