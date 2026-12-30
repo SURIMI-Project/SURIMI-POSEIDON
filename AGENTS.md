@@ -4,7 +4,8 @@ Longer topic-specific docs live in `docs/agents/` — read the relevant one befo
 working in the area it covers:
 
 - `docs/agents/scenario-generation.md` — before changing or regenerating a
-  scenario YAML, or reviewing a regenerated one.
+  scenario YAML, reviewing a regenerated one, bumping the `inputs` submodule
+  pointer, or adding a scenario.
 - `docs/agents/protocol-and-contract.md` — before touching a gRPC handler, the
   contract, or the protocol version.
 - `docs/agents/ewe-models.md` — before touching the `ewe` package or the Anchovy
@@ -66,16 +67,14 @@ Root tests take about 3 minutes, mostly NW Med runs.
 
 ## Code style
 
-Follow `POSEIDON/docs/coding-rules/code-style.md`; its scenario-class
-conventions apply to `NorthwesternMedScenario` and `AnchovyBayScenario`. Run
+Follow `POSEIDON/docs/coding-rules/code-style.md` (its scenario-class rules
+apply to `NorthwesternMedScenario` and `AnchovyBayScenario`) and run
 `./gradlew spotlessApply` after editing Java or Markdown. On a fresh clone, run
-`./gradlew spotlessInstallGitPrePushHook` once: it adds a Spotless check to the
-pre-push hook, after the Git LFS lines, so a formatting slip stops the push
-instead of the CI build that publishes the image. The `POSEIDON/` submodule
-needs its own hook; `POSEIDON/docs/coding-rules/code-style.md` says how to write
-it for a submodule checkout. Checkstyle reads the submodule's
-`POSEIDON/config/checkstyle/checkstyle.xml`; the formatting setup and the
-`checkstyle` version are duplicated in `POSEIDON/`, so change both repos
+`./gradlew spotlessInstallGitPrePushHook` once (adds `spotlessCheck` after Git
+LFS so slips fail before CI); see `POSEIDON/docs/coding-rules/code-style.md` for
+the `POSEIDON/` submodule hook. Checkstyle uses
+`POSEIDON/config/checkstyle/checkstyle.xml`; formatting config and the
+`checkstyle` version are duplicated in `POSEIDON/`, so update both repos
 together.
 
 ## Submodules
@@ -88,12 +87,11 @@ Two submodules (`.gitmodules`), each its own repo:
 
 After cloning or pulling: `git submodule update --init --recursive`.
 
-- `M POSEIDON` / `M inputs` in `git status` means the submodule's checked-out
-  commit differs from the recorded pointer, not uncommitted work here. Stage
-  files by path so an unrelated pointer bump doesn't ride along.
-- A change that touches a submodule is two commits: one inside the submodule,
-  then a pointer bump here. Push the submodule commit before pushing a
-  superproject commit that points to it.
+- `M POSEIDON` / `M inputs` in `git status` means the checked-out commit differs
+  from the recorded pointer, not dirty files: stage by path to avoid unintended
+  pointer bumps.
+- Submodule changes take two commits (inside the submodule, then a pointer bump
+  here); push the submodule commit first.
 
 ## Merging and licensing
 

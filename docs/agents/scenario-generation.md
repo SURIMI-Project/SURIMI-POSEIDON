@@ -39,11 +39,3 @@ Bump the pointer immediately after pushing revised inputs so CI can build the
 replacement image. The input push triggers S3 sync, and the pointer bump
 triggers the image build. The mismatch remains possible until the rebuilt image
 is deployed.
-
-## Scenario packages
-
-Under `src/main/java/eu/project/surimi/poseidon/scenarios/`: `minimal/` holds
-the test scenario, `northwesternmed/` the Northwestern Mediterranean scenario
-(with its UI and calibration entry point), and `anchovybay/` the Anchovy Bay
-scenario (with a UI, calibration entry points, and a local version that plays
-biomass and prices from its input files).

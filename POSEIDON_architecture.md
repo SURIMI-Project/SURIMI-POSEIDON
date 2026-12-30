@@ -21,13 +21,13 @@ attributing copyright to the University of Oxford.
 
 ### Build outputs
 
-| Artifact                                       | Gradle task                            | Description                                                                                                                                                                                                                                                                                                                                                     |
-| ---------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SURIMI-POSEIDON.jar`                          | `jar` (via `build`)                    | Executable JAR containing the compiled service code. Runtime dependencies are placed alongside it in `build/image/lib/` by the `stageForImage` task.                                                                                                                                                                                                            |
-| `ghcr.io/surimi-project/surimiposeidon:latest` | `buildDockerImage` / `pushDockerImage` | Docker image based on `eclipse-temurin:25-jre`. Bundles the JAR, all runtime dependencies, `logging.properties` and the Northwestern Mediterranean and Anchovy Bay scenario YAML files, but no input data (see [S3 bucket](#s3-bucket)). This is the deployable artefact pushed to GHCR by CI.                                                                  |
-| `scenarios/northwestern_med.yaml`              | `writeNorthwesternMedScenario`         | Serialised YAML representation of the `NorthwesternMedScenario`. Generated from Java code and committed to this repo (users may edit it by hand for local runs); also regenerated at Docker image build time to ensure consistency. The data files it references (`inputs/northwestern_med/`) are produced upstream by the SURIMI data-preprocessing pipelines. |
-| `scenarios/anchovy_bay.yaml`                   | `writeAnchovyBayScenario`              | Serialised YAML representation of `AnchovyBayScenario`. Generated from Java code and the pipeline’s catchabilities. The Docker build regenerates it, and the running server reads the other scenario inputs from `inputs/anchovy_bay/`.                                                                                                                         |
-| Javadoc site                                   | `javadoc`                              | API documentation, published to GitHub Pages by CI.                                                                                                                                                                                                                                                                                                             |
+| Artifact                                       | Gradle task                            | Description                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SURIMI-POSEIDON.jar`                          | `jar` (via `build`)                    | Executable JAR containing the compiled service code. Runtime dependencies are placed alongside it in `build/image/lib/` by the `stageForImage` task.                                                                                                                                                                                                                                                                                                      |
+| `ghcr.io/surimi-project/surimiposeidon:latest` | `buildDockerImage` / `pushDockerImage` | Docker image based on `eclipse-temurin:25-jre`. Bundles the JAR, all runtime dependencies, `logging.properties` and the Northwestern Mediterranean and Anchovy Bay scenario YAML files, but no input data (see [S3 bucket](#s3-bucket)). This is the deployable artefact pushed to GHCR by CI.                                                                                                                                                            |
+| `scenarios/northwestern_med.yaml`              | `writeNorthwesternMedScenario`         | Serialised YAML representation of the `NorthwesternMedScenario`. Generated from Java code and committed to this repo (change `NorthwesternMedScenario` and regenerate with `./gradlew writeNorthwesternMedScenario` rather than editing the YAML by hand); also regenerated at Docker image build time to ensure consistency. The data files it references (`inputs/northwestern_med/`) are produced upstream by the SURIMI data-preprocessing pipelines. |
+| `scenarios/anchovy_bay.yaml`                   | `writeAnchovyBayScenario`              | Serialised YAML representation of `AnchovyBayScenario`. Generated from Java code and the pipeline’s catchabilities. The Docker build regenerates it, and the running server reads the other scenario inputs from `inputs/anchovy_bay/`.                                                                                                                                                                                                                   |
+| Javadoc site                                   | `javadoc`                              | API documentation, published to GitHub Pages by CI.                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ---
 
@@ -369,10 +369,11 @@ locations, costs, …) is not in the Docker image. On every push to `master`, a
 workflow in the inputs repository (`.github/workflows/s3-sync.yml`) mirrors the
 repository to `poseidon/` in the `project-surimi` bucket on EDITO's MinIO
 (`minio.dive.edito.eu`). It leaves out the inputs that only local runs and
-calibration read (`biomass_grids.nc`, `prices.csv` and `target_landings.csv`),
-and `anchovy_bay/catchabilities.csv`, which the scenario writer embeds in the
-YAML. The served scenarios get biomass and prices from the controller. The
-workflow lists the excluded files in `LOCAL_ONLY`.
+calibration read (`biomass_grids.nc`, `prices.csv`, `target_landings.csv` and
+`northwestern_med/catchabilities.csv`), and `anchovy_bay/catchabilities.csv`,
+which the scenario writer embeds in the YAML. The served scenarios get biomass
+and prices from the controller. The workflow lists the excluded files in
+`LOCAL_ONLY`.
 
 When `AWS_BUCKET_NAME` is set, `S3Inputs` downloads everything under `poseidon/`
 into `inputs/` (`/app/inputs/` in the container) at startup, before the gRPC
@@ -467,35 +468,40 @@ Triggered on every push to `main` or `dev`, and every pull request targeting
 
 **Steps:**
 
-1. Check out the repository **including submodules** (POSEIDON is a Git
-   submodule) and Git LFS files (scenario input data), using the `POSEIDON_PAT`
-   secret for private-submodule access.
-2. Set up **JDK 25** (Temurin distribution).
-3. Configure the Gradle wrapper cache.
-4. Run `./gradlew build` — compiles sources, executes unit tests, generates the
+1. Check out the repository **including submodules** (`submodules: 'recursive'`,
+   `fetch-depth: 0`, without `lfs: true`), using the `POSEIDON_PAT` secret for
+   private-submodule access.
+2. Cache the `inputs/` submodule's Git LFS objects (`actions/cache@v6`, keyed on
+   the hash of `git -C inputs lfs ls-files --long`) and run
+   `git -C inputs lfs pull` so only uncached objects are downloaded.
+3. Set up **JDK 25** (Temurin distribution) and configure Gradle
+   (`gradle/actions/setup-gradle@v6`).
+4. Run `./gradlew javadoc` so Javadoc errors fail early.
+5. Run `./gradlew build` — compiles sources, executes unit tests, generates the
    JaCoCo coverage report, runs SpotBugs static analysis, and checks formatting
    and license headers (`spotlessCheck`, with Prettier on a Node.js that Gradle
    downloads). The `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` secrets
    enable `S3InputsIntegrationTest`, which downloads the inputs from the real
    bucket; it is skipped where the secrets are unavailable (forks, Dependabot
    pull requests).
-5. Authenticate with **GitHub Container Registry (GHCR)** (pushes to `main`
-   only).
-6. Run `./gradlew pushDockerImage` — builds and pushes the Docker image (pushes
-   to `main` only).
+6. On pushes to `main` only: compute the semantic version with GitVersion, push
+   the `v<SemVer>` git tag, authenticate with **GitHub Container Registry
+   (GHCR)**, and run `./gradlew pushDockerImage -PdockerImageVersion=...`.
+7. Upload the JaCoCo coverage report to Codecov.
 
 ### `dependency-submission.yml` — dependency graph submission
 
 Triggered on push to `main` only (not on pull requests). Checks out the
-repository (submodules + LFS, same `POSEIDON_PAT` secret), sets up JDK 25, and
-runs `gradle/actions/dependency-submission@v6` to submit the resolved Gradle
+repository with submodules (no LFS, same `POSEIDON_PAT` secret), sets up JDK 25,
+and runs `gradle/actions/dependency-submission@v6` to submit the resolved Gradle
 dependency graph to GitHub's dependency graph / Dependabot alerting feature.
 Requires `contents: write` permission.
 
 ### `javadoc.yml` — API documentation
 
-Triggered on push to `main`. Checks out the repository (submodules + LFS), runs
-`./gradlew javadoc`, and deploys the result to GitHub Pages.
+Triggered on push to `main`. Checks out the repository with submodules (no LFS),
+sets up JDK 25 and Gradle, runs `./gradlew javadoc`, and deploys the result to
+GitHub Pages.
 
 **Docker image:**
 
@@ -512,28 +518,28 @@ data is downloaded from S3 at startup (see [S3 bucket](#s3-bucket)).
 
 ## Technology stack
 
-| Package                                                              | Role                                                                                                                                                          |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **POSEIDON** (git submodule, University of Oxford)                   | Agent-based fisheries simulation framework — provides `core`, `agents`, `biology`, `geography`, `regulations`, `io`, `gui`, `calibration`, `examples` modules |
-| **MASON** (`com.github.eclab.MASON:mason`, from JitPack)             | Discrete-event / agent-based simulation engine underlying POSEIDON                                                                                            |
-| `io.grpc:grpc-netty-shaded`                                          | gRPC transport layer (Netty-based HTTP/2)                                                                                                                     |
-| `io.grpc:grpc-services`                                              | gRPC server-reflection service                                                                                                                                |
-| `build.buf.gen:surimi_surimi-protocol_grpc_java`                     | Generated gRPC stubs and protobuf types from the SURIMI protocol definition (Buf registry)                                                                    |
-| `build.buf:protovalidate`                                            | CEL-based request validation against proto constraints                                                                                                        |
-| `io.opentelemetry:opentelemetry-sdk` + `opentelemetry-exporter-otlp` | Distributed tracing SDK and OTLP exporter                                                                                                                     |
-| `io.opentelemetry.instrumentation:opentelemetry-grpc-1.6`            | OpenTelemetry server interceptor for gRPC                                                                                                                     |
-| `com.github.ben-manes.caffeine:caffeine`                             | High-performance in-memory cache for simulation instances                                                                                                     |
-| `org.jcommander:jcommander`                                          | Command-line argument parsing (`-s` / `-p`)                                                                                                                   |
-| `org.projectlombok:lombok`                                           | Compile-time code generation (`@Data`, `@RequiredArgsConstructor`, etc.)                                                                                      |
-| `commons-beanutils:commons-beanutils`                                | Reflective property access used during scenario initialisation                                                                                                |
-| `commons-io:commons-io`                                              | Byte-count formatting in memory-usage log messages                                                                                                            |
-| `com.google.guava:guava`                                             | Immutable collections, precondition checks, ranges (transitive via POSEIDON)                                                                                  |
-| `org.joda:joda-money`                                                | Currency-safe monetary values for sales and price calculations                                                                                                |
-| `tech.units:indriya` + `si.uom:si-units`                             | JSR-385 unit-of-measurement implementation and non-SI units (tonnes, knots, etc.; transitive via POSEIDON)                                                    |
-| `org.threeten.extra:threeten-extra`                                  | `Interval` type used for TAC query periods                                                                                                                    |
-| `dev.hegel:hegel`                                                    | Property-based testing                                                                                                                                        |
-| `org.assertj:assertj-core`                                           | Fluent test assertions                                                                                                                                        |
-| `org.mockito:mockito-core`                                           | Test mocking                                                                                                                                                  |
+| Package                                                              | Role                                                                                                                                                           |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **POSEIDON** (git submodule, University of Oxford)                   | Agent-based fisheries simulation framework — provides `core`, `fishing`, `biology`, `geography`, `regulations`, `io`, `gui`, `calibration`, `examples` modules |
+| **MASON** (`com.github.eclab.MASON:mason`, from JitPack)             | Discrete-event / agent-based simulation engine underlying POSEIDON                                                                                             |
+| `io.grpc:grpc-netty-shaded`                                          | gRPC transport layer (Netty-based HTTP/2)                                                                                                                      |
+| `io.grpc:grpc-services`                                              | gRPC server-reflection service                                                                                                                                 |
+| `build.buf.gen:surimi_surimi-protocol_grpc_java`                     | Generated gRPC stubs and protobuf types from the SURIMI protocol definition (Buf registry)                                                                     |
+| `build.buf:protovalidate`                                            | CEL-based request validation against proto constraints                                                                                                         |
+| `io.opentelemetry:opentelemetry-sdk` + `opentelemetry-exporter-otlp` | Distributed tracing SDK and OTLP exporter                                                                                                                      |
+| `io.opentelemetry.instrumentation:opentelemetry-grpc-1.6`            | OpenTelemetry server interceptor for gRPC                                                                                                                      |
+| `com.github.ben-manes.caffeine:caffeine`                             | High-performance in-memory cache for simulation instances                                                                                                      |
+| `org.jcommander:jcommander`                                          | Command-line argument parsing (`-s` / `-p`)                                                                                                                    |
+| `org.projectlombok:lombok`                                           | Compile-time code generation (`@Data`, `@RequiredArgsConstructor`, etc.)                                                                                       |
+| `commons-beanutils:commons-beanutils`                                | Reflective property access used during scenario initialisation                                                                                                 |
+| `commons-io:commons-io`                                              | Byte-count formatting in memory-usage log messages                                                                                                             |
+| `com.google.guava:guava`                                             | Immutable collections, precondition checks, ranges (transitive via POSEIDON)                                                                                   |
+| `org.joda:joda-money`                                                | Currency-safe monetary values for sales and price calculations                                                                                                 |
+| `tech.units:indriya` + `si.uom:si-units`                             | JSR-385 unit-of-measurement implementation and non-SI units (tonnes, knots, etc.; transitive via POSEIDON)                                                     |
+| `org.threeten.extra:threeten-extra`                                  | `Interval` type used for TAC query periods                                                                                                                     |
+| `dev.hegel:hegel`                                                    | Property-based testing                                                                                                                                         |
+| `org.assertj:assertj-core`                                           | Fluent test assertions                                                                                                                                         |
+| `org.mockito:mockito-core`                                           | Test mocking                                                                                                                                                   |
 
 ---
 
@@ -545,36 +551,47 @@ SURIMI-POSEIDON/
 │   ├── main/java/eu/project/surimi/poseidon/
 │   │   ├── ProtocolVersionExtractor.java   # Reads protocol version from the SURIMI proto JAR
 │   │   ├── calibration/                    # Simulated and target landings, for calibration
+│   │   ├── ewe/                            # EwE model readers (eiixml/, sqlite/) and POSEIDON input extraction factories
 │   │   ├── regulations/                    # TAC quotas, MPA closures and fleet restrictions, port closures
 │   │   ├── scenarios/
+│   │   │   ├── LegalityCriteria.java       # Regulation-grid legality criteria for scenario GUIs
+│   │   │   ├── anchovybay/                 # AnchovyBayScenario, LocalAnchovyBayScenario, *ScenarioWithUI, AnchovyBayCalibration, AnchovyBayCalibrationPilot
 │   │   │   ├── minimal/                    # MinimalScenario (+ MinimalScenarioWithUI) used in tests
-│   │   │   └── northwesternmed/            # NorthwesternMedScenario (production), *ScenarioWithUI, NorthwesternMedCalibration
-│   │   └── server/
-│   │       ├── Server.java                 # Entry point; builds and starts the Netty gRPC server
-│   │       ├── SimulationManager.java      # Caffeine-backed registry of live simulations
-│   │       ├── RequestHandler.java         # Abstract base with uniform error handling
-│   │       ├── WithSimulationRequestHandler.java # Base for handlers that need a live simulation
-│   │       ├── ExceptionInterceptor.java   # Adds method/app name to error trailers
-│   │       ├── ValidationInterceptor.java  # protovalidate-based request validation
-│   │       ├── TrailerInterceptor.java     # Appends protocol-version to all response trailers
-│   │       ├── OpenTelemetryConfiguration.java # OTLP trace setup
-│   │       ├── SpeciesKey.java             # Species + life-stage identity key used across handlers
-│   │       ├── Utils.java                  # Request date-time alignment check
-│   │       ├── fishery/
-│   │       │   └── FisheryService.java     # gRPC service implementation (delegates to handlers)
-│   │       ├── simulation/                 # Lifecycle handlers (Initialise/Step/Finalise/Cancel/GetProtocolVersion)
-│   │       ├── ecology/                    # UpdateBiomassRequestHandler
-│   │       ├── catchprovider/              # GetCatchDispositionSummaryRequestHandler
-│   │       ├── regulations/                # GetFishingActivity + UpdateRegulations handlers
-│   │       ├── sales/                      # GetSalesRequestHandler
-│   │       ├── prices/                     # UpdateSpeciesPricesRequestHandler
-│   │       ├── fleet/                      # FleetSegment model and vessel → fleet segment mapper
-│   │       └── mappers/                    # Proto ↔ domain object mappers (species, fleet segment)
+│   │   │   ├── northwesternmed/            # NorthwesternMedScenario, LocalNorthwesternMedScenario, *ScenarioWithUI, NorthwesternMedCalibration
+│   │   │   └── stylisedtrawl/              # StylisedTrawlFisheryScenario (+ *ScenarioWithUI), local only
+│   │   ├── server/
+│   │   │   ├── Server.java                 # Entry point; builds and starts the Netty gRPC server
+│   │   │   ├── SimulationManager.java      # Caffeine-backed registry of live simulations
+│   │   │   ├── S3Inputs.java               # Startup S3 input download and freshness check
+│   │   │   ├── MarketLookup.java           # Collects a simulation's biomass markets by code
+│   │   │   ├── StepEvents.java             # Per-step sale and fishing-action accumulators
+│   │   │   ├── RequestHandler.java         # Abstract base with uniform error handling
+│   │   │   ├── WithSimulationRequestHandler.java # Base for handlers that need a live simulation
+│   │   │   ├── ExceptionInterceptor.java   # Adds method/app name to error trailers
+│   │   │   ├── ValidationInterceptor.java  # protovalidate-based request validation
+│   │   │   ├── TrailerInterceptor.java     # Appends protocol-version to all response trailers
+│   │   │   ├── OpenTelemetryConfiguration.java # OTLP trace setup
+│   │   │   ├── SpeciesKey.java             # Species + life-stage identity key used across handlers
+│   │   │   ├── Utils.java                  # Request date-time alignment check
+│   │   │   ├── fishery/
+│   │   │   │   └── FisheryService.java     # gRPC service implementation (delegates to handlers)
+│   │   │   ├── simulation/                 # Lifecycle handlers (Initialise/Step/Finalise/Cancel/GetProtocolVersion)
+│   │   │   ├── ecology/                    # UpdateBiomassRequestHandler
+│   │   │   ├── catchprovider/              # GetCatchDispositionSummaryRequestHandler
+│   │   │   ├── regulations/                # GetFishingActivity + UpdateRegulations handlers
+│   │   │   ├── sales/                      # GetSalesRequestHandler
+│   │   │   ├── prices/                     # UpdateSpeciesPricesRequestHandler
+│   │   │   ├── fleet/                      # FleetSegment model and vessel → fleet segment mapper
+│   │   │   └── mappers/                    # Proto ↔ domain object mappers (species, fleet segment)
+│   │   └── vessels/                        # EU Fleet Register vessel-register helper (euFleetRegister)
 │   └── test/java/eu/project/surimi/poseidon/
-│       ├── ProtocolVersionExtractorTest.java
+│       ├── ProtocolVersionExtractorTest.java # Plus factory and reporter structural tests
+│       ├── calibration/                    # LandingsAccumulatorTest
+│       ├── ewe/                            # EwE database (eiixml/, sqlite/) and extraction factory tests
 │       ├── regulations/                    # Unit tests for TAC quotas, MPA and port closures
-│       ├── scenarios/                      # NorthwesternMedScenarioTest, TacOnlyScenario, ScenarioFilesForTesting
-│       └── server/                         # Integration tests (real in-process gRPC server); ecology/, prices/, fleet/, mappers/ subpackages
+│       ├── scenarios/                      # NW Med, Anchovy Bay, stylised trawl, calibration, reproducibility and YAML round-trip tests
+│       ├── server/                         # Integration tests (real in-process gRPC server); ecology/, prices/, fleet/, mappers/ subpackages
+│       └── vessels/                        # EU Fleet Register helper tests (FactoriesTest)
 ├── POSEIDON/                               # Git submodule — POSEIDON ABM framework
 ├── inputs/                                 # Git submodule — scenario data (downloaded from S3 in the container)
 ├── outputs/                                # Simulation output directory (created in container)
@@ -610,9 +627,12 @@ secret) to access the private submodules.
 
 ### Git LFS
 
-The CI checkout step enables **Git LFS** (`lfs: true`). The largest input files
-in the `inputs` submodule (currently the NetCDF biomass grids) are stored in Git
-LFS so they do not bloat its history.
+None of the CI workflows sets `lfs: true` on `actions/checkout@v6`:
+`dependency-submission.yml` and `javadoc.yml` skip LFS altogether, and
+`gradle.yml` caches the `inputs/` submodule's LFS objects with
+`actions/cache@v6` and runs `git -C inputs lfs pull` so only uncached objects
+are downloaded. The largest input files in the `inputs` submodule (currently the
+NetCDF biomass grids) are stored in Git LFS so they do not bloat its history.
 
 ---
 

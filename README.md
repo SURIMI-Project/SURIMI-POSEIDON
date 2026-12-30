@@ -11,10 +11,10 @@ SURIMI-POSEIDON connects the
 [POSEIDON](https://github.com/poseidon-fisheries/POSEIDON) agent-based fisheries
 model to the SURIMI project. It runs POSEIDON as a gRPC service, which the
 SURIMI controller drives alongside the other models of the ensemble. It also
-contains the scenario through which SURIMI uses POSEIDON: the Northwestern
-Mediterranean fishery, where the model simulates the Spanish bottom trawlers and
-purse seiners from 2013 onwards. The scenario covers where the vessels fish,
-what they catch, land and sell, and how regulations constrain them.
+contains the scenarios through which SURIMI uses POSEIDON — the Northwestern
+Mediterranean fishery (Spanish bottom trawlers and purse seiners from 2013
+onwards) and Anchovy Bay — covering where the vessels fish, what they catch,
+land and sell, and how regulations constrain them.
 
 SURIMI-POSEIDON and its Northwestern Mediterranean scenario are described in
 SURIMI deliverable D3.3. The API documentation is published at
@@ -69,11 +69,11 @@ The protocol is defined in
 [SURIMI-protocol](https://buf.build/surimi/surimi-protocol). A simulation runs
 as follows:
 
-1. `InitialiseSimulation` names the scenario (`northwestern_med`) and delivers
-   the _contract_: the species, markets, price categories, fleet segments and
-   units that the ensemble's models exchange. Outputs only mention contract
-   items, and fleet segments whose `model` is `POSEIDON` select the vessels
-   reported.
+1. `InitialiseSimulation` names the scenario (`northwestern_med` or
+   `anchovy_bay`) and delivers the _contract_: the species, markets, price
+   categories, fleet segments and units that the ensemble's models exchange.
+   Outputs only mention contract items, and fleet segments whose `model` is
+   `POSEIDON` select the vessels reported.
 2. `SimulateStep` advances the model to a given date. Between steps, the
    controller sends biomass (`UpdateBiomass`), prices (`UpdateSpeciesPrices`)
    and regulations (`UpdateRegulations`), and reads catches
@@ -98,8 +98,8 @@ Java sources are formatted with [Prettier](https://prettier.io/)
 Spotless, here and in `POSEIDON/`: `./gradlew build` fails on unformatted files,
 and `./gradlew spotlessApply` fixes them. Gradle downloads Node.js itself, so
 this needs no local install. For format on save in IntelliJ, a pre-push check
-and `git blame` that skips reformatting commits, see the "Development" section
-of `POSEIDON/README.md`; run its commands in each repository.
+and `git blame` that skips reformatting commits, see "Optional local setup" in
+`POSEIDON/docs/coding-rules/code-style.md`; run its commands in each repository.
 
 The server serves `scenarios/northwestern_med.yaml` and
 `scenarios/anchovy_bay.yaml`. Regenerate them from their Java scenario classes
