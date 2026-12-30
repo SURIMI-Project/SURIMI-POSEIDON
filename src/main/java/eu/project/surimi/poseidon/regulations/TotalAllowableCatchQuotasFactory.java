@@ -22,6 +22,7 @@
 
 package eu.project.surimi.poseidon.regulations;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import eu.project.surimi.poseidon.server.fleet.FleetSegmentMapper;
@@ -44,7 +45,7 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingEventAccumulator;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TotalAllowableCatchQuotasFactory

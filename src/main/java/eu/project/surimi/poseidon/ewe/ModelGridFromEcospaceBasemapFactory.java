@@ -22,6 +22,7 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.stream.IntStream;
@@ -47,7 +48,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ModelGridFromEcospaceBasemapFactory<S extends Scope> extends DerivedLevelFactory<

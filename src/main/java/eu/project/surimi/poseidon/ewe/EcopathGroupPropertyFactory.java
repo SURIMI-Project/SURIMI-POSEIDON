@@ -47,7 +47,7 @@ public class EcopathGroupPropertyFactory<R> extends ObjectPropertyFactory<
    * @param propertyPath the dotted path of properties to follow from the
    *                     group
    */
-  public EcopathGroupPropertyFactory(final String propertyPath) {
+  EcopathGroupPropertyFactory(final String propertyPath) {
     super(propertyPath);
   }
 

@@ -22,6 +22,7 @@
 
 package eu.project.surimi.poseidon.ewe;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
@@ -41,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class EcopathCatchesFromTableFactory<S extends Scope> extends DerivedLevelFactory<

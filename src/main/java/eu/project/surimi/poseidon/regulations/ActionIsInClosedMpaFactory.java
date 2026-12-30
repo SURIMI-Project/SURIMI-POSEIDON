@@ -22,6 +22,8 @@
 
 package eu.project.surimi.poseidon.regulations;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import java.time.Month;
@@ -47,7 +49,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ActionIsInClosedMpaFactory

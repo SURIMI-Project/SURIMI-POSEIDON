@@ -22,6 +22,7 @@
 
 package eu.project.surimi.poseidon.calibration;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
@@ -39,7 +40,7 @@ import uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class LandingsAccumulatorFactory

@@ -535,7 +535,7 @@ components:
                           second: 0
                         }
                   subject: !!uk.ac.ox.poseidon.core.providers.temporal.TimeOfDayOfFactory
-                    dateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                    dateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                       clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                         }
                 - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
@@ -551,7 +551,7 @@ components:
                         ]
                         
                   subject: !!uk.ac.ox.poseidon.core.providers.temporal.DayOfWeekOfFactory
-                    dateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                    dateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                       clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                         }
                 - !!uk.ac.ox.poseidon.core.predicates.logical.NotFactory
@@ -561,7 +561,7 @@ components:
                     lastFishingTripStart: *id020
             - !!uk.ac.ox.poseidon.fishing.tasks.destinations.PlanTripFactory
               tripPlanner: &id041 !!uk.ac.ox.poseidon.fishing.trips.BasicTripPlannerFactory
-                departureDateTimeForDestination: !!uk.ac.ox.poseidon.core.NowFactory
+                departureDateTimeForDestination: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                   clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                     }
                 initialDestinationPicker: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
@@ -578,7 +578,7 @@ components:
                         predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
                           threshold: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
                             endDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NextOccurrenceAfterFactory
-                              referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                              referenceDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                                 clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                                   }
                               times:
@@ -587,7 +587,7 @@ components:
                                 minute: 30,
                                 second: 0
                               }
-                            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                            startDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                               clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                                 }
                         subject: &id036 !!uk.ac.ox.poseidon.core.functions.CombinedDurationFactory
@@ -603,7 +603,7 @@ components:
                       - &id038 !!uk.ac.ox.poseidon.fishing.regulations.predicates.FishingAtCellIsPermittedFactory
                         expectedStartOfFishingAtCell: &id046 !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
                           amountToAdd: *id024
-                          referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                          referenceDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                             clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                               }
                         gear: *id023
@@ -623,7 +623,7 @@ components:
                             - !!uk.ac.ox.poseidon.core.providers.math.MinIntFactory
                               a: !!uk.ac.ox.poseidon.core.providers.math.MaxIntFactory
                                 a: !!uk.ac.ox.poseidon.core.providers.temporal.YearOfFactory
-                                  dateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                                  dateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                                     clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                                       }
                                 b: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
@@ -761,7 +761,7 @@ components:
                                 }
                               times:
                               - *id035
-                            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                            startDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                               clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                                 }
                         subject: *id036
@@ -830,12 +830,12 @@ components:
           - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
             duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
               endDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NextOccurrenceAfterFactory
-                referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                referenceDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                   clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                     }
                 times:
                 - *id043
-              startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+              startDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                 clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                   }
         OTB: !!uk.ac.ox.poseidon.fishing.tasks.branches.DoFallbackFactory
@@ -862,7 +862,7 @@ components:
                           second: 0
                         }
                   subject: !!uk.ac.ox.poseidon.core.providers.temporal.TimeOfDayOfFactory
-                    dateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                    dateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                       clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                         }
                 - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
@@ -878,14 +878,14 @@ components:
                         ]
                         
                   subject: !!uk.ac.ox.poseidon.core.providers.temporal.DayOfWeekOfFactory
-                    dateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                    dateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                       clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                         }
                 - !!uk.ac.ox.poseidon.core.predicates.logical.NotFactory
                   predicate: *id045
             - !!uk.ac.ox.poseidon.fishing.tasks.destinations.PlanTripFactory
               tripPlanner: &id056 !!uk.ac.ox.poseidon.fishing.trips.BasicTripPlannerFactory
-                departureDateTimeForDestination: !!uk.ac.ox.poseidon.core.NowFactory
+                departureDateTimeForDestination: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                   clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                     }
                 initialDestinationPicker: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
@@ -993,7 +993,7 @@ components:
                                 object: *id052
                               referenceDateTime: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripStartDateTimeFactory {
                                 }
-                            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                            startDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                               clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                                 }
                         subject: *id036
@@ -1062,12 +1062,12 @@ components:
           - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
             duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
               endDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NextOccurrenceAfterFactory
-                referenceDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+                referenceDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                   clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                     }
                 times:
                 - *id057
-              startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+              startDateTime: !!uk.ac.ox.poseidon.core.providers.temporal.NowFactory
                 clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                   }
     fleet: *id013
