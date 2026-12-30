@@ -65,7 +65,7 @@ class NorthwesternMedGuiEquivalenceTest {
     throws ReflectiveOperationException {
     final Scenario scenario = new LocalNorthwesternMedScenario().get();
     final DisplayWrapper2D display = displayOf(scenario);
-    final List<Factory<? super SimulationScope<Void>, ?>> portrayalFactories =
+    final List<Factory<? super SimulationScope, ?>> portrayalFactories =
       portrayalFactoriesOf(display);
     final Simulation headlessSimulation = scenario.startNewSimulation(SEED);
     final SimulationWithUI ui = new SimulationWithUI(
@@ -178,17 +178,14 @@ class NorthwesternMedGuiEquivalenceTest {
   }
 
   @SuppressWarnings("unchecked")
-  private static List<
-    Factory<? super SimulationScope<Void>, ?>
-  > portrayalFactoriesOf(final DisplayWrapper2D display)
-    throws ReflectiveOperationException {
+  private static List<Factory<? super SimulationScope, ?>> portrayalFactoriesOf(
+    final DisplayWrapper2D display
+  ) throws ReflectiveOperationException {
     final Field portrayals = DisplayWrapper2D.class.getDeclaredField(
       "fieldPortrayalFactories"
     );
     portrayals.setAccessible(true);
-    return (List<Factory<? super SimulationScope<Void>, ?>>) portrayals.get(
-      display
-    );
+    return (List<Factory<? super SimulationScope, ?>>) portrayals.get(display);
   }
 
   private static double fieldDouble(final Object target, final String name)
@@ -199,10 +196,10 @@ class NorthwesternMedGuiEquivalenceTest {
   }
 
   private static List<FieldPortrayal2D> visiblePortrayals(
-    final List<Factory<? super SimulationScope<Void>, ?>> factories,
+    final List<Factory<? super SimulationScope, ?>> factories,
     final Simulation simulation
   ) {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope scope = SimulationScope.of(simulation);
     return factories
       .stream()
       .flatMap(factory -> {

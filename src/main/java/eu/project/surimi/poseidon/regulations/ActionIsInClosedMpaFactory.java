@@ -56,20 +56,17 @@ public class ActionIsInClosedMpaFactory
   extends ReporterFactory<Object, ExtendedFishingAction, Boolean>
 {
 
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
   private final Factory<
-    ? super SimulationScope<?>,
-    ? extends ModelGrid
-  > modelGrid;
-  private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ImmutableMap<String, DoubleGridWrapper>
   > mpaGrids;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ImmutableMap<String, ImmutableSet<Month>>
   > mpaClosedMonths;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ImmutableMap<String, ImmutableSet<GearCountry>>
   > mpaFleetRestrictions;
   private final ReporterFactory<

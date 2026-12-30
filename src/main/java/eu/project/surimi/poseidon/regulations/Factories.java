@@ -52,7 +52,7 @@ public final class Factories {
    */
   public static TotalAllowableCatchQuotasFactory totalAllowableCatchQuotas(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends FleetSegmentMapper
     > fleetSegmentMapper
   ) {
@@ -105,17 +105,17 @@ public final class Factories {
    *         predicate.
    */
   public static ActionIsInClosedMpaFactory actionIsInClosedMpa(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ImmutableMap<String, DoubleGridWrapper>
     > mpaGrids,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ImmutableMap<String, ImmutableSet<Month>>
     > mpaClosedMonths,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ImmutableMap<String, ImmutableSet<GearCountry>>
     > mpaFleetRestrictions,
     final ReporterFactory<? super HasAttributes, ? super Void, String> gearCode,
@@ -166,7 +166,7 @@ public final class Factories {
    */
   public static ActionIsDuringPortClosureFactory actionIsDuringPortClosure(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ImmutableMap<
         String,
         ImmutableMap<

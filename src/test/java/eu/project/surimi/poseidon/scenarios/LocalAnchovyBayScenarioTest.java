@@ -2165,7 +2165,7 @@ class LocalAnchovyBayScenarioTest {
     }
 
     @Override
-    protected FactoryInventory newInstance(final SimulationScope<Void> scope) {
+    protected FactoryInventory newInstance(final SimulationScope scope) {
       return this;
     }
 

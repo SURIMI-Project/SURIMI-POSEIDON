@@ -54,7 +54,7 @@ public class FilteredEcopathGroupsFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends List<EcopathGroup>
   > groups;
   private final ReporterFactory<
@@ -65,7 +65,7 @@ public class FilteredEcopathGroupsFactory
 
   @Override
   protected ImmutableList<EcopathGroup> newInstance(
-    final SimulationScope<Void> scope
+    final SimulationScope scope
   ) {
     final List<EcopathGroup> allGroups = resolve(groups, scope).get();
     final ImmutableList<EcopathGroup> filteredGroups = allGroups

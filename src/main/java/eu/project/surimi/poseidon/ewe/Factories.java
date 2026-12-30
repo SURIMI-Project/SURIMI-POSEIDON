@@ -183,7 +183,7 @@ public final class Factories {
    */
   public static CaughtInEcopathFactory caughtInEcopath(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends EcopathCatches
     > ecopathCatches
   ) {
@@ -213,7 +213,7 @@ public final class Factories {
    */
   public static FilteredEcopathGroupsFactory filteredEcopathGroups(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends List<EcopathGroup>
     > ecopathGroups,
     final ReporterFactory<? super Void, ? super EcopathGroup, Boolean> predicate

@@ -53,14 +53,12 @@ public class TotalAllowableCatchQuotasFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends FleetSegmentMapper
   > fleetSegmentMapper;
 
   @Override
-  protected TotalAllowableCatchQuotas newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected TotalAllowableCatchQuotas newInstance(final SimulationScope scope) {
     final FishingEventAccumulator fishingEventAccumulator =
       new FishingEventAccumulator();
     addListener(scope, fishingEventAccumulator);

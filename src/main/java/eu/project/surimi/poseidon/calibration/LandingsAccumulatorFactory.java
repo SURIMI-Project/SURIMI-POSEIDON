@@ -54,7 +54,7 @@ public class LandingsAccumulatorFactory
   > gearCode;
 
   @Override
-  protected LandingsAccumulator newListener(final SimulationScope<Void> scope) {
+  protected LandingsAccumulator newListener(final SimulationScope scope) {
     return new LandingsAccumulator(resolve(gearCode, scope).get());
   }
 }

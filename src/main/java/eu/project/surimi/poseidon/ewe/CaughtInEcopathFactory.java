@@ -50,7 +50,7 @@ public class CaughtInEcopathFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends EcopathCatches
   > ecopathCatches;
 

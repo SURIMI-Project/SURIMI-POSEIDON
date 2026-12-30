@@ -56,7 +56,7 @@ public class ActionIsDuringPortClosureFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ImmutableMap<
       String,
       ImmutableMap<

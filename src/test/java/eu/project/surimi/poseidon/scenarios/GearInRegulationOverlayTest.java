@@ -132,7 +132,7 @@ class GearInRegulationOverlayTest {
     return new SimulationLevelFactory<>() {
       @Override
       protected Regulations<ExtendedFishingAction> newInstance(
-        final SimulationScope<Void> scope
+        final SimulationScope scope
       ) {
         return action -> gearIsPermitted.test(action.getGear());
       }
