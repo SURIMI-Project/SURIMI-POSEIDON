@@ -37,16 +37,16 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param data                the vessel register table, in the EU Fleet
+   * @param table               the vessel register table, in the EU Fleet
    *                            Register's format
    * @param vesselSpecification what the vessels are made of
    * @param attributeColumns    the columns that become vessel attributes
-   * @return the vessel register for {@code data}, with the EU Fleet Register's
+   * @return the vessel register for {@code table}, with the EU Fleet Register's
    *         column names and event codes
    * @see uk.ac.ox.poseidon.fishing.vessels.Factories#vesselRegister
    */
   public static VesselRegisterFactory euFleetRegister(
-    final Factory<? super SimulationScope, ? extends Table> data,
+    final Factory<? super SimulationScope, ? extends Table> table,
     final Factory<
       ? super SimulationScope,
       ? extends VesselSpecification
@@ -54,7 +54,7 @@ public final class Factories {
     final List<String> attributeColumns
   ) {
     return vesselRegister(
-      data,
+      table,
       vesselSpecification,
       "cfr",
       "event",

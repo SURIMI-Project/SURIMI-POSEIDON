@@ -1087,12 +1087,6 @@ components:
         IMP,
         CHA
       ]
-      data: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
-        dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
-          encoding: UTF-8
-          path: !!uk.ac.ox.poseidon.io.paths.PathFactory
-            parent: *id001
-            path: fleet_register.csv
       eventCodeColumn: event
       eventDateColumn: event_start_date
       exitCodes: [
@@ -1103,6 +1097,12 @@ components:
       homePortCodeColumn: place_of_registration
       startingDateTime: !!uk.ac.ox.poseidon.core.StartingDateTimeFactory {
         }
+      table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
+        dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
+          encoding: UTF-8
+          path: !!uk.ac.ox.poseidon.io.paths.PathFactory
+            parent: *id001
+            path: fleet_register.csv
       vesselIdColumn: cfr
       vesselSpecification: *id058
   socialNetwork: *id059
@@ -1144,14 +1144,14 @@ components:
       fleet: *id013
   directoryRemover: !!uk.ac.ox.poseidon.core.utils.FinalProcessFactory
     process: !!uk.ac.ox.poseidon.io.DirectoryRemoverFactory
-      ignoreIfAbsent: false
-      target: !!uk.ac.ox.poseidon.io.paths.SimulationFolderFactory
+      directory: !!uk.ac.ox.poseidon.io.paths.SimulationFolderFactory
         parent: !!uk.ac.ox.poseidon.io.paths.PathFactory
           parent: !!uk.ac.ox.poseidon.io.paths.WorkingDirectoryFactory {
             }
           path: outputs
         runId: !!uk.ac.ox.poseidon.core.RunIdFactory {
           }
+      ignoreIfAbsent: false
 startingDateTime: !!uk.ac.ox.poseidon.core.time.DateTimeFactory {
   day: 1,
   hour: 0,

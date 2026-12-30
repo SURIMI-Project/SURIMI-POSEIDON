@@ -965,12 +965,6 @@ components:
         IMP,
         CHA
       ]
-      data: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
-        dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
-          encoding: UTF-8
-          path: !!uk.ac.ox.poseidon.io.paths.PathFactory
-            parent: *id001
-            path: fleet_register.csv
       eventCodeColumn: event
       eventDateColumn: event_start_date
       exitCodes: [
@@ -981,6 +975,12 @@ components:
       homePortCodeColumn: place_of_registration
       startingDateTime: !!uk.ac.ox.poseidon.core.StartingDateTimeFactory {
         }
+      table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
+        dataSource: !!uk.ac.ox.poseidon.io.sources.FileDataSourceFactory
+          encoding: UTF-8
+          path: !!uk.ac.ox.poseidon.io.paths.PathFactory
+            parent: *id001
+            path: fleet_register.csv
       vesselIdColumn: cfr
       vesselSpecification: *id061
   totalAllowableCatchQuotas: *id062
