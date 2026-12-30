@@ -1,7 +1,7 @@
 # Testing
 
 - JUnit 5, AssertJ, Mockito, Hegel. Tests follow
-  `POSEIDON/docs/agents/testing.md`.
+  `POSEIDON/docs/coding-rules/testing.md`.
 - The `test` task's JVM args in `build.gradle.kts` are load-bearing: protobuf,
   Netty and Hegel need them under JDK 25. Keep them when editing the build.
 - Mocks are subclasses (`src/test/resources/mockito-extensions/`), because
@@ -34,9 +34,9 @@
   unless they share a seed (`startNewSimulation(seed)`; with no seed, the
   current time in milliseconds). With the same seed, they are, in one JVM or
   across JVMs, as long as model code never iterates a collection in
-  identity-hash order (POSEIDON `docs/agents/architecture.md`, "Determinism");
-  `ScenarioReproducibilityTest` checks it. Otherwise, compare values within one
-  simulation, not across runs.
+  identity-hash order (POSEIDON `docs/coding-rules/factories-and-scenarios.md`,
+  "Determinism"); `ScenarioReproducibilityTest` checks it. Otherwise, compare
+  values within one simulation, not across runs.
 - SpotBugs: suppress a one-off false positive in place with
   `@edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "...", justification = "...")`
   (see `WithSimulationRequestHandler.java`). `spotbugs_exclude.xml` is for

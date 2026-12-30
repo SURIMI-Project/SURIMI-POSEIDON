@@ -43,7 +43,7 @@
   components. To reach something from a handler, register it as its own
   component, and reference that same factory object inside any other component
   that needs it: products are shared by factory identity
-  (`POSEIDON/docs/agents/runtime-model.md`, "Product stores").
+  (`POSEIDON/docs/how-it-works/runtime-model.md`, "Component ownership").
 - A vessel's attributes are the columns of its register row
   (`fleet_register.csv` for NW Med), and every action, catch and sale keeps the
   attributes the vessel had when it happened. Code that reports or judges

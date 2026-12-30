@@ -25,10 +25,11 @@ regulations engine, YAML scenario (de)serialization, GUI) lives in the
 
 Read before working here:
 
-- `POSEIDON/AGENTS.md` and the `POSEIDON/docs/agents/` docs it lists — before
-  touching code under `POSEIDON/`, and for the Factory/Scenario pattern this
-  repo's scenarios and factories also follow.
-  `POSEIDON/docs/agents/conceptual-correctness.md` applies here too.
+- `POSEIDON/AGENTS.md` and the `POSEIDON/docs/how-it-works/` and
+  `POSEIDON/docs/coding-rules/` docs it lists — before touching code under
+  `POSEIDON/`, and for the Factory/Scenario pattern this repo's scenarios and
+  factories also follow. `POSEIDON/docs/coding-rules/conceptual-correctness.md`
+  applies here too.
 - `POSEIDON_architecture.md` — gRPC method tables, interceptor stack, error
   handling, k8s/env config, CI. It is hand-maintained and lags the code; where
   they disagree, the code wins.
@@ -65,14 +66,14 @@ Root tests take about 3 minutes, mostly NW Med runs.
 
 ## Code style
 
-Follow `POSEIDON/docs/agents/code-style.md`; its scenario-class conventions
-apply to `NorthwesternMedScenario` and `AnchovyBayScenario`. Run
+Follow `POSEIDON/docs/coding-rules/code-style.md`; its scenario-class
+conventions apply to `NorthwesternMedScenario` and `AnchovyBayScenario`. Run
 `./gradlew spotlessApply` after editing Java or Markdown. On a fresh clone, run
 `./gradlew spotlessInstallGitPrePushHook` once: it adds a Spotless check to the
 pre-push hook, after the Git LFS lines, so a formatting slip stops the push
 instead of the CI build that publishes the image. The `POSEIDON/` submodule
-needs its own hook; `POSEIDON/docs/agents/code-style.md` says how to write it
-for a submodule checkout. Checkstyle reads the submodule's
+needs its own hook; `POSEIDON/docs/coding-rules/code-style.md` says how to write
+it for a submodule checkout. Checkstyle reads the submodule's
 `POSEIDON/config/checkstyle/checkstyle.xml`; the formatting setup and the
 `checkstyle` version are duplicated in `POSEIDON/`, so change both repos
 together.
