@@ -24,8 +24,8 @@ package eu.project.surimi.poseidon;
 
 import static java.beans.Introspector.getBeanInfo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.testing.PackageClasses.factoryClasses;
 
-import com.google.common.reflect.ClassPath;
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;
 import java.io.IOException;
@@ -75,24 +75,6 @@ class FactoryChildrenTest {
       }
     }
     assertThat(hiddenChildren).isEmpty();
-  }
-
-  static List<Class<?>> factoryClasses(final String packagePrefix)
-    throws IOException {
-    return ClassPath.from(FactoryChildrenTest.class.getClassLoader())
-      .getTopLevelClassesRecursive(packagePrefix)
-      .stream()
-      .flatMap(info -> withNestedClasses(info.load()).stream())
-      .filter(ComponentFactory.class::isAssignableFrom)
-      .toList();
-  }
-
-  private static List<Class<?>> withNestedClasses(final Class<?> clazz) {
-    final List<Class<?>> classes = new ArrayList<>(List.of(clazz));
-    Arrays.stream(clazz.getDeclaredClasses()).forEach(nested ->
-      classes.addAll(withNestedClasses(nested))
-    );
-    return classes;
   }
 
   private static Set<String> readableProperties(final Class<?> clazz) {
