@@ -185,7 +185,7 @@ components:
       - !!uk.ac.ox.poseidon.geography.allocators.FilteredAllocatorFactory
         cellPredicate: !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
           bathymetricGrid: *id004
-        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.WeightAllocatorFactory
+        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.UniformAllocatorFactory
           weightSupplier: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
               value: 0.0

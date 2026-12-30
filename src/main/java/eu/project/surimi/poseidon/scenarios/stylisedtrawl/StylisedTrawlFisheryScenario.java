@@ -93,7 +93,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.s
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.envelope;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.uniformAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
@@ -276,7 +276,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
       doubleGridFromAllocator(
         modelGrid,
         filteredAllocator(
-          weightAllocator(CELL_CARRYING_CAPACITY_IN_KG),
+          uniformAllocator(CELL_CARRYING_CAPACITY_IN_KG),
           cellIsActiveWater(bathymetricGrid)
         )
       )

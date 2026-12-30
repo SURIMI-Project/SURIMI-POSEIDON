@@ -92,7 +92,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.infiniteFuelTank;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.uniformAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
 import static uk.ac.ox.poseidon.geography.grids.Factories.*;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
@@ -174,7 +174,7 @@ public class AnchovyBayScenario implements Supplier<Scenario> {
       "life_stage"
     );
     final var zeroBiomassAllocator = filteredAllocator(
-      weightAllocator(0.0),
+      uniformAllocator(0.0),
       cellIsActiveWater(bathymetricGrid)
     );
     final var biomassGrids = biomassGrids(
