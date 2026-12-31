@@ -126,6 +126,25 @@ class GearInRegulationOverlayTest {
     }
   }
 
+  @Test
+  void buildsTheStylisedTrawlOverlayAtStartup()
+    throws ReflectiveOperationException {
+    final var scenario = new StylisedTrawlFisheryScenario().get();
+    final var ui = new StylisedTrawlFisheryScenarioWithUI(scenario);
+    final var simulation = scenario.startNewSimulation(1);
+    try {
+      final var overlay = overlayOf(ui, "Bottom trawler regulations");
+      final var portrayal = resolve(
+        overlay,
+        SimulationScope.of(simulation)
+      ).get();
+
+      assertThat(portrayal.getField()).isNotNull();
+    } finally {
+      simulation.finish();
+    }
+  }
+
   private static SimulationLevelFactory<
     Regulations<ExtendedFishingAction>
   > permittingGear(final Predicate<Gear> gearIsPermitted) {

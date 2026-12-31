@@ -27,6 +27,7 @@ import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternM
 import static eu.project.surimi.poseidon.scenarios.northwesternmed.NorthwesternMedScenario.PURSE_SEINE_GEAR_CODE;
 import static java.awt.Color.WHITE;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.uniformCarryingCapacityGrid;
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
@@ -118,48 +119,42 @@ public class NorthwesternMedScenarioWithUI extends ScenarioWithUI {
             ),
             new SimpleFieldPortrayalFactory(
               "Purse seiner regulations",
-              RegulationGridPortrayalFactory.builder()
-                .legalityCriterion(
-                  fishingAtCellIsPermittedNow(
-                    scenario,
-                    GEAR_ADDRESS,
-                    "purseSeinerRegulations"
-                  )
-                )
-                .fleet(scenario.component("fleet"))
-                .vesselFilter(
-                  condition(
-                    stringAttribute("main_fishing_gear"),
-                    equal(PURSE_SEINE_GEAR_CODE)
-                  )
-                )
-                .bathymetric(scenario.component("bathymetricGrid"))
-                .displayWidth(WIDTH)
-                .displayHeight(HEIGHT)
-                .build(),
+              new RegulationGridPortrayalFactory(
+                fishingAtCellIsPermittedNow(
+                  scenario,
+                  GEAR_ADDRESS,
+                  "purseSeinerRegulations"
+                ),
+                scenario.component("fleet"),
+                condition(
+                  stringAttribute("main_fishing_gear"),
+                  equal(PURSE_SEINE_GEAR_CODE)
+                ),
+                scenario.component("bathymetricGrid"),
+                WIDTH,
+                HEIGHT,
+                clock()
+              ),
               true
             ),
             new SimpleFieldPortrayalFactory(
               "Bottom trawler regulations",
-              RegulationGridPortrayalFactory.builder()
-                .legalityCriterion(
-                  fishingAtCellIsPermittedNow(
-                    scenario,
-                    GEAR_ADDRESS,
-                    "bottomTrawlerRegulations"
-                  )
-                )
-                .fleet(scenario.component("fleet"))
-                .vesselFilter(
-                  condition(
-                    stringAttribute("main_fishing_gear"),
-                    equal(BOTTOM_TRAWLER_GEAR_CODE)
-                  )
-                )
-                .bathymetric(scenario.component("bathymetricGrid"))
-                .displayWidth(WIDTH)
-                .displayHeight(HEIGHT)
-                .build(),
+              new RegulationGridPortrayalFactory(
+                fishingAtCellIsPermittedNow(
+                  scenario,
+                  GEAR_ADDRESS,
+                  "bottomTrawlerRegulations"
+                ),
+                scenario.component("fleet"),
+                condition(
+                  stringAttribute("main_fishing_gear"),
+                  equal(BOTTOM_TRAWLER_GEAR_CODE)
+                ),
+                scenario.component("bathymetricGrid"),
+                WIDTH,
+                HEIGHT,
+                clock()
+              ),
               true
             ),
             new SimpleFieldPortrayalFactory(
