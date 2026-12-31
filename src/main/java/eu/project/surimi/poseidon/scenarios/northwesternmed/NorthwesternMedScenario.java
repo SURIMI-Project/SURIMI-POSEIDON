@@ -535,7 +535,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // back to port. The checkers below test it before the legality checker: it
     // is cheaper than the regulations, and late in a trip it turns down most
     // cells.
-    final var fishAndReturnDurationForCell = combinedDuration(
+    final var travelAndFishingDurationForCell = combinedDuration(
       travelTimeToCell,
       expectedFishingEventDuration(gear),
       travelTimeHomeFromCell
@@ -546,7 +546,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var cellIsEligibleAsInitialDestinationForPurseSeiner = allOf(
       cellIsActiveWater(bathymetricGrid),
       condition(
-        fishAndReturnDurationForCell,
+        travelAndFishingDurationForCell,
         lessThan(
           durationBetween(
             now(),
@@ -561,7 +561,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // back in port by the first purse seiner return time after its trip
     // started.
     final var cellLeavesTimeToFishAndReturnForPurseSeiner = condition(
-      fishAndReturnDurationForCell,
+      travelAndFishingDurationForCell,
       lessThan(
         durationBetween(
           now(),
@@ -584,7 +584,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     final var cellIsEligibleAsInitialDestinationForBottomTrawler = allOf(
       cellIsActiveWater(bathymetricGrid),
       condition(
-        fishAndReturnDurationForCell,
+        travelAndFishingDurationForCell,
         lessThan(bottomTrawlerMaximumTripDuration)
       ),
       fishingAtCellIsPermittedForBottomTrawler
@@ -593,7 +593,7 @@ public class NorthwesternMedScenario implements Supplier<Scenario> {
     // Whether a vessel at sea could travel to a cell, fish there once, and be
     // back in port within its maximum trip duration of its trip's start.
     final var cellLeavesTimeToFishAndReturnForBottomTrawler = condition(
-      fishAndReturnDurationForCell,
+      travelAndFishingDurationForCell,
       lessThan(
         durationBetween(
           now(),

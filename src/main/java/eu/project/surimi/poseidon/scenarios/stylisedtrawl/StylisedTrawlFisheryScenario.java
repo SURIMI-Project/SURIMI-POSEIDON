@@ -401,7 +401,7 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
 
     // How long it would take to travel to a cell, fish there once, and travel
     // back to port.
-    final var fishAndReturnDurationForCell = combinedDuration(
+    final var travelAndFishingDurationForCell = combinedDuration(
       travelTimeToCell,
       expectedFishingEventDuration(gear),
       travelTimeHomeFromCell
@@ -411,12 +411,12 @@ public class StylisedTrawlFisheryScenario implements Supplier<Scenario> {
     // departing: at departure, that is the whole of it.
     final var cellIsEligibleAsInitialDestination = allOf(
       cellIsActiveWater(bathymetricGrid),
-      condition(fishAndReturnDurationForCell, lessThan(maximumTripDuration)),
+      condition(travelAndFishingDurationForCell, lessThan(maximumTripDuration)),
       fishingAtCellIsPermitted
     );
 
     final var cellLeavesTimeToFishAndReturn = condition(
-      fishAndReturnDurationForCell,
+      travelAndFishingDurationForCell,
       lessThan(
         durationBetween(
           now(),
