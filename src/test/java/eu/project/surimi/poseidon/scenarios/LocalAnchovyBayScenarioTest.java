@@ -1612,7 +1612,7 @@ class LocalAnchovyBayScenarioTest {
           .flatMap(vessel ->
             largestSpeciesCatchInKgSince(
               lastQuotaStep,
-              fleetSegmentMapper.apply(vessel, null),
+              fleetSegmentMapper.apply(vessel),
               sets
             )
               .map(largestSpeciesCatchInKg ->
@@ -1624,8 +1624,7 @@ class LocalAnchovyBayScenarioTest {
     return found
       .map(vesselAndLargestSpeciesCatchInKg -> {
         final FleetSegment fleetSegment = fleetSegmentMapper.apply(
-          vesselAndLargestSpeciesCatchInKg.getKey(),
-          null
+          vesselAndLargestSpeciesCatchInKg.getKey()
         );
         final LocalDateTime quotaEnd = now.plusYears(1);
         simulation
@@ -1668,7 +1667,7 @@ class LocalAnchovyBayScenarioTest {
       .stream()
       .filter(set -> set.getEndDateTime().isAfter(dateTime))
       .filter(set ->
-        fleetSegmentMapper.apply(set.getVessel(), null).equals(fleetSegment)
+        fleetSegmentMapper.apply(set.getVessel()).equals(fleetSegment)
       )
       .forEach(set ->
         set

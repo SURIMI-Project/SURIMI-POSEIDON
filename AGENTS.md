@@ -28,9 +28,9 @@ Read before working here:
 
 - `POSEIDON/AGENTS.md` and the `POSEIDON/docs/how-it-works/` and
   `POSEIDON/docs/coding-rules/` docs it lists — before touching code under
-  `POSEIDON/`, and for the Factory/Scenario pattern this repo's scenarios and
-  factories also follow. `POSEIDON/docs/coding-rules/conceptual-correctness.md`
-  applies here too.
+  `POSEIDON/`, and for the Factory/Scenario pattern this repo's scenarios,
+  factories and reporters also follow.
+  `POSEIDON/docs/coding-rules/conceptual-correctness.md` applies here too.
 - `POSEIDON_architecture.md` — gRPC method tables, interceptor stack, error
   handling, k8s/env config, CI. It is hand-maintained and lags the code; where
   they disagree, the code wins.

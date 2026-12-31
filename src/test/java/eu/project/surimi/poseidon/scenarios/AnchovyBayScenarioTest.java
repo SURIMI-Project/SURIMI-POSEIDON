@@ -163,7 +163,7 @@ class AnchovyBayScenarioTest {
     )
       .isNotEmpty()
       .allSatisfy(vessel -> {
-        final FleetSegment segment = mapper.apply(vessel, null);
+        final FleetSegment segment = mapper.apply(vessel);
         assertThat(segment.getGearCode()).isEqualTo(
           vessel.getAttributes().get("main_fishing_gear")
         );

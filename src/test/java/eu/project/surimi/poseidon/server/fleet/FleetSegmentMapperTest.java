@@ -64,7 +64,7 @@ class FleetSegmentMapperTest {
         18.5
       );
 
-    assertThat(mapper.apply(vessel, null)).isEqualTo(
+    assertThat(mapper.apply(vessel)).isEqualTo(
       new FleetSegment("OTB", "VL1824", "Industrial", "ESP", "POSEIDON")
     );
   }
@@ -81,7 +81,7 @@ class FleetSegmentMapperTest {
         9.0
       );
 
-    final FleetSegment fleetSegment = mapper.apply(vessel, null);
+    final FleetSegment fleetSegment = mapper.apply(vessel);
 
     assertThat(fleetSegment.getCountryCode()).isEqualTo("ESP");
     assertThat(fleetSegment.getVesselLengthClass()).isNull();
@@ -92,7 +92,7 @@ class FleetSegmentMapperTest {
     final HasAttributes vessel = () ->
       Map.of("main_fishing_gear", "OTB", "loa", 18.5);
 
-    assertThatThrownBy(() -> mapper.apply(vessel, null))
+    assertThatThrownBy(() -> mapper.apply(vessel))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("country_of_registration");
   }

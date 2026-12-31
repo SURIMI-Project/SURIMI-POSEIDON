@@ -23,6 +23,7 @@
 package eu.project.surimi.poseidon.server.fleet;
 
 import eu.project.surimi.poseidon.server.Server;
+import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -46,7 +47,7 @@ import uk.ac.ox.poseidon.core.Reporter;
  */
 @RequiredArgsConstructor
 public final class FleetSegmentMapper
-  implements Reporter<HasAttributes, Object, FleetSegment>
+  implements Function<HasAttributes, FleetSegment>
 {
 
   private final @NonNull Reporter<
@@ -67,10 +68,7 @@ public final class FleetSegmentMapper
   private final @Nullable String scale;
 
   @Override
-  public FleetSegment apply(
-    @NonNull final HasAttributes subject,
-    final Object argument
-  ) {
+  public FleetSegment apply(@NonNull final HasAttributes subject) {
     return new FleetSegment(
       gearCode.apply(subject, null),
       vesselLengthClass == null ? null : vesselLengthClass.apply(subject, null),

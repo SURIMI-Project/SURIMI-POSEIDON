@@ -110,7 +110,7 @@ public class GetCatchDispositionSummaryRequestHandler
       .flatMap(fishingEvent ->
         simulationProperties
           .findContractFleetSegment(
-            fleetSegmentMapper.apply(fishingEvent.getAction(), null)
+            fleetSegmentMapper.apply(fishingEvent.getAction())
           )
           .stream()
           .flatMap(fleetSegment ->

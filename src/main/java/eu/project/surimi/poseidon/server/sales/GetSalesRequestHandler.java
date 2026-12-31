@@ -160,7 +160,7 @@ public class GetSalesRequestHandler
       // only report vessels covered by a contract fleet segment
       .flatMap(sale ->
         simulationProperties
-          .findContractFleetSegment(fleetSegmentMapper.apply(sale, null))
+          .findContractFleetSegment(fleetSegmentMapper.apply(sale))
           .stream()
           .flatMap(fleetSegment ->
             sale
